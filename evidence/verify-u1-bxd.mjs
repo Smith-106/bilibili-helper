@@ -383,6 +383,8 @@ ok('A105 番剧 playurl 解析失败不再抛未捕获异常', src.includes('l={
 ok('A106 seed 只在 pathname 是 /s/video/ 时跳转(参数里带该子串不再整页替换)', seedSrc.includes('if(t.location.pathname.indexOf("/s/video/")===0)return t.location.replace(') && !seedSrc.includes('t.location.href.indexOf("bilibili.com/s/video/")'));
 ok('A107 面板两处 UI 读取 localStorage 也包 try(禁站点数据时面板仍能建起来)', src.includes('try{s.value=localStorage.getItem("bilibili_helper_batch_qn")||""}catch(_){s.value=""}') && src.includes('bq.value=(()=>{try{return localStorage.getItem("bilibili_helper_batch_delay")||"3"}catch(_){return"3"}})()'));
 ok('A108 分开保存的提示文本也转义(错误信息进 innerHTML 前先 esc)', src.includes('a.innerHTML=esc(msg);') && !src.includes('a.innerHTML=msg;'));
+ok('A109 seed 注入的 script id 与主脚本 G 一致, 且 dataset.internals 提供 manifest+baseUrl', seedSrc.includes('var o="bilibili-helper-host",c="bilibili-helper-ext-content-script"') && src.includes('G="bilibili-helper-ext-content-script"') && seedSrc.includes('e.id=c') && seedSrc.includes('e.dataset.internals=JSON.stringify({baseUrl:') && seedSrc.includes('manifest:{name:a,version:r,version_name:p}'));
+ok('A110 seed 的 z-index 样式选择器与主脚本面板宿主 id B 一致', seedSrc.includes('#${o} {z-index: 9!important;}') && src.includes('B="bilibili-helper-host"'));
  // v3.0.300 加固: bilibili_helper_uplist_<mid>[_kw<kw>] 原本无上限无 TTL 无清理入口(removeItem 0 次), 单 UP 799 条约 149KB 配额, 约 35 个 UP 就撑满 5MB → 连带 B站自己的 localStorage 写入开始抛错
 // ---- 报告 ----
 const report = {

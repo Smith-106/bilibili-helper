@@ -14,7 +14,7 @@
 - 跨腿记账（自查补修）：「已下载」记录按入口分三桶——合集页 `ugc_season.id`、UP 腿 `"up"+mid`、多P腿 `"mp-"+bvid`。旧代码勾「跳过上次已下载」只看当前入口那一桶，所以先跑过 UP 批量、再点合集按钮时整批又会重下（页面上「已有N集」明明写着却一个都不跳）。现在 `bx5k`/`bx5u`/`bx5c` 把本页三桶并起来判，失败剔除走 `bx7u`（= `bx5u(e,t)||bx7(e,t)`：三桶都没有才撤销当前桶，别处已有的成功记录不动）。判定走 `bx5o` 每次只解析一次 `localStorage`（三桶共用同一份快照，千集列表开销与 3.0.299 持平），`cids` 被改坏或 JSON 损坏时按「没记过」处理，不再抛错中断整轮。另外两处收尾：`bx7` 剔掉某桶最后一个 cid 时连空桶一起删（localStorage 不再长期堆积 `{"upN":{"cids":[]}}`）；多段 durl 每段给独立进度槽，后一段的进度文本不再把前一段的备用下载链接冲掉。
 
 ### Fixed（第三轮审计：续传真正生效 / 取消可中断 / 两路写盘互斥）
-- **断点续传、超限落盘、上一集链接释放三条路径此前全在空转**：主脚本由 seed 以 `<script type="module">` 注入，顶层 `var q` 只建模块作用域绑定，而 `o0`（续传记录/合并上限）、`qRel`（放开 blob 链接）、`capQ0`（超 1.2GB 改落盘）等 15 处都按 `globalThis.q` 读写——运行时它恒为 `undefined`。于是「已收 X/Y 字节，稍后自动接着下」从不生效、`q.spillTo` 永不被读到（单文件超上限时即使用户已选文件夹仍报「请先选择文件夹再重试」）、每集开头那句 `qRel()` 直接 `return 0`。现在文件末尾 `globalThis.q=q;y0(window);` 把对象挂回去，三条路径恢复设计行为（回归见 A92 与 `sim-o0-resume.mjs` 30 项）。
+- **断点续传、超限落盘、上一集链接释放三条路径此前全在空转**：主脚本由 seed 以 `<script type="module">` 注入，顶层 `var q` 只建模块作用域绑定，而 `o0`（续传记录/合并上限）、`qRel`（放开 blob 链接）、`capQ0`（超 1.2GB 改落盘）等 15 处都按 `globalThis.q` 读写——运行时它恒为 `undefined`。于是「已收 X/Y 字节，稍后自动接着下」从不生效、`q.spillTo` 永不被读到（单文件超上限时即使用户已选文件夹仍报「请先选择文件夹再重试」）、每集开头那句 `qRel()` 直接 `return 0`。现在文件末尾 `globalThis.q=q;y0(window);` 把对象挂回去，三条路径恢复设计行为（回归见 A92 与 `sim-o0-resume.mjs` 32 项，含 T26/T27：取消后 `o0` 一次请求都不发、单集下载不受 `bx0.cancel` 影响）。
 - 取消只挡「下一集」：`bx0.cancel` 原先只在集与集之间检查，点取消后当前集仍要下完（最多 5 轮×20s 停滞超时）再进合并。现在下载循环每轮开头与合并入口都先查 `bx0.running&&bx0.cancel` 并抛「已取消」。
 - 上一集的「保存 xxx.mp4」在下一集开始 1~3 秒内就被撤销（blob 已 `revokeObjectURL`），与状态栏「链接大约十分钟后失效」自相矛盾。现在每集只保留最近 6 集链接（`(q.epBlobs||[]).length>6&&qRel()`），内存仍由 600s 清扫兜底。
 - 两处裸 `localStorage.getItem`（`bilibili_helper_batch_qn` / `_delay`）在禁用站点数据时抛 `SecurityError`，`bxD` 在 `bx0.running=!0` 之后 reject → 按钮永久灰、状态栏永远「还在下载」，只能刷新。现在都包 `try`。
@@ -45,7 +45,7 @@
 
 ### Verified
 - 新增 `evidence/sim-durl-panel-batch.mjs`（21 项，离线确定性，对照组钉死 tag `v3.0.299`）：面板 7 项（修复前「出错了」/修复后「的下载地址」+ 普通/高级模式渲染 + `L` 防御）；批量 12 项（含多段进度槽：每段独立 `<ul class="progress">`，后段进度文本不再覆盖前段备用下载链接）（durl-only 成功3跳过1、多段落 2 文件、同一 `bvid|cid` 只下一次、`bx5` 记账、二轮 0 文件；对照组旧代码多段失败、不记账、勾跳过仍再下一遍 6 文件、重复条目下两次）；跨腿 2 项（UP 桶记过、换合集按钮：新代码 0 文件 / 旧代码重下 2 文件）。
-- `verify-u1-bxd.mjs` 138 项（新增 A73–A103，其中 A80–A90 为多专家审计回归：U 空播放数据守卫 / 网络错误可读文案 / 面板解析兜底 / await z 兜底 / 失败只撤本轮记账 / bhx 自命中 / 无流不计冷却 / setLS 统一写 / 后缀推断+href 转义 / seed 消息守卫 / UP 缓存上限；A91–A108 为第三轮审计回归：续传键按视频|cid 隔离 / `globalThis.q` 挂回 / 取消可中断当前集 / 链接留最近 6 集 / 入口守卫给反馈 / cancel 复位 / localStorage 读取兜底 / 单集与批量互斥 / mergeWhy 每集清零 / 文件名按字节截断 / durl 反序列化兜底 / 日志不二次转义 / 状态改 textContent / OPFS 中转清理 / playurl 解析兜底 / seed 跳转按 pathname / UI 读取兜底 / 分开保存提示转义）；`sim-qm.mjs` 236 项；`sim-up-batch.mjs`、`acceptance.mjs` 16 项、`mod-parse-check` 全绿；`accept-selfcheck.mjs` 全绿（含新的 durl 回归门）。
+- `verify-u1-bxd.mjs` 140 项（新增 A73–A103，其中 A80–A90 为多专家审计回归：U 空播放数据守卫 / 网络错误可读文案 / 面板解析兜底 / await z 兜底 / 失败只撤本轮记账 / bhx 自命中 / 无流不计冷却 / setLS 统一写 / 后缀推断+href 转义 / seed 消息守卫 / UP 缓存上限；A91–A110 为第三轮审计回归：续传键按视频|cid 隔离 / `globalThis.q` 挂回 / 取消可中断当前集 / 链接留最近 6 集 / 入口守卫给反馈 / cancel 复位 / localStorage 读取兜底 / 单集与批量互斥 / mergeWhy 每集清零 / 文件名按字节截断 / durl 反序列化兜底 / 日志不二次转义 / 状态改 textContent / OPFS 中转清理 / playurl 解析兜底 / seed 跳转按 pathname / UI 读取兜底 / 分开保存提示转义 / A109–A110 跨文件契约：seed 注入的 `<script id>` 与面板宿主 id 必须与主脚本 `G`/`B` 同名、`dataset.internals` 必须带 `manifest`+`baseUrl`，否则 `F()` 抛错连 ffmpeg `baseUrl` 都拿不到）；`sim-qm.mjs` 236 项；`sim-o0-resume.mjs` 32 项；`sim-up-batch.mjs`、`acceptance.mjs` 16 项、`mod-parse-check` 全绿；`accept-selfcheck.mjs` 全绿（含新的 durl 回归门）。
 
 ## [3.0.299] - 2026-10-08
 

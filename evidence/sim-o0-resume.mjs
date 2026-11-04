@@ -383,5 +383,23 @@ const H = (map) => ({ get: (h) => (h in map ? map[h] : null) });
   delete globalThis.window;
 }
 
+// ---- T26/T27 取消可中断 o0(批量点"取消"后当前集立刻停手) ----
+{
+  const calls = [];
+  globalThis.window = { fetch: async () => { calls.push(1); throw new Error('should not fetch'); } };
+  globalThis.bx0 = { running: true, cancel: true };
+  let msg = '';
+  try { await o0('http://x/v.m4s', 4, () => {}); } catch (e) { msg = String(e && e.message); }
+  ok('T26 批量取消后 o0 直接抛"已取消"且一次请求都不发', msg === '已取消' && calls.length === 0, 'msg=' + msg + ' calls=' + calls.length);
+  delete globalThis.bx0; delete globalThis.window;
+}
+{
+  globalThis.window = { fetch: async () => ({ ok: true, status: 200, headers: H({ 'content-length': '2' }), body: mkBody([chunk('ab')]) }) };
+  globalThis.bx0 = { running: false, cancel: true };
+  const b = await o0('http://x/v.m4s', 2, () => {});
+  ok('T27 只有批量在跑时才认 cancel(单集下载不被误判取消)', b && b.size === 2, 'size=' + (b && b.size));
+  delete globalThis.bx0; delete globalThis.window;
+}
+
 console.log(fail.length ? `SIM-FAIL n=${fail.length}: ${fail.join(' | ')}` : 'ALL SIM CHECKS PASS');
 process.exit(fail.length ? 1 : 0);
