@@ -1438,5 +1438,20 @@ const box2 = fakeDoc.createElement();
 await saveFn(new Uint8Array([9]), 'a.m4a', box2);
 ok('S2 文件夹写入失败就退回点击保存', saveQ.dir === null && clicks[0] === 'a.m4a' && box2.children.some((c) => c.attrs && c.attrs.download === 'a.m4a'), `clicks=${clicks.join('|')} dir=${saveQ.dir}`);
 
+// ---- 单视频页「单独下载」点击路径(t0)对 durl(单文件 mp4)投稿 ----
+const qD = { mergeEl: null, mergeNote: '', splitGap: 0, ffmpegInstance: null, ffmpegUsedFiles: new Set(), blobUrls: new Set(), mergeSaves: { stale: 1 } };
+const rD = [];
+const t0D = new Function('o0', '_0', 'a0', 'F', 'q', 'v', 'esc', 'C', 'document', 'R', 'bxPk', `var ${seg}; return t0;`)(
+  o0, _0, a0, () => ({ baseUrl: 'ext' }), qD, vlog, (x) => String(x), () => '1MB', pageDoc,
+  async (el, fl, name) => { rD.push({ url: fl && fl.url, size: fl && fl.size, name }); }, bxPkQm);
+const elD = { classList: { add() {}, remove() {} } };
+let d1Err = null;
+try { await t0D(true, elD, [{ url: 'https://x/single.mp4', size: 1234 }], '007_课', mk()); } catch (e) { d1Err = e; }
+ok('Q237 durl 单段: 点一次就调 R 一次(名字原样/无分段后缀)且清掉上一集遗留的备用链接', rD.length === 1 && rD[0].name === '007_课' && rD[0].url === 'https://x/single.mp4' && qD.mergeSaves === null && !d1Err, JSON.stringify({ calls: rD, mergeSaves: qD.mergeSaves, err: d1Err && String(d1Err.message) }));
+let d3Err = null;
+rD.length = 0;
+try { await t0D(true, elD, [{ url: 'a.mp4', size: 1 }, { url: 'b.mp4', size: 1 }, { url: 'c.mp4', size: 1 }], '008_课', mk()); } catch (e) { d3Err = e; }
+ok('Q238 durl 三段: 明确提示「分段过多，请在兼容模式下载」且不误调 R', !!d3Err && /分段过多/.test(String(d3Err.message)) && rD.length === 0, d3Err ? String(d3Err.message) : 'no-throw');
+
 console.log(fail.length ? `SIM-FAIL n=${fail.length}: ${fail.join(' | ')}` : 'ALL SIM CHECKS PASS');
 process.exit(fail.length ? 1 : 0);
