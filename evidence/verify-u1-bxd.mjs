@@ -378,6 +378,9 @@ ok('A101 durl/durls 反序列化失败不再让面板永久禁用', src.includes
 ok('A102 日志不再二次转义(&nbsp; 换成全角空格)', (src.match(/v\("&nbsp;/g) || []).length === 0 && (src.match(/"　　/g) || []).length === 3);
 // A103: 合并状态是唯一把非 esc 文本写进 innerHTML 的通道。
 ok('A103 合并状态改用 textContent(不把异常文本当 HTML)', (src.match(/a\.textContent=t/g) || []).length === 2 && !src.includes('a.innerHTML=t'));
+ok('A104 OPFS 中转文件取消/中断后也会清理(不再永久占源配额)', (src.split('}finally{setTimeout(').length - 1) === 2 && (src.split('.catch&&pr').length - 1) === 4);
+ok('A105 番剧 playurl 解析失败不再抛未捕获异常', src.includes('l={};try{l=JSON.parse(this.responseText)}catch(__){}let p=l&&(l.result?l.result.video_info||l.result:l.data);if(!p)return;'));
+ok('A106 seed 只在 pathname 是 /s/video/ 时跳转(参数里带该子串不再整页替换)', seedSrc.includes('if(t.location.pathname.indexOf("/s/video/")===0)return t.location.replace(') && !seedSrc.includes('t.location.href.indexOf("bilibili.com/s/video/")'));
  // v3.0.300 加固: bilibili_helper_uplist_<mid>[_kw<kw>] 原本无上限无 TTL 无清理入口(removeItem 0 次), 单 UP 799 条约 149KB 配额, 约 35 个 UP 就撑满 5MB → 连带 B站自己的 localStorage 写入开始抛错
 // ---- 报告 ----
 const report = {
