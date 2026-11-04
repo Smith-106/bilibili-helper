@@ -46,7 +46,8 @@ function run(mode) {
     parent && parent.appendChild({ download: name, getAttribute: (k) => (k === 'download' ? name : 'blob:' + name) });
   };
   const v = (...a) => logs.push(a.join(' '));
-  const t0 = new Function('o0', '_0', 'a0', 'F', 'q', 'v', 'esc', 'C', 'document', 'R', `var ${seg}; return t0;`)(o0, _0, a0, F, q, v, esc, C, document, R);
+  const bxPkFb = new Function('q', 'var ' + src.slice(src.indexOf('bxPk=e=>'), src.indexOf(';', src.indexOf('bxPk=e=>'))) + '; return bxPk;')(q);
+  const t0 = new Function('o0', '_0', 'a0', 'F', 'q', 'v', 'esc', 'C', 'document', 'R', 'bxPk', `var ${seg}; return t0;`)(o0, _0, a0, F, q, v, esc, C, document, R, bxPkFb);
   const btn = { classList: { add() {}, remove() {} } };
   const status = mk();
   return { t0, q, saved, logs, merges, status, btn, parts: [{ url: 'audio-url', size: 2 }, { url: 'video-url', size: 9 }] };

@@ -333,9 +333,52 @@ ok('A84 失败剔除只撤销本轮写入(bx7u 不跨三桶删)', src.includes('
 ok('A85 自写 bhx 认领 cookie 不再误判"上次放不下"', src.includes('note2==="*"&&xm[1]!==bh')); // v3.0.300 回归修正: 每集循环头先写 bhx<随机>=*, 紧接着的"上次在页面里放不下"扫描把 "*" 当通配 → 自己命中自己, 整轮每集状态栏都挂一条假的"这次分开保存"
 ok('A86 无下载流不计入风控冷却', src.includes('let thr=N.code!==E.INVALID_RESPONSE&&')); // 见 A36
 ok('A87 localStorage 写入统一走 setLS(配额满不再让单选/收起失效)', src.includes('setLS=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(_){}}') && !/localStorage\.bilibili_helper_[A-Za-z0-9_]+=(?!=)/.test(src)); // v3.0.300 回归修正: download_mode/show/merge_mode/batch_qn/batch_delay 共 10 处裸赋值在 change/click 回调里, 配额满时 QuotaExceededError 会打断回调 → 单选点了没反应、面板收不起来
-ok('A88 下载名后缀按 URL 推断 + durl href 转义', src.includes('bxExt=e=>{try{') && src.includes('download="${esc(n)}${bxExt(N.url)}"') && src.includes('href="${esc(N.url)}"')); // v3.0.300 回归修正: 普通模式硬编码 .mp4, flv/分段 m4s 会被存成错后缀(高级模式 R 里本来就按 URL 推断); durl[].url 是全文件唯一未转义的 HTML 属性插值
+ok('A88 下载名后缀按 URL 推断 + durl href 转义', src.includes('bxExt=e=>{try{') && src.includes('download="${esc(n)}${bxExt(N.url)}"') && src.includes('?esc(N.url):"#nogo"}"')); // v3.0.300 回归修正: 普通模式硬编码 .mp4, flv/分段 m4s 会被存成错后缀(高级模式 R 里本来就按 URL 推断); durl[].url 是全文件唯一未转义的 HTML 属性插值
 ok('A89 seed 消息监听校验 source/origin', seedSrc.includes('ev.source!==t||ev.origin!==location.origin') && (seedSrc.match(/ev\.source!==t\|\|ev\.origin!==location\.origin/g) || []).length === 4); // v3.0.300 加固: 4 个 message 监听只查 data.source 字符串, 页面内任意第三方 iframe 都能 postMessage 伪造写入 chrome.storage.local/sync/session(污染续传/重试提示状态, sync 还会跨设备扩散)
-ok('A90 UP 列表缓存有上限(超 8 个按 ts 淘汰最旧)', src.includes('if(ks.length>8){') && src.includes('arr.slice(0,ks.length-8)')); // v3.0.300 加固: bilibili_helper_uplist_<mid>[_kw<kw>] 原本无上限无 TTL 无清理入口(removeItem 0 次), 单 UP 799 条约 149KB 配额, 约 35 个 UP 就撑满 5MB → 连带 B站自己的 localStorage 写入开始抛错
+ok('A90 UP 列表缓存有上限(超 8 个按 ts 淘汰最旧)', src.includes('if(ks.length>8){') && src.includes('arr.slice(0,ks.length-8)'));
+// A91: 续传记录键与落盘文件名解耦 —— 旧实现 q.partialName 既是 bilibili_helper_partial 的键又是溢出文件名,
+// 同一文件夹里两个视频的同名集数(都叫 "001_预告.mp4")会共用一条续传记录, 只剩 f.size<resumeFrom 兜底,
+// 能把别人的残留文件接着写并记成已下载。现在 partialName=bxPk(文件名) 带 bvid|cid 前缀, 落盘仍用 spillName(纯文件名)。
+const bxPkSrc = src.slice(src.indexOf('var setLS='), src.indexOf('var bxPn='));
+const mkPk = (owner) => { const qq = { partialOwner: owner }; return new Function('q', bxPkSrc + '; return bxPk;')(qq); };
+let pkA = '', pkB = '', pkC = '', pkErr = '';
+try { pkA = mkPk('BV1a-11')('001_预告.mp4'); pkB = mkPk('BV1b-22')('001_预告.mp4'); pkC = mkPk('')('001_预告.mp4'); } catch (e) { pkErr = String((e && e.message) || e); }
+ok('A91 续传键按视频|cid隔离而落盘名不变',
+  src.includes('q.spillName=o+ext,q.partialName=bxPk(o+ext)') &&
+  src.includes('q.spillName=o+(n===0?"_音频.m4a":"_视频.mp4"),q.partialName=bxPk(q.spillName)') &&
+  src.includes('let sn=q.spillName||q.partialName;let h=await q.dir.getFileHandle(sn,{create:!0})') &&
+  src.includes('getFileHandle(qq0.spillName||qq0.partialName)') &&
+  src.includes('q.partialOwner=(h.bvid||h.aid||"")+"-"+h.cid') &&
+  src.includes('q.partialOwner="",q.saveAs=K||"单集"') &&
+  src.includes('bxPk=e=>((q&&q.partialOwner?q.partialOwner+"|":"")+e)') &&
+  !pkErr && pkA === 'BV1a-11|001_预告.mp4' && pkB === 'BV1b-22|001_预告.mp4' && pkA !== pkB && pkC === '001_预告.mp4',
+  pkErr || `a=${pkA} b=${pkB} none=${pkC}`);
+// A92: 主脚本是 <script type="module"> 注入的, 顶层 var q 只建模块作用域绑定 —— 而 o0/qRel 等 15 处
+// 按 globalThis.q 读写续传记录/合并上限/链接释放, 缺这一行它们全部空转(断点续传与超限落盘永不生效)。
+ok('A92 模块作用域的 q 挂回 globalThis(续传/上限/释放才不空转)', src.includes('globalThis.q=q;y0(window);') && (src.match(/globalThis\.q/g) || []).length >= 15);
+// A93: 取消原先只挡"下一集"; 当前集的下载循环与合并入口都要能中断。
+ok('A93 取消能中断当前集的下载与合并', (src.match(/if\(typeof bx0!="undefined"&&bx0&&bx0\.running&&bx0\.cancel\)throw new Error\("已取消"\)/g) || []).length === 2);
+// A94: 每集开头都 qRel() 会把上一集的 blob 链接 1~3 秒内撤掉, 与"链接大约十分钟后失效"矛盾; 改为保留最近 6 集。
+ok('A94 上一集的保存链接不再被下一集秒撤(留最近6集)', src.includes('(q.epBlobs||[]).length>6&&qRel();') && src.includes('链接大约十分钟后失效'));
+// A95/A96: 批量入口守卫有反馈, 且本轮结束时把 cancel 复位(否则单集下载的 say() 再也不更新状态栏)。
+ok('A95 批量入口在跑时点下载有明确反馈', (src.match(/st\.textContent=" 还在下载，这一轮结束后才能再试"/g) || []).length === 2 && src.includes('var Dx=async e=>{if(bx0.running){let st=') && src.includes('var Dv=async e=>{if(bx0.running){let st='));
+ok('A96 本轮结束复位 cancel(取消后单集下载状态栏仍能更新)', src.includes('d.disabled=!1,bx0.running=!1,bx0.cancel=!1;'));
+// A97: 批量启动后仅剩的两处裸 localStorage 读取(禁站点数据/隐私模式会抛 SecurityError) 会把 running 永久卡在 true。
+ok('A97 批量启动的 localStorage 读取也包 try(不再永久卡住按钮)', src.includes('let qnO=null;try{qnO=localStorage.getItem("bilibili_helper_batch_qn")}catch(_){}') && src.includes('let dv=3;try{dv=+(localStorage.getItem("bilibili_helper_batch_delay")||3)||3}catch(_){}dv=dv||3;'));
+// A98: 批量与单集共用 q.spillName/q.partialName/q.spillTo, 批量写盘时点单集会把两路写进同一个文件。
+ok('A98 批量进行中不允许单集合并下载(避免两路写同一文件)', src.includes('alert("批量下载进行中，请等这一轮结束后再单独下载")') && src.includes('let sn=q.spillName||q.partialName;let h=await q.dir.getFileHandle(sn,{create:!0})'));
+// A99: mergeWhy 是"这一集为什么分开保存"的原因, 不清零会串到后面每一集。
+ok('A99 每集开始清掉上一集的分开保存原因', src.includes('q.dirNote="";q.mergeWhy="";'));
+// A100: bx1 原先只换 \/:*?"<>| 且按 UTF-16 码元 slice(0,80): 换行/制表符进文件名会抛 TypeError,
+// 80 个汉字 + "_分段10.mp4" 超 255 字节, 截断还会切断 emoji 代理对。
+ok('A100 下载名清控制字符并按字节截断(不切断 emoji/不超 255 字节)', src.includes('bxCut=(s,n)=>{') && /u0000-\\u001f\\u007f/.test(src) && src.includes('.replace(/[. ]+$/,""),200)') && src.includes('bx1=e=>bxCut(') && !src.includes('|]/g,"_").slice(0,80)'));
+// A101: durl/durls 属性反序列化无兜底, 抛错发生在复选框禁用之后 → 整块面板永久 disabled。
+ok('A101 durl/durls 反序列化失败不再让面板永久禁用', src.includes('bxPJ=s=>{try{return JSON.parse(decodeURIComponent(String(s)))}catch(_){return null}}') && src.includes('(bxPJ(g.getAttribute("durl"))||{})') && src.includes('(bxPJ(g.getAttribute("durls"))||[])'));
+// A102: v() 内部已 esc(), 调用方再传 "&nbsp;" 会被显示成字面量实体。
+ok('A102 日志不再二次转义(&nbsp; 换成全角空格)', (src.match(/v\("&nbsp;/g) || []).length === 0 && (src.match(/"　　/g) || []).length === 3);
+// A103: 合并状态是唯一把非 esc 文本写进 innerHTML 的通道。
+ok('A103 合并状态改用 textContent(不把异常文本当 HTML)', (src.match(/a\.textContent=t/g) || []).length === 2 && !src.includes('a.innerHTML=t'));
+ // v3.0.300 加固: bilibili_helper_uplist_<mid>[_kw<kw>] 原本无上限无 TTL 无清理入口(removeItem 0 次), 单 UP 799 条约 149KB 配额, 约 35 个 UP 就撑满 5MB → 连带 B站自己的 localStorage 写入开始抛错
 // ---- 报告 ----
 const report = {
   generated_at: new Date().toISOString(),

@@ -308,7 +308,8 @@ function mk() {
 }
 const cookieJar = new Map();
 const pageDoc = { createElement: () => mk(), get cookie() { return [...cookieJar.entries()].map(([k, v]) => k + '=' + v).join('; '); }, set cookie(raw) { const text = String(raw), part = text.split(';')[0], i = part.indexOf('='); if (i < 0) return; const k = part.slice(0, i); if ((k === 'bhnmnow' || k.startsWith('bhx')) && !q.keepNow) return; if (k === 'bhnmfull' && !q.keepFull) return; if (text.includes('max-age=0')) cookieJar.delete(k); else cookieJar.set(k, part.slice(i + 1)); } };
-const t0 = new Function('o0', '_0', 'a0', 'F', 'q', 'v', 'esc', 'C', 'document', 'R', `var ${seg}; return t0;`)(o0, _0, a0, () => ({ baseUrl: 'ext' }), q, vlog, (s) => String(s), () => '1B', pageDoc, async () => { throw new Error('R'); });
+const bxPkQm = new Function('q', 'var ' + page.slice(page.indexOf('bxPk=e=>'), page.indexOf(';', page.indexOf('bxPk=e=>'))) + '; return bxPk;')(q);
+const t0 = new Function('o0', '_0', 'a0', 'F', 'q', 'v', 'esc', 'C', 'document', 'R', 'bxPk', `var ${seg}; return t0;`)(o0, _0, a0, () => ({ baseUrl: 'ext' }), q, vlog, (s) => String(s), () => '1B', pageDoc, async () => { throw new Error('R'); }, bxPkQm);
 let wireErr = null;
 const list1 = mk();
 try { await t0(true, { classList: { add() {}, remove() {} } }, [{ url: 'audio-url', size: 1 }, { url: 'video-url', size: 1 }], '006_课', list1); } catch (e) { wireErr = e; }
@@ -420,20 +421,20 @@ ok('W99 页面还空着时先留着上一集的链接', wireRoom99 === null && r
   ok('W107 没有总状态时改按钮上的字', page.includes('a.btn-ghost') && page.includes('b.textContent="还在下载，结束后才能再试"'), 'busybtn');
   ok('W108 这一轮结束时改回按钮上的字', page.includes('if(b.textContent!=="还在下载，结束后才能再试")b.dataset.was=b.textContent') && page.includes('el.textContent=el.dataset.was;delete el.dataset.was'), 'busyback');
   ok('W109 重试前页面较满先放开上一轮', page.includes('if(only&&only.length){let tight=!0;try{let m=performance&&performance.memory;if(m&&m.jsHeapSizeLimit)tight=m.usedJSHeapSize>m.jsHeapSizeLimit*0.5}catch(_){}if(tight){try{q.rel()}catch(_){}if(o)o.textContent=" 页面较满，重试前先放开上一轮的链接"}}'), 'retryrel');
-  ok('W110 重试这一集先放开它自己的链接', page.includes('el.textContent="这一集重试前已放开，若没保存成功请再下一次"') && page.includes('let named=`${String(a+1).padStart(3,"0")}_${m}`'), 'retryown');
+  ok('W110 重试这一集先放开它自己的链接', page.includes('el.textContent="这一集重试前已放开，若没保存成功请再下一次"') && page.includes('let named=`${String(ix).padStart(3,"0")}_${m}`'), 'retryown');
   ok('W111 这一行列不出链接时按文件名找', page.includes('if((!list||!list.length)&&document.querySelectorAll)list=[...document.querySelectorAll("a[href]")].filter(el=>{let name=String(el.getAttribute&&el.getAttribute("download")||"");return name.indexOf(named)>=0'), 'retryname');
   ok('W112 记不住链接时仍按记下的文件名放开', page.includes('q0=(e,name,size)=>{q.blobUrls.add(e);(q.epBlobs||(q.epBlobs=[])).push(e);if(name){(q.epNames||(q.epNames={}))[e]=String(name)}if(size>0){(q.epSizes||(q.epSizes={}))[e]=size}}') && page.includes('q0(N,i||q.saveAs||"",b.size)') && page.includes('if(nm.indexOf(named)<0&&!(m&&(nm===String(m)||nm.slice(-String(m).length-1)==="_"+m))&&!((stem,raw)=>stem.length>=4&&(String(m).indexOf(stem)===0||String(m).slice(-stem.length)===stem)'), 'epnames');
   ok('W192 集名被截断时重试也放开', page.includes('||(!!m&&((stem,raw)=>stem.length>=4&&(String(m).indexOf(stem)===0||String(m).slice(-stem.length)===stem)'), 'partname');
-  ok('W193 集名后半段重试也放开', page.includes('String(m).slice(-stem.length)===stem)||stem.length>=2&&String(raw||"").indexOf(String(a+1).padStart(3,"0")+"_")>=0'), 'partsuf');
-  ok('W194 集名中间一段重试也放开', page.includes('||stem.length>=6&&String(m).indexOf(stem)>=0||stem.length>=4&&String(raw||"").indexOf(String(a+1).padStart(3,"0")+"_")>=0&&String(m).indexOf(stem)>=0'), 'partmid');
-  ok('W195 短集名或完整一段重试也放开', page.includes('||stem.length>=1&&String(m)===stem||(stem.length>=4||stem.length>=1&&String(raw||"").indexOf(String(a+1).padStart(3,"0")+"_")>=0)&&String(m).split(/[^\\p{L}\\p{N}]+/u).indexOf(stem)>=0'), 'partshort');
+  ok('W193 集名后半段重试也放开', page.includes('String(m).slice(-stem.length)===stem)||stem.length>=2&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0'), 'partsuf');
+  ok('W194 集名中间一段重试也放开', page.includes('||stem.length>=6&&String(m).indexOf(stem)>=0||stem.length>=4&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0&&String(m).indexOf(stem)>=0'), 'partmid');
+  ok('W195 短集名或完整一段重试也放开', page.includes('||stem.length>=1&&String(m)===stem||(stem.length>=4||stem.length>=1&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0)&&String(m).split(/[^\\p{L}\\p{N}]+/u).indexOf(stem)>=0'), 'partshort');
   ok('W196 间隔号冒号横线分开的一段也放开', page.includes('split(/[^\\p{L}\\p{N}]+/u)'), 'partpunct');
   ok('W198 句号问号分开的一段也放开', page.includes('split(/[^\\p{L}\\p{N}]+/u)'), 'partstop');
   ok('W199 波浪号井号分开的一段也放开', page.includes('split(/[^\\p{L}\\p{N}]+/u)'), 'partmark');
   ok('W200 星号百分号分开的一段也放开', page.includes('split(/[^\\p{L}\\p{N}]+/u)'), 'partstar');
   ok('W201 反斜杠分开的一段也放开', page.includes('split(/[^\\p{L}\\p{N}]+/u)'), 'partslash');
   ok('W202 引号反引号分开的一段也放开', page.includes('split(/[^\\p{L}\\p{N}]+/u)'), 'partquote');
-  ok('W203 带序号的短段也放开', page.includes('(stem.length>=4||stem.length>=1&&String(raw||"").indexOf(String(a+1).padStart(3,"0")+"_")>=0)&&String(m).split'), 'partidxshort');
+  ok('W203 带序号的短段也放开', page.includes('(stem.length>=4||stem.length>=1&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0)&&String(m).split'), 'partidxshort');
   ok('W204 没列上的符号也会切开', page.includes('split(/[^\\p{L}\\p{N}]+/u)') && "课程※第三讲标题".split(/[^\p{L}\p{N}]+/u).indexOf("第三讲标题")>=0, 'partrare');
   ok('W205 这一集独有的短段也放开', page.includes('stem.length<4&&String(m).split(/[^\\p{L}\\p{N}]+/u).indexOf(stem)>=0&&!(t||[]).some'), 'partuniq');
   ok('W206 共用短名字会说明留在哪一行', page.includes('短名字别的集也在用，整页没放开，请到对应那一行保存'), 'partshared');
@@ -447,7 +448,7 @@ ok('W99 页面还空着时先留着上一集的链接', wireRoom99 === null && r
   ok('W215 不到4个字的完整集名也会说明', page.includes('if(tt===stem)exactShort++') && page.includes('if(mine)same++'), 'partshortsame');
   ok('W208 完成或取消时仍留着这句说明', page.includes('已取消（成功${Q0}${Qs?" 分开"+Qs:""} 跳过${Q2} 失败${Q1}，${es}）`+(q.sharedShort?" ｜ "+q.sharedShort:"")') && page.includes('，其中分开保存的是视频和音频两个文件":"")+(q.sharedShort?" ｜ "+q.sharedShort:"")'), 'partdone');
   ok('W197 顿号书名号分开的一段也放开', page.includes('split(/[^\\p{L}\\p{N}]+/u)'), 'partbook');
-  ok('W113 没带文件名时用这一集的名字', page.includes('q.saveAs=`${String(a+1).padStart(3,"0")}_${m}`;try{await t0(!0,p,S,q.saveAs,_,bh)}finally{q.noWasm=!1;q.saveAs=""}'), 'saveas');
+  ok('W113 没带文件名时用这一集的名字', page.includes('q.saveAs=`${String(ix).padStart(3,"0")}_${m}`;try{await t0(!0,p,S,q.saveAs,_,bh)}finally{q.noWasm=!1;q.saveAs=""}'), 'saveas');
   ok('W114 单集也记下名字', page.includes('q.saveAs=K||"单集"') && page.includes('.then(()=>{q.saveAs="";m()},err=>{q.saveAs="";fail(err)})'), 'onesave');
   ok('W115 没有名字也点不了的旧链接会放开', page.includes('没有名字也点不了的旧链接已放开') && page.includes('document.querySelectorAll("a[href]")'), 'orphan');
   ok('W116 页面较满时放开还能点但没名字的链接', page.includes('if(els.length&&!full&&!blindFull&&!blind)continue') && page.includes('页面较满，没记下名字的链接已放开') && page.includes('full=m.usedJSHeapSize>m.jsHeapSizeLimit*0.5'), 'fullname');
@@ -1302,7 +1303,7 @@ mode = 'small';
   ok('W93 链接失效前会多留一会儿并说明', page.includes('q.blobUrls.delete(N)},6e5)') && page.includes('el.textContent="（链接已失效，若没保存成功请再下一次）"') && !page.includes('q.blobUrls.delete(N)},6e4)'), 'ttl');
 ok('W79 单集失败会重新打开按钮并说明再点一次分开', page.includes('let _=null,K=g.getAttribute("title"),fail=err=>{m()') && page.split('.then(()=>{q.saveAs="";m()},err=>{q.saveAs="";fail(err)})').length === 3 && page.includes('合并内存不足，再点一次会分开保存，不再进 ffmpeg'), 'single');
 ok('W80 写入文件夹时写完视频就放开', page.includes('正在写入文件夹 "+(i+1)+"/"+jm.parts.length') && page.includes('正在写入浏览器文件夹 "+(i+1)+"/"+jm.parts.length') && page.includes('jm.parts[i]=null;if(i+1===cut){videoU=null') && page.includes('audioU=null;await new Promise(r=>setTimeout(r,0));say("原件已放开，正在取回文件");jm=await fh.getFile()'), 'dir');
-ok('W81 合集进度也写到总状态', page.includes('let say=t=>{try{if(a){let ep=a.querySelector&&a.querySelector(".b-ep")') && page.includes('else a.innerHTML=t') && page.includes('st.textContent=" "+msg') && page.includes('bx0.lastStatus=st.textContent'), 'say');
+ok('W81 合集进度也写到总状态', page.includes('let say=t=>{try{if(a){let ep=a.querySelector&&a.querySelector(".b-ep")') && page.includes('else a.textContent=t') && page.includes('st.textContent=" "+msg') && page.includes('bx0.lastStatus=st.textContent'), 'say');
   ok('W94 合集进度不再盖掉这一集的名字', page.includes('a.querySelector(".b-st")') && page.includes('line.textContent=" "+t') && page.includes('a.querySelector(".b-ep")') && !page.includes('line.className="b-say"'), 'keepname');
   ok('W95 失败时改掉原来的状态不再另起一行', page.includes('let st=p.querySelector(".b-st");if(!st){st=document.createElement("span");st.className="b-st";p.appendChild(st)}st.textContent="✘ "+shown'), 'onestatus');
   ok('W96 收尾时不再整行重画', page.includes('st.textContent="✔ "+(q.mergeNote||"已保存")') && page.includes('if(!p.querySelector("a[download]"))(q.mergeSaves') && page.includes('st.textContent="✘ "+shown;if(!p.querySelector("a[download]"))'), 'inplace');
