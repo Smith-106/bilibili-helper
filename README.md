@@ -3,9 +3,10 @@
 浏览器扩展（Manifest V3），帮助你下载 B 站视频，包括「能看不能缓存」的版权受限番剧、电影、影视、电视剧等内容。
 
 - **商店名称**：bilibili哔哩哔哩下载助手
-- **当前版本**：`3.0.300`
+- **当前版本**：`3.0.300`（2026-11-04 发布）
 - **清单版本**：Manifest V3
 - **运行方式**：纯前端注入（content script + ffmpeg wasm 合并音视频），无后端依赖
+- **文档站（即 Wiki）**：<https://smith-106.github.io/bilibili-helper/> ｜ **更新日志**：[CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
@@ -79,17 +80,23 @@
 
 ```bash
 node --check bilibili-helper-content-script.js   # 语法
-node evidence/verify-u1-bxd.mjs                  # 102 项 harness（静态 + 重放 + 预算场景 + 完整性 + 多P展开 + UP下载腿仿真 + 批量行UI + 合并MEMFS防泄漏 + 下载停滞续传 + 合并器每集回收 + OOM分开保存）
+node evidence/accept-selfcheck.mjs               # 单命令自验收（推荐：一条命令跑完下面全部门禁 + 版本同步，231 项 SELF-OK）
+node evidence/verify-u1-bxd.mjs                  # 147 项 harness（静态 + 重放 + 预算场景 + 完整性 + 多P展开 + UP下载腿仿真 + 批量行UI + 合并MEMFS防泄漏 + 下载停滞续传 + 合并器每集回收 + OOM分开保存 + 跨文件契约）
+node evidence/sim-qm.mjs                         # 238 项面板/队列/合并/兼容模式仿真（含单段 durl「单独下载」点击路径）
+node evidence/sim-durl-panel-batch.mjs           # 24 项 durl 链路（面板 + 批量 + 跨腿记账，对照组钉死 v3.0.299）
+node evidence/sim-playurl-chain.mjs              # 12 项真机 playurl 端到端（d0→U→s0→T 与 l0/L，对照组 v3.0.299 必「出错了」）
 node evidence/acceptance.mjs                     # 16 项验收门（R1/R2/R3）
-node evidence/accept-selfcheck.mjs               # 单命令自验收（跑上面三门 + 版本同步）
 ```
 
-`evidence/` 目录保留了真实抓包与全量扫描的轻量证据（view/pagelist/playurl/byte 各 1158/1158，risk=0），以及 v3.0.37 的合集多P取证（`season-multip-state.json` + `live-bx-expand.json`）。UP 主列表完整性语义（`expected`/`partial`/`cached`/`cool`+`bx8` 常驻条）见 `docs/batch-download.md` 与 `docs/KNOWLEDGE.md` S10。详见 `docs/`。
+其余离线门：`sim-o0-resume.mjs`（32 项续传/落盘）、`sim-up-batch.mjs`（17 项 UP 批量）、`sim-merge-fallback.mjs`（9 项）、`sim-ffmpeg-recycle.mjs`（10 项）、`mod-parse-check.mjs`（需 `--experimental-vm-modules`）。
+
+`evidence/` 目录保留了真实抓包与全量扫描的轻量证据（view/pagelist/playurl/byte 各 1158/1158，risk=0），v3.0.37 的合集多P取证（`season-multip-state.json` + `live-bx-expand.json`），以及 v3.0.300 的 durl 现场（`bv142-view.json` / `bv142-playurl.json` / `user-report-bv142.txt`）。UP 主列表完整性语义（`expected`/`partial`/`cached`/`cool`+`bx8` 常驻条）见 `docs/batch-download.md` 与 `docs/KNOWLEDGE.md` S10。详见 `docs/verification.md`。
 
 ## 仓库卫生
 
 - 安装包只放在 [GitHub Releases](https://github.com/Smith-106/bilibili-helper/releases)。工作区里的 `bilibili-helper-*.zip` 是打包残留，不入库，发版后可以删。
-- `.workflow/` 里只保留知识库条目和知识图谱。向量索引、会话、恢复记录、搜索缓存都是本机缓存，已在 `.gitignore` 里。
+- `.workflow/` 里只保留知识库条目（`.workflow/knowhow/`）和知识图谱（`.workflow/kg/maestro.db`）。向量索引、会话、恢复记录、搜索缓存、`tmp/` 都是本机缓存，已在 `.gitignore` 里；`.local/` 与 `release/` 同样不入库。
+- 知识图谱每次发版后同步（新 knowhow 条目入库 + `VACUUM` 回收空页），仓库里的 `maestro.db` 是可直接查询的成品索引，不必本地重建。
 - `ffmpeg-core.wasm` 约 30MB，给手动打开 wasm 合并用。默认下载不进 ffmpeg，所以发布的安装包不带这个文件。
 
 ## 目录结构

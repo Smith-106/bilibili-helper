@@ -2,7 +2,7 @@
 
 本项目遵循语义化版本。所有显著变更记录于此。
 
-## [3.0.300] - 2026-10-31
+## [3.0.300] - 2026-11-04
 
 ### Fixed（durl 单文件 mp4：恢复单独下载，批量不再重复下同一集）
 - 用户报「BV142xk6wE3Z 只能批量下载，没有单独下载选项」：这类投稿 playurl 只返回 `durl`（`dash:null`）。渲染链 `T`→`l0`→`L` 本来支持 `durl`，只有 `s0()` 从 `d0()` 解构时漏掉 `durl`，面板于是显示「出错了:( 无可用下载链接」且 `#durls` 为空，页面上只剩常驻的批量按钮。现在 `s0` 把 `durl` 一并交给 `T`，单视频页重新出现「分段1」下载项（普通模式给直链，高级模式一键下载）。
@@ -53,6 +53,14 @@
 - **OPFS 合并中转文件只在 `finally` 里挂 120s 定时清理**：页面崩溃/被杀就永久残留 `bh<rand>.mp4` 占源配额。现在每次合并前先枚举 `bh*.mp4`，把 10 分钟以上的一并删掉（`root.values()` 不存在则跳过）。
 - **「清空记录」顺手清掉「上次没合并完」标记**（`bilibili_helper_nomerge` 的 session/localStorage 两份 + `bhnmnow` cookie + 内存 `q.noMerge`），并加一次确认——否则那一集永远被判「分开保存」，界面里没有任何恢复入口。
 - 复核后判定为设计取舍、不改的：`dnSeen` 在 `bx5u` 之前就认领 cid（失败也认领）；多段 durl 中途失败留下 `_分段1(1)` 半成品；`"unknown"` 桶被所有页面共用；cid 变化即视为新集；`bilibili_helper_batch_cool_<P>` 只写不读；WAR 通配较宽且未申请 `unlimitedStorage`；`bilibili_helper_batch_done` 无上限；`padStart(3)` 在 ≥1000 集时排序错乱；`#durls` 重渲染会让在途进度槽脱钩。
+### Changed（发版与仓库清理，下载行为不变）
+- 文档同步 3.0.300：README 顶部补发布日期与「文档站 / 更新日志」入口；「验证」一节把过期的 102 项计数换成真实门禁清单（`accept-selfcheck` 231 项 SELF-OK、`verify-u1-bxd` 147、`sim-qm` 238、`sim-durl-panel-batch` 24、`sim-playurl-chain` 12、`acceptance` 16，另列 `sim-o0-resume` 32 / `sim-up-batch` 17 / `sim-merge-fallback` 9 / `sim-ffmpeg-recycle` 10 / `mod-parse-check`）；`docs/architecture.md` 更正主脚本体积（≈43KB → ≈155KB 压缩单文件）并补 `.workflow/knowhow/`、`.workflow/kg/maestro.db` 两项目录说明。
+- `docs/index.md` 增「本版要点（3.0.300）」；`docs/WIKI.md` 增「本次更新」；`docs/getting-started.md` 常见问题增两条——**只看到「批量下载合集」按钮、没有单集下载选项**（`durl` 单文件投稿，`s0` 漏传 `durl`）与**同一集被重复下载**（`durl` 分支漏记账），都指向本版修复。
+- 知识图谱（kg）同步：新 knowhow 条目 `RCP-bilibili-helper-release-30300` 入库（267 → 268 条，`knowledge_fts` 同步 268 行），`project_metadata.last_sync_head` 更新到当前 HEAD，`VACUUM` 回收空页 13.66MB → 9.09MB，`integrity_check` ok。
+- 仓库清理：删 `evidence/` 里 13 个无引用的一次性浏览器探针快照（`browser-p0x`/`browser-coverage-summary`/`dom-api-crosscheck`/`u1-full39-result`，结论已固化在 `docs/verification.md` 与 KNOWLEDGE），脚本类证据（`probe-*.mjs`/`sim-*.mjs`/`verify-*`）全部保留；删本机产物 `.workflow/tmp/normalize-knowhow.json`（195KB）、`网页源码.txt`（542KB 页面快照，含账号态）、`.local/`（0B 本地工具状态）；`.gitignore` 增 `.local/`、`release/`。
+- Git 体积：`git gc --prune=now` 把 3 个 pack 合成 1 个（`.git` 284.7MB → 281.5MB），`git fsck` 干净；再试 `repack -adf --window=250 --depth=50` 超过 8 分钟仍未收敛，已放弃——30MB 的 `ffmpeg-core.wasm` 各版本几乎不可 delta，除非重写历史（未做）。
+- 发布：tag `v3.0.300` 与 master 一并推到远端；安装包 `bilibili-helper-3.0.300.zip` 只放 GitHub Releases，不入库。
+
 ### Verified
 - 新增 `evidence/sim-durl-panel-batch.mjs`（24 项，离线确定性，对照组钉死 tag `v3.0.299`）：面板 7 项（修复前「出错了」/修复后「的下载地址」+ 普通/高级模式渲染 + `L` 防御）；批量 12 项（含多段进度槽：每段独立 `<ul class="progress">`，后段进度文本不再覆盖前段备用下载链接）（durl-only 成功3跳过1、多段落 2 文件、同一 `bvid|cid` 只下一次、`bx5` 记账、二轮 0 文件；对照组旧代码多段失败、不记账、勾跳过仍再下一遍 6 文件、重复条目下两次）；跨腿 2 项（UP 桶记过、换合集按钮：新代码 0 文件 / 旧代码重下 2 文件）。
 - `verify-u1-bxd.mjs` 147 项（新增 A73–A117，其中 A80–A90 为多专家审计回归：U 空播放数据守卫 / 网络错误可读文案 / 面板解析兜底 / await z 兜底 / 失败只撤本轮记账 / bhx 自命中 / 无流不计冷却 / setLS 统一写 / 后缀推断+href 转义 / seed 消息守卫 / UP 缓存上限；A91–A110 为第三轮审计回归：续传键按视频|cid 隔离 / `globalThis.q` 挂回 / 取消可中断当前集 / 链接留最近 6 集 / 入口守卫给反馈 / cancel 复位 / localStorage 读取兜底 / 单集与批量互斥 / mergeWhy 每集清零 / 文件名按字节截断 / durl 反序列化兜底 / 日志不二次转义 / 状态改 textContent / OPFS 中转清理 / playurl 解析兜底 / seed 跳转按 pathname / UI 读取兜底 / 分开保存提示转义 / A109–A110 跨文件契约：seed 注入的 `<script id>` 与面板宿主 id 必须与主脚本 `G`/`B` 同名、`dataset.internals` 必须带 `manifest`+`baseUrl`，否则 `F()` 抛错连 ffmpeg `baseUrl` 都拿不到）；`sim-qm.mjs` 238 项（新增 Q237/Q238：单视频页「单独下载」点击路径 `t0` 对 durl 投稿——单段只调一次 `R` 且名字不带分段后缀、并清掉上一集遗留的 `mergeSaves`；三段抛「分段过多，请在兼容模式下载」且不误调 `R`。此前 `t0` 只被 dash 用例覆盖，`durl` 单段提前返回这条正是用户点的那个按钮）；`sim-o0-resume.mjs` 32 项；`sim-up-batch.mjs`、`acceptance.mjs` 16 项、`mod-parse-check` 全绿；`accept-selfcheck.mjs` 全绿（含 durl / playurl 端到端两道回归门）。

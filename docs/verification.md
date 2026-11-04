@@ -64,4 +64,6 @@ v3.0.300 新增（用户报 durl 视频「只能批量下载」「重复下载�
 
 已清理冗余（v3.0.30 后）：`browser-p01.txt`（被 `browser-all-bvids.txt` 覆盖）、`status-ascii.txt`（v3.0.16 一次性快照）、`live-collect.log`（运行时生成，`*.log` 已 ignore）。
 
+已清理冗余（v3.0.300 发版时）：13 个无引用的一次性浏览器探针快照 —— `browser-p02/p03/p04-p06/p07-p09/p10-p14/p11-p25/p16/p22/p26-p28/p29.json`、`browser-coverage-summary.json`、`dom-api-crosscheck.json`、`u1-full39-result.json`。它们的结论早已固化在本页与 `docs/KNOWLEDGE.md`（浏览器 API 覆盖面、DOM 交叉核对、U1 全量 39 条），脚本类证据（`probe-*.mjs`、`sim-*.mjs`、`verify-u1-bxd.mjs`）**全部保留**——它们是证据的再生产路径。同轮删除本机产物：`.workflow/tmp/normalize-knowhow.json`（195KB 归一化中间文件）、`网页源码.txt`（542KB 页面快照，含账号态）、`.local/`（本地工具状态，已并入 `.gitignore`）。
+
 [← 返回文档首页](./index.md)
