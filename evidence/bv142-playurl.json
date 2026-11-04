@@ -1,0 +1,63 @@
+[
+ {
+  "tag": "current BV142xk6wE3Z cid=43205986109 qn=64",
+  "code": 0,
+  "message": "OK",
+  "result_quality": "suee",
+  "accept_description": [
+   "高清 1080P+",
+   "高清 1080P",
+   "高清 720P",
+   "清晰 480P",
+   "流畅 360P"
+  ],
+  "dash": null,
+  "durl": [
+   {
+    "url": "https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/09/61/43205986109/43205986109-1-448.mp",
+    "size": 20142522,
+    "length": 179979
+   }
+  ]
+ },
+ {
+  "tag": "ep1 BV1KDj86BEGY cid=39287588302 p1 qn=64",
+  "code": 0,
+  "message": "OK",
+  "result_quality": "suee",
+  "accept_description": [
+   "高清 1080P",
+   "高清 720P",
+   "清晰 480P",
+   "流畅 360P"
+  ],
+  "dash": null,
+  "durl": [
+   {
+    "url": "https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/02/83/39287588302/39287588302-1-448.mp",
+    "size": 935715,
+    "length": 19990
+   }
+  ]
+ },
+ {
+  "tag": "ep1 BV1KDj86BEGY cid=39288309069 p2 qn=64",
+  "code": 0,
+  "message": "OK",
+  "result_quality": "suee",
+  "accept_description": [
+   "高清 1080P",
+   "高清 720P",
+   "清晰 480P",
+   "流畅 360P"
+  ],
+  "dash": null,
+  "durl": [
+   {
+    "url": "https://upos-hz-mirrorakam.akamaized.net/upgcxcode/69/90/39288309069/39288309069-1-448.mp4",
+    "size": 854579,
+    "length": 19990
+   }
+  ]
+ }
+]

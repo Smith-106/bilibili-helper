@@ -2,6 +2,35 @@
 
 本项目遵循语义化版本。所有显著变更记录于此。
 
+## [3.0.300] - 2026-10-31
+
+### Fixed（durl 单文件 mp4：恢复单独下载，批量不再重复下同一集）
+- 用户报「BV142xk6wE3Z 只能批量下载，没有单独下载选项」：这类投稿 playurl 只返回 `durl`（`dash:null`）。渲染链 `T`→`l0`→`L` 本来支持 `durl`，只有 `s0()` 从 `d0()` 解构时漏掉 `durl`，面板于是显示「出错了:( 无可用下载链接」且 `#durls` 为空，页面上只剩常驻的批量按钮。现在 `s0` 把 `durl` 一并交给 `T`，单视频页重新出现「分段1」下载项（普通模式给直链，高级模式一键下载）。
+- 用户报「重复下载一个视频」：批量 `durl` 分支下载成功后没调 `bx6` 写 `bilibili_helper_batch_done`（`dash` 分支有写），整批集数永远进不了「已下载」名单，勾了「跳过上次已下载」也照样整批再下一遍；现在 durl 成功即记账。
+- 同轮去重：一次批量内按 `bvid|cid` 建 `dnSeen`，重复条目/多P展开撞车时后出现的那条直接记「↷ 本次已下过同一集，跳过」；`F0.splice` 展开前先滤掉队列里已存在的同一集。
+- 多段投稿：旧 `durl` 分支只认 `length===1`，两段以上抛「未返回DASH地址，已跳过」；现在逐段保存 `00n_标题_分段m.mp4`（单段仍为 `00n_标题`）。
+- 有历史记录时「跳过上次已下载」默认勾上（`dataset.init` 只初始化一次，用户仍可手动取消）。
+- `bxSp` 两个匹配分支要求 `aid`/`bvid` 双方为真值，避免 `undefined===undefined` 误命中别人的分P；`Bx` 去重键从裸 `cid` 改为 `bvid|cid`；`L` 在 `dash`/`durl` 双空时 `r=o||[]` 不再 `r.map` 抛 TypeError。
+- 跨腿记账（自查补修）：「已下载」记录按入口分三桶——合集页 `ugc_season.id`、UP 腿 `"up"+mid`、多P腿 `"mp-"+bvid`。旧代码勾「跳过上次已下载」只看当前入口那一桶，所以先跑过 UP 批量、再点合集按钮时整批又会重下（页面上「已有N集」明明写着却一个都不跳）。现在 `bx5k`/`bx5u`/`bx5c` 把本页三桶并起来判，失败剔除走 `bx7u`（= `bx5u(e,t)||bx7(e,t)`：三桶都没有才撤销当前桶，别处已有的成功记录不动）。判定走 `bx5o` 每次只解析一次 `localStorage`（三桶共用同一份快照，千集列表开销与 3.0.299 持平），`cids` 被改坏或 JSON 损坏时按「没记过」处理，不再抛错中断整轮。另外两处收尾：`bx7` 剔掉某桶最后一个 cid 时连空桶一起删（localStorage 不再长期堆积 `{"upN":{"cids":[]}}`）；多段 durl 每段给独立进度槽，后一段的进度文本不再把前一段的备用下载链接冲掉。
+
+### Fixed（多专家审计：面板容错 / 批量状态机 / 存储与注入加固）
+- 面板在 `playurl` 非 0 时永久「加载中」：`d0` 把 `null` 当播放数据传给 `U`，`U` 里 `let o=i,a=i` 之后立刻 `o.dash` 抛 TypeError，大会员/VIP 文案成了死代码。现在 `U` 用 `let o=i||{},a=o` 兜住。
+- 面板在「视频信息取不到」时一片空白：`W()` 的 catch 调用了全仓不存在的 `networkErrorHandler`（ReferenceError 盖掉原始错误），兜底对象又没有 `message` 字段，`s0`/`c0` 的错误分支还去读失败时根本不存在的 `e.data.videoData.title`。现在兜底返回带 `message` 的错误对象，`s0`/`c0` 直接把 `message` 交给 `T`。
+- 面板解析异常兜底：`p0` 的路由回调里 `s0`/`c0` 既不 `await` 也没有 `try/catch`，`__INITIAL_STATE__` 异常或接口结构变化会让面板永久停在「加载中」且控制台零线索。现在整段包 `try/catch`，失败显示「解析失败：…，请刷新页面后重试」（`w()` 域名守卫保留，非 bilibili 页面不渲染）。
+- 批量按钮永久禁用：`bxD` 里唯一没包 `try` 的 `await z()`（读 `bilibili_player_settings`）遇到 localStorage 脏值或站点数据被禁就 reject，`bx0.running` 永远为 true，批量/重试按钮全禁只能刷新页面。现在 `let n=120;try{n=(await z())||120}catch(_){}`。
+- 失败剔除误删别处的成功记录：写一桶（`bx6(P,…)`）、读三桶（`bx5u`）、却删三桶（`bx7u`）——某集上次在合集腿成功、这次取消勾选重下遇一次失败就把成功记录抹掉，下次勾「跳过上次已下载」又当新集重下。`bx7u` 改为 `bx5u(e,t)||bx7(e,t)`：只有三桶都没有才撤销当前桶。
+- 无下载流被当成风控：`d0` 的「接口未返回下载链接（可能风控/流受限）」含「风控」「限制」，被 `thr` 正则算成限流 → 付费/受限合集连续 3 集就原地冷却 5 分钟（30 集约 45 分钟空转）。现在 `thr` 排除 `E.INVALID_RESPONSE`，并去掉不可达的 `未返回DASH` 分支。
+- 每集状态栏假提示：循环头先写 `bhx<随机>=*` 认领 cookie，紧接着的「上次在页面里放不下」扫描把 `*` 当通配 → 自己命中自己，整轮每集都挂「这一集上次在页面里放不下，这次分开保存」。现在扫描跳过本集刚写的那条（`note2==="*"&&xm[1]!==bh`）。
+- 分P探测失败不再顶掉整集：纯「探测是否多P」的 pagelist 请求失败原本直接判这一集失败（cid 明明已知）。现在 cid 已知就按单P继续，只有 cid 未知才抛带接口码的错误。
+- 配额满时单选/收起失效：`download_mode`/`show`/`merge_mode`/`batch_qn`/`batch_delay` 共 10 处 `localStorage.x=v` 裸赋值都在 `change`/`click` 回调里，`QuotaExceededError` 会打断回调后续的 `r.style.display`/`classList`/重建链接。现在统一走 `setLS(k,v)`（内部 `try/catch`）。
+- UP 列表缓存无上限：`bilibili_helper_uplist_<mid>[_kw<kw>]` 原本无上限、无 TTL、无清理入口，单 UP 799 条约 149KB，约 35 个 UP 就撑满 5MB，连带 B站自己的 localStorage 写入开始抛错。现在 `wr` 写缓存前按 `ts` 淘汰最旧，最多留 8 份（`_cool_` 冷却键不参与淘汰）。
+- 下载名后缀：普通模式硬编码 `.mp4`，`flv`/分段投稿会被存成错后缀；现在按 URL 推断（`.m4s` 仍映射 `.mp4`），与高级模式 `R` 一致。`durl[].url` 是全文件唯一未转义的 HTML 属性插值，`href` 现在过 `esc()`，画质 `[720P]` 也过 `esc()`。
+- 注入链加固：seed 的 4 个 `message` 监听只校验 `data.source` 字符串，页面内任意第三方 iframe 都能 `postMessage` 伪造写入 `chrome.storage.local/sync/session`（污染续传/重试提示状态，sync 还跨设备扩散）。现在每个监听先校验 `ev.source`/`ev.origin`。
+
+### Verified
+- 新增 `evidence/sim-durl-panel-batch.mjs`（21 项，离线确定性，对照组钉死 tag `v3.0.299`）：面板 7 项（修复前「出错了」/修复后「的下载地址」+ 普通/高级模式渲染 + `L` 防御）；批量 12 项（含多段进度槽：每段独立 `<ul class="progress">`，后段进度文本不再覆盖前段备用下载链接）（durl-only 成功3跳过1、多段落 2 文件、同一 `bvid|cid` 只下一次、`bx5` 记账、二轮 0 文件；对照组旧代码多段失败、不记账、勾跳过仍再下一遍 6 文件、重复条目下两次）；跨腿 2 项（UP 桶记过、换合集按钮：新代码 0 文件 / 旧代码重下 2 文件）。
+- `verify-u1-bxd.mjs` 120 项（新增 A73–A90，其中 A80–A90 为多专家审计回归：U 空播放数据守卫 / 网络错误可读文案 / 面板解析兜底 / await z 兜底 / 失败只撤本轮记账 / bhx 自命中 / 无流不计冷却 / setLS 统一写 / 后缀推断+href 转义 / seed 消息守卫 / UP 缓存上限）；`sim-qm.mjs` 236 项；`sim-up-batch.mjs`、`acceptance.mjs` 16 项、`mod-parse-check` 全绿；`accept-selfcheck.mjs` 全绿（含新的 durl 回归门）。
+
 ## [3.0.299] - 2026-10-08
 
 ### Changed（仓库清理，下载行为不变）

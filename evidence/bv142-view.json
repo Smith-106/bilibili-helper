@@ -1,0 +1,4323 @@
+{
+ "bvid": "BV142xk6wE3Z",
+ "aid": 117534749628933,
+ "videos": 1,
+ "tid": 122,
+ "tid_v2": 2098,
+ "tname": "",
+ "tname_v2": "",
+ "copyright": 3,
+ "pic": "http://i1.hdslb.com/bfs/archive/8a4ff9270f9e31a92d27b31ea671c5bced7e239c.jpg",
+ "title": "【Lee哥】AI能快速复刻游戏，独立开发者还敢公开Demo吗？ | 游戏开发",
+ "pubdate": 1793440800,
+ "ctime": 1793437990,
+ "desc": "AI技术正在降低游戏开发的门槛，但也让模仿一款游戏变得越来越容易。\n\n独立开发者辛苦开发一年，公开Demo后却可能被别人快速模仿。那么问题来了：不公开Demo就难以获得曝光，公开了又担心被抄，我们到底该怎么选择？\n\n我每周分享游戏开发资源和有趣故事，求关注支持！\n\n支持我的频道：\n➤ 点赞 / 一键三连\n➤ 我的Steam游戏：\n《下一亩》\n《地牢幻阵》\n《山水画乡》\n《卡片农场：合并时光》\n\n➤ 爱发电：https://afdian.com/a/leetgame\n➤ 中文油管频道：https://www.youtube.com/@leetgamedev?sub_confirmation=1\n➤ Discord服务器（组队开发）：https://discord.gg/xvmRvDx\n\n【游戏开发资源】\n➤ 国风Low Poly模型：https://cs-studio.itch.io/leetgamedev\n➤ Synty Store（3D）20% Off：LEETGAMEDEV\nhttps://syntystore.com?ref:leetgamedev\n➤ Leartes Studios（高精模型）30% Off：GAME100\nhttps://gumroad.com/a/689178003\n➤ Craftpix（2D）年度会员5折：https://craftpix.net/link/LeeT\n\n【模型场景迁移工具】\n➤ Unreal转Godot导出工具：5% Off\nhttps://relativegames.gumroad.com/l/unrealtogodot/nvzzknw\n➤ Unity转Godot导出工具：5% Off\nhttps://relativegames.gumroad.com/l/unitytogodot/nvzzknw\n➤ Unreal转Unity导出工具：5% Off\nhttps://gumroad.com/a/995352675/YgwSj\n\n【热门课程推荐】\n➤ GameDev.tv\nhttps://gamedev.tv?ref=njy2odi\n\n【捆绑包】\n➤ Fanatical 捆绑包 10% Off：LEETGAMEDEV10\nhttps://tidd.ly/49m4pXA\n➤ Humble Bundle：https://humblebundleinc.sjv.io/eKdDY6\n➤ GameDevMarket：https://www.gamedevmarket.net/?ally=xv5378hB\n\n➤ 游戏发行商数据库\nhttps://docs.google.com/spreadsheets/d/15AN1I1mB67AJkpMuUUfM5ZUALkQmrvrznnPYO5QbqD0\n➤ 游戏UI数据库：https://www.gameuidatabase.com/\n➤ 游戏推广营销 Keymailer 折扣码：MSKX7ZN1\nhttps://keymailer.co/",
+ "desc_v2": [
+  {
+   "raw_text": "AI技术正在降低游戏开发的门槛，但也让模仿一款游戏变得越来越容易。\n\n独立开发者辛苦开发一年，公开Demo后却可能被别人快速模仿。那么问题来了：不公开Demo就难以获得曝光，公开了又担心被抄，我们到底该怎么选择？\n\n我每周分享游戏开发资源和有趣故事，求关注支持！\n\n支持我的频道：\n➤ 点赞 / 一键三连\n➤ 我的Steam游戏：\n《下一亩》\n《地牢幻阵》\n《山水画乡》\n《卡片农场：合并时光》\n\n➤ 爱发电：https://afdian.com/a/leetgame\n➤ 中文油管频道：https://www.youtube.com/@leetgamedev?sub_confirmation=1\n➤ Discord服务器（组队开发）：https://discord.gg/xvmRvDx\n\n【游戏开发资源】\n➤ 国风Low Poly模型：https://cs-studio.itch.io/leetgamedev\n➤ Synty Store（3D）20% Off：LEETGAMEDEV\nhttps://syntystore.com?ref:leetgamedev\n➤ Leartes Studios（高精模型）30% Off：GAME100\nhttps://gumroad.com/a/689178003\n➤ Craftpix（2D）年度会员5折：https://craftpix.net/link/LeeT\n\n【模型场景迁移工具】\n➤ Unreal转Godot导出工具：5% Off\nhttps://relativegames.gumroad.com/l/unrealtogodot/nvzzknw\n➤ Unity转Godot导出工具：5% Off\nhttps://relativegames.gumroad.com/l/unitytogodot/nvzzknw\n➤ Unreal转Unity导出工具：5% Off\nhttps://gumroad.com/a/995352675/YgwSj\n\n【热门课程推荐】\n➤ GameDev.tv\nhttps://gamedev.tv?ref=njy2odi\n\n【捆绑包】\n➤ Fanatical 捆绑包 10% Off：LEETGAMEDEV10\nhttps://tidd.ly/49m4pXA\n➤ Humble Bundle：https://humblebundleinc.sjv.io/eKdDY6\n➤ GameDevMarket：https://www.gamedevmarket.net/?ally=xv5378hB\n\n➤ 游戏发行商数据库\nhttps://docs.google.com/spreadsheets/d/15AN1I1mB67AJkpMuUUfM5ZUALkQmrvrznnPYO5QbqD0\n➤ 游戏UI数据库：https://www.gameuidatabase.com/\n➤ 游戏推广营销 Keymailer 折扣码：MSKX7ZN1\nhttps://keymailer.co/",
+   "type": 1,
+   "biz_id": 0
+  }
+ ],
+ "state": 0,
+ "duration": 862,
+ "rights": {
+  "bp": 0,
+  "elec": 0,
+  "download": 1,
+  "movie": 0,
+  "pay": 0,
+  "hd5": 0,
+  "no_reprint": 0,
+  "autoplay": 0,
+  "ugc_pay": 0,
+  "is_cooperation": 0,
+  "ugc_pay_preview": 0,
+  "no_background": 0,
+  "clean_mode": 0,
+  "is_stein_gate": 0,
+  "is_360": 0,
+  "no_share": 0,
+  "arc_pay": 0,
+  "free_watch": 0
+ },
+ "owner": {
+  "mid": 396395171,
+  "name": "Lee哥的游戏开发加油站",
+  "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+ },
+ "stat": {
+  "aid": 117534749628933,
+  "view": 534,
+  "danmaku": 0,
+  "reply": 0,
+  "favorite": 4,
+  "coin": 0,
+  "share": 0,
+  "now_rank": 0,
+  "his_rank": 0,
+  "like": 7,
+  "dislike": 0,
+  "evaluation": "",
+  "vt": 0
+ },
+ "argue_info": {
+  "argue_msg": "",
+  "argue_type": 0,
+  "argue_link": ""
+ },
+ "dynamic": "",
+ "cid": 43205986109,
+ "dimension": {
+  "width": 1920,
+  "height": 1080,
+  "rotate": 0
+ },
+ "season_id": 8400178,
+ "premiere": null,
+ "teenage_mode": 1,
+ "is_chargeable_season": false,
+ "is_story": false,
+ "is_upower_exclusive": true,
+ "is_upower_play": false,
+ "is_upower_preview": true,
+ "enable_vt": 0,
+ "vt_display": "",
+ "is_upower_exclusive_with_qa": false,
+ "is_hua_sheng": false,
+ "no_cache": false,
+ "pages": [
+  {
+   "cid": 43205986109,
+   "page": 1,
+   "from": "vupload",
+   "part": "【Lee哥】AI能快速复刻游戏，独立开发者还敢公开Demo吗？ | 游戏开发",
+   "duration": 862,
+   "vid": "",
+   "weblink": "",
+   "dimension": {
+    "width": 1920,
+    "height": 1080,
+    "rotate": 0
+   },
+   "first_frame": "http://i0.hdslb.com/bfs/storyff/_00002924oszobw25q2nqsnfa1l9u61b_firsti.jpg",
+   "ctime": 1793437990
+  }
+ ],
+ "subtitle": {
+  "allow_submit": false,
+  "list": []
+ },
+ "ugc_season": {
+  "id": 8400178,
+  "title": "充电视频 - 游戏案例拆解",
+  "cover": "https://archive.biliimg.com/bfs/archive/e2fa9855f56bfec3a582fb84ab39e3a33d1006f3.jpg",
+  "mid": 396395171,
+  "intro": "",
+  "sign_state": 0,
+  "attribute": 140,
+  "stat": {
+   "season_id": 8400178,
+   "view": 567237,
+   "danmaku": 368,
+   "reply": 1884,
+   "fav": 12138,
+   "coin": 2477,
+   "share": 1512,
+   "now_rank": 0,
+   "his_rank": 0,
+   "like": 14670,
+   "vt": 0,
+   "vv": 0
+  },
+  "ep_count": 39,
+  "season_type": 1,
+  "is_pay_season": false,
+  "enable_vt": 0,
+  "sections": [
+   {
+    "season_id": 8400178,
+    "id": 9352629,
+    "title": "正片",
+    "type": 1,
+    "episodes": [
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 203569043,
+      "aid": 116788096405747,
+      "cid": 39287588302,
+      "title": "【Lee哥】物超所值！独立开发者资源采购指南：花最少的钱，买最值得的游戏开发资源",
+      "attribute": 8,
+      "arc": {
+       "aid": 116788096405747,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/2f769637e9b2bb80c491f21ab39046211376a480.jpg",
+       "title": "【Lee哥】物超所值！独立开发者资源采购指南：花最少的钱，买最值得的游戏开发资源",
+       "pubdate": 1782295200,
+       "ctime": 1782295200,
+       "desc": "",
+       "state": 0,
+       "duration": 1249,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116788096405747,
+        "view": 2569,
+        "danmaku": 0,
+        "reply": 3,
+        "fav": 54,
+        "coin": 15,
+        "share": 3,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 46,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 2569
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39287588302,
+       "page": 1,
+       "from": "vupload",
+       "part": "第一章：不要把时间浪费在不重要的资源上",
+       "duration": 135,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1KDj86BEGY",
+      "pages": [
+       {
+        "cid": 39287588302,
+        "page": 1,
+        "from": "vupload",
+        "part": "第一章：不要把时间浪费在不重要的资源上",
+        "duration": 135,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       },
+       {
+        "cid": 39288309069,
+        "page": 2,
+        "from": "vupload",
+        "part": "第二章：资源市场全景图",
+        "duration": 284,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       },
+       {
+        "cid": 39288309963,
+        "page": 3,
+        "from": "vupload",
+        "part": "第三章：我最推荐的购买渠道",
+        "duration": 192,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       },
+       {
+        "cid": 39288310554,
+        "page": 4,
+        "from": "vupload",
+        "part": "第四章：哪些资源值得买",
+        "duration": 235,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       },
+       {
+        "cid": 39288311360,
+        "page": 5,
+        "from": "vupload",
+        "part": "第五章：哪些资源不要买",
+        "duration": 132,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       },
+       {
+        "cid": 39288373309,
+        "page": 6,
+        "from": "vupload",
+        "part": "第六章：资源授权与版权避坑指南",
+        "duration": 271,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 204375208,
+      "aid": 116809353269342,
+      "cid": 39390482310,
+      "title": "【Lee哥】Steam发行用个人还是公司？聊聊海外独立开发者的收款与税务",
+      "attribute": 8,
+      "arc": {
+       "aid": 116809353269342,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/d2362b78ea63823b5403d2f9219c58276e6ae5be.jpg",
+       "title": "【Lee哥】Steam发行用个人还是公司？聊聊海外独立开发者的收款与税务",
+       "pubdate": 1782640800,
+       "ctime": 1782640800,
+       "desc": "",
+       "state": 0,
+       "duration": 215,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116809353269342,
+        "view": 3210,
+        "danmaku": 0,
+        "reply": 1,
+        "fav": 141,
+        "coin": 14,
+        "share": 6,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 55,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 3210
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39390482310,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】Steam发行用个人还是公司？聊聊海外独立开发者的收款与税务",
+       "duration": 215,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1NP7a6kEMf",
+      "pages": [
+       {
+        "cid": 39390482310,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】Steam发行用个人还是公司？聊聊海外独立开发者的收款与税务",
+        "duration": 215,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 204408345,
+      "aid": 116809957185126,
+      "cid": 39395265093,
+      "title": "【Lee哥】别再被“纯手搓”绑架了！独立开发者最该放下的执念",
+      "attribute": 8,
+      "arc": {
+       "aid": 116809957185126,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/fcbeff5ba8a0d6eef509c27f418d16e1e4b6d339.jpg",
+       "title": "【Lee哥】别再被“纯手搓”绑架了！独立开发者最该放下的执念",
+       "pubdate": 1783085574,
+       "ctime": 1783085574,
+       "desc": "",
+       "state": 0,
+       "duration": 190,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116809957185126,
+        "view": 1982,
+        "danmaku": 0,
+        "reply": 6,
+        "fav": 16,
+        "coin": 2,
+        "share": 2,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 34,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 1982
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39395265093,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】别再被“纯手搓”绑架了！独立开发者最该放下的执念",
+       "duration": 190,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1py786iEXL",
+      "pages": [
+       {
+        "cid": 39395265093,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】别再被“纯手搓”绑架了！独立开发者最该放下的执念",
+        "duration": 190,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 215378614,
+      "aid": 117076094164260,
+      "cid": 40807563402,
+      "title": "【Lee哥】游戏玩家，其实更适合做游戏？ | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 117076094164260,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/57a1df246b6a407db8cca13e955f447dbb1986f9.jpg",
+       "title": "【Lee哥】游戏玩家，其实更适合做游戏？ | 游戏开发",
+       "pubdate": 1786442400,
+       "ctime": 1786442400,
+       "desc": "",
+       "state": 0,
+       "duration": 305,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117076094164260,
+        "view": 1786,
+        "danmaku": 0,
+        "reply": 5,
+        "fav": 9,
+        "coin": 8,
+        "share": 2,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 38,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 1786
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 40807563402,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】游戏玩家，其实更适合做游戏？ | 游戏开发",
+       "duration": 305,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1Kcuq66EXD",
+      "pages": [
+       {
+        "cid": 40807563402,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】游戏玩家，其实更适合做游戏？ | 游戏开发",
+        "duration": 305,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 216263901,
+      "aid": 117096847511954,
+      "cid": 40922251944,
+      "title": "【Lee哥】一个巨炮模拟器卖出25万份，独立游戏的选题可能比你想象中更重要 | 游戏开发 | 案例分析",
+      "attribute": 8,
+      "arc": {
+       "aid": 117096847511954,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/20cd75e1be4589b4929d733092b8758718513ab3.jpg",
+       "title": "【Lee哥】一个巨炮模拟器卖出25万份，独立游戏的选题可能比你想象中更重要 | 游戏开发 | 案例分析",
+       "pubdate": 1786874400,
+       "ctime": 1786874400,
+       "desc": "",
+       "state": 0,
+       "duration": 436,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117096847511954,
+        "view": 6831,
+        "danmaku": 0,
+        "reply": 0,
+        "fav": 107,
+        "coin": 8,
+        "share": 16,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 79,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 6831
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 40922251944,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】一个巨炮模拟器卖出25万份，独立游戏的选题可能比你想象中更重要 | 游戏开发 | 案例分析",
+       "duration": 436,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1DXgM6NEWo",
+      "pages": [
+       {
+        "cid": 40922251944,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】一个巨炮模拟器卖出25万份，独立游戏的选题可能比你想象中更重要 | 游戏开发 | 案例分析",
+        "duration": 436,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 216875355,
+      "aid": 117053881061653,
+      "cid": 40686977694,
+      "title": "【Lee哥】2人团队，72小时卖出10万份，他们成功的关键是什么？ | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 117053881061653,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/e587d123b2f59adc80f4c915f7c59c5097bb39d9.jpg",
+       "title": "【Lee哥】2人团队，72小时卖出10万份，他们成功的关键是什么？ | 游戏开发",
+       "pubdate": 1786528800,
+       "ctime": 1786528800,
+       "desc": "",
+       "state": 0,
+       "duration": 266,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117053881061653,
+        "view": 10022,
+        "danmaku": 2,
+        "reply": 19,
+        "fav": 277,
+        "coin": 74,
+        "share": 73,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 319,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 10022
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 40686977694,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】2人团队，72小时卖出10万份，他们成功的关键是什么？ | 游戏开发",
+       "duration": 266,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1Uyut6EEFE",
+      "pages": [
+       {
+        "cid": 40686977694,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】2人团队，72小时卖出10万份，他们成功的关键是什么？ | 游戏开发",
+        "duration": 266,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 217013662,
+      "aid": 117114698470837,
+      "cid": 41016887909,
+      "title": "【Lee哥】一款“躲猫猫”游戏卖出2000万份，它到底做对了什么？| 游戏开发 | 案例分析",
+      "attribute": 8,
+      "arc": {
+       "aid": 117114698470837,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/da54c2b68e3c17b6e0454c1fca04652c9a8123cf.jpg",
+       "title": "【Lee哥】一款“躲猫猫”游戏卖出2000万份，它到底做对了什么？| 游戏开发 | 案例分析",
+       "pubdate": 1787220000,
+       "ctime": 1787220000,
+       "desc": "",
+       "state": 0,
+       "duration": 243,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117114698470837,
+        "view": 1364,
+        "danmaku": 0,
+        "reply": 2,
+        "fav": 4,
+        "coin": 4,
+        "share": 1,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 11,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 1364
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 41016887909,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】一款“躲猫猫”游戏卖出2000万份，它到底做对了什么？| 游戏开发 | 案例分析",
+       "duration": 243,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1PXb66cEUF",
+      "pages": [
+       {
+        "cid": 41016887909,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】一款“躲猫猫”游戏卖出2000万份，它到底做对了什么？| 游戏开发 | 案例分析",
+        "duration": 243,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 217242880,
+      "aid": 117119966517006,
+      "cid": 41050308646,
+      "title": "【Lee哥】一句话卖点，怎么真正变成游戏？《Denshattack!》给独立开发者的启发 | 游戏开发 | 案例分析",
+      "attribute": 8,
+      "arc": {
+       "aid": 117119966517006,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/566d221c92a1cf2a12f24e139792d6c858fab717.jpg",
+       "title": "【Lee哥】一句话卖点，怎么真正变成游戏？《Denshattack!》给独立开发者的启发 | 游戏开发 | 案例分析",
+       "pubdate": 1788084000,
+       "ctime": 1788084000,
+       "desc": "",
+       "state": 0,
+       "duration": 241,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117119966517006,
+        "view": 1187,
+        "danmaku": 1,
+        "reply": 2,
+        "fav": 3,
+        "coin": 2,
+        "share": 0,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 9,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 1187
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 41050308646,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】一句话卖点，怎么真正变成游戏？《Denshattack!》给独立开发者的启发 | 游戏开发 | 案例分析",
+       "duration": 241,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1T98j6KEPc",
+      "pages": [
+       {
+        "cid": 41050308646,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】一句话卖点，怎么真正变成游戏？《Denshattack!》给独立开发者的启发 | 游戏开发 | 案例分析",
+        "duration": 241,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 217256365,
+      "aid": 117120235085579,
+      "cid": 41052537543,
+      "title": "【Lee哥】不到一周卖出20万份，《Dead as Disco》是怎么把音游和动作游戏真正融合起来的？ | 游戏开发 | 案例分析",
+      "attribute": 8,
+      "arc": {
+       "aid": 117120235085579,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/265df7d8d5db86ccc2c9d6335ff7c313ce0e94d8.jpg",
+       "title": "【Lee哥】不到一周卖出20万份，《Dead as Disco》是怎么把音游和动作游戏真正融合起来的？ | 游戏开发 | 案例分析",
+       "pubdate": 1788775200,
+       "ctime": 1788775200,
+       "desc": "",
+       "state": 0,
+       "duration": 279,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117120235085579,
+        "view": 1426,
+        "danmaku": 0,
+        "reply": 1,
+        "fav": 6,
+        "coin": 0,
+        "share": 0,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 16,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 1426
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 41052537543,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】不到一周卖出20万份，《Dead as Disco》是怎么把音游和动作游戏真正融合起来的？ | 游戏开发 | 案例分析",
+       "duration": 279,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1Zb8j6pE9Z",
+      "pages": [
+       {
+        "cid": 41052537543,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】不到一周卖出20万份，《Dead as Disco》是怎么把音游和动作游戏真正融合起来的？ | 游戏开发 | 案例分析",
+        "duration": 279,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 217319426,
+      "aid": 117121308760021,
+      "cid": 41061843264,
+      "title": "【Lee哥】一天卖10万份，一周突破30万！这款“电子维修模拟器”为什么突然卖爆了？ | 游戏开发 | 案例分析",
+      "attribute": 8,
+      "arc": {
+       "aid": 117121308760021,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/be083e89bc4c07e86a1e9bf9fc59e551ef13307e.jpg",
+       "title": "【Lee哥】一天卖10万份，一周突破30万！这款“电子维修模拟器”为什么突然卖爆了？ | 游戏开发 | 案例分析",
+       "pubdate": 1787652000,
+       "ctime": 1787652000,
+       "desc": "",
+       "state": 0,
+       "duration": 264,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117121308760021,
+        "view": 1527,
+        "danmaku": 0,
+        "reply": 1,
+        "fav": 5,
+        "coin": 4,
+        "share": 0,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 7,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 1527
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 41061843264,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】一天卖10万份，一周突破30万！这款“电子维修模拟器”为什么突然卖爆了？ | 游戏开发 | 案例分析",
+       "duration": 264,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1QT8E6LEcP",
+      "pages": [
+       {
+        "cid": 41061843264,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】一天卖10万份，一周突破30万！这款“电子维修模拟器”为什么突然卖爆了？ | 游戏开发 | 案例分析",
+        "duration": 264,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218381598,
+      "aid": 116968216597757,
+      "cid": 40220495307,
+      "title": "【Lee哥】坚持5年的独立游戏项目，为何最终还是停更了？ | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116968216597757,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/bf78f378c877a9a41dbfbd39a53a0f82940791e7.jpg",
+       "title": "【Lee哥】坚持5年的独立游戏项目，为何最终还是停更了？ | 游戏开发",
+       "pubdate": 1784973600,
+       "ctime": 1784973600,
+       "desc": "",
+       "state": 0,
+       "duration": 253,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116968216597757,
+        "view": 8114,
+        "danmaku": 17,
+        "reply": 69,
+        "fav": 86,
+        "coin": 44,
+        "share": 28,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 276,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 8114
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 40220495307,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】坚持5年的独立游戏项目，为何最终还是停更了？ | 游戏开发",
+       "duration": 253,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1WPgX62Ejv",
+      "pages": [
+       {
+        "cid": 40220495307,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】坚持5年的独立游戏项目，为何最终还是停更了？ | 游戏开发",
+        "duration": 253,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218381631,
+      "aid": 116968048824345,
+      "cid": 40219118107,
+      "title": "【Lee哥】愿望单少≠游戏没市场？聊一个Steam真实案例 | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116968048824345,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/50b4ee423ddfb75930b38f254105e40fadfc4241.jpg",
+       "title": "【Lee哥】愿望单少≠游戏没市场？聊一个Steam真实案例 | 游戏开发",
+       "pubdate": 1784800800,
+       "ctime": 1784800800,
+       "desc": "",
+       "state": 0,
+       "duration": 267,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116968048824345,
+        "view": 2936,
+        "danmaku": 0,
+        "reply": 15,
+        "fav": 25,
+        "coin": 10,
+        "share": 8,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 100,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 2936
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 40219118107,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】愿望单少≠游戏没市场？聊一个Steam真实案例 | 游戏开发",
+       "duration": 267,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1UugS61E8q",
+      "pages": [
+       {
+        "cid": 40219118107,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】愿望单少≠游戏没市场？聊一个Steam真实案例 | 游戏开发",
+        "duration": 267,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218381656,
+      "aid": 116862100708701,
+      "cid": 39653671785,
+      "title": "【Lee哥】一天暴涨1500个Steam愿望单，这个营销模板真的有这么神吗？ | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116862100708701,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/ffe4e7a6be2dd9957fb3487e5c74984bccd10613.jpg",
+       "title": "【Lee哥】一天暴涨1500个Steam愿望单，这个营销模板真的有这么神吗？ | 游戏开发",
+       "pubdate": 1784110109,
+       "ctime": 1784110109,
+       "desc": "",
+       "state": 0,
+       "duration": 199,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116862100708701,
+        "view": 3131,
+        "danmaku": 2,
+        "reply": 3,
+        "fav": 121,
+        "coin": 31,
+        "share": 6,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 158,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 3131
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39653671785,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】一天暴涨1500个Steam愿望单，这个营销模板真的有这么神吗？ | 游戏开发",
+       "duration": 199,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1gxMP6nEBG",
+      "pages": [
+       {
+        "cid": 39653671785,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】一天暴涨1500个Steam愿望单，这个营销模板真的有这么神吗？ | 游戏开发",
+        "duration": 199,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218381695,
+      "aid": 116859617744299,
+      "cid": 39637748717,
+      "title": "【Lee哥】为什么你一直在学游戏开发，却始终做不出第一款游戏？ | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116859617744299,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/9bdba788d9c11605b1f0390c54d016dbe53c8a75.jpg",
+       "title": "【Lee哥】为什么你一直在学游戏开发，却始终做不出第一款游戏？ | 游戏开发",
+       "pubdate": 1784035505,
+       "ctime": 1784035505,
+       "desc": "",
+       "state": 0,
+       "duration": 231,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116859617744299,
+        "view": 2285,
+        "danmaku": 0,
+        "reply": 1,
+        "fav": 17,
+        "coin": 2,
+        "share": 1,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 39,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 2285
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39637748717,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】为什么你一直在学游戏开发，却始终做不出第一款游戏？ | 游戏开发",
+       "duration": 231,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1Q6Mc6VEjS",
+      "pages": [
+       {
+        "cid": 39637748717,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】为什么你一直在学游戏开发，却始终做不出第一款游戏？ | 游戏开发",
+        "duration": 231,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218381770,
+      "aid": 116861211581940,
+      "cid": 39648169951,
+      "title": "【Lee哥】读游戏开发专业后悔了？为什么很多毕业生都开始怀疑自己的选择 | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116861211581940,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/cd1d10bb21d870c467421b0e1be2176565febaef.jpg",
+       "title": "【Lee哥】读游戏开发专业后悔了？为什么很多毕业生都开始怀疑自己的选择 | 游戏开发",
+       "pubdate": 1783850400,
+       "ctime": 1783850400,
+       "desc": "",
+       "state": 0,
+       "duration": 248,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116861211581940,
+        "view": 3771,
+        "danmaku": 0,
+        "reply": 26,
+        "fav": 36,
+        "coin": 6,
+        "share": 8,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 137,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 3771
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39648169951,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】读游戏开发专业后悔了？为什么很多毕业生都开始怀疑自己的选择 | 游戏开发",
+       "duration": 248,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV13cMA6UEv6",
+      "pages": [
+       {
+        "cid": 39648169951,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】读游戏开发专业后悔了？为什么很多毕业生都开始怀疑自己的选择 | 游戏开发",
+        "duration": 248,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218381845,
+      "aid": 116844233167207,
+      "cid": 39561202272,
+      "title": "【Lee哥】没有营销预算，9个月积累3万Steam愿望单，他到底做对了什么？| 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116844233167207,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/9563984fde5257b6b7c63effd20202e94c5bf6ec.jpg",
+       "title": "【Lee哥】没有营销预算，9个月积累3万Steam愿望单，他到底做对了什么？| 游戏开发",
+       "pubdate": 1783250120,
+       "ctime": 1783250120,
+       "desc": "",
+       "state": 0,
+       "duration": 301,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116844233167207,
+        "view": 4153,
+        "danmaku": 0,
+        "reply": 11,
+        "fav": 188,
+        "coin": 36,
+        "share": 30,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 226,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 4153
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39561202272,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】没有营销预算，9个月积累3万Steam愿望单，他到底做对了什么？| 游戏开发",
+       "duration": 301,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1kaTv69EYr",
+      "pages": [
+       {
+        "cid": 39561202272,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】没有营销预算，9个月积累3万Steam愿望单，他到底做对了什么？| 游戏开发",
+        "duration": 301,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218381939,
+      "aid": 116743032870411,
+      "cid": 39092814362,
+      "title": "【Lee哥】业余开发美滋滋？第7款游戏三天赚2.9万美元，这次真能辞职了吗？ | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116743032870411,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/57b87ded2211343829388eaba3d8f70c2e8fb4b6.jpg",
+       "title": "【Lee哥】业余开发美滋滋？第7款游戏三天赚2.9万美元，这次真能辞职了吗？ | 游戏开发",
+       "pubdate": 1781357606,
+       "ctime": 1781357606,
+       "desc": "",
+       "state": 0,
+       "duration": 374,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116743032870411,
+        "view": 19535,
+        "danmaku": 3,
+        "reply": 62,
+        "fav": 322,
+        "coin": 87,
+        "share": 50,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 492,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 19535
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39092814362,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】第7款游戏三天赚2.9万美元，这次真能辞职了吗？ | 游戏开发",
+       "duration": 374,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1e1Jp6zEmj",
+      "pages": [
+       {
+        "cid": 39092814362,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】第7款游戏三天赚2.9万美元，这次真能辞职了吗？ | 游戏开发",
+        "duration": 374,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218381955,
+      "aid": 116731221645300,
+      "cid": 39038881338,
+      "title": "【Lee哥】一个月做一款游戏靠谱吗？这个团队坚持18个月后，总结出来的经验 | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116731221645300,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/d94c11f7fe2e8c2d8e9b9199e759ed8b9a1cd519.jpg",
+       "title": "【Lee哥】一个月做一款游戏靠谱吗？这个团队坚持18个月后，总结出来的经验 | 游戏开发",
+       "pubdate": 1781177363,
+       "ctime": 1781177363,
+       "desc": "",
+       "state": 0,
+       "duration": 375,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116731221645300,
+        "view": 14444,
+        "danmaku": 9,
+        "reply": 44,
+        "fav": 349,
+        "coin": 108,
+        "share": 51,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 519,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 14444
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 39038881338,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】一个月做一款游戏靠谱吗？这个团队坚持18个月后，总结出来的经验 | 游戏开发",
+       "duration": 375,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1BvEq6UEpT",
+      "pages": [
+       {
+        "cid": 39038881338,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】一个月做一款游戏靠谱吗？这个团队坚持18个月后，总结出来的经验 | 游戏开发",
+        "duration": 375,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382022,
+      "aid": 116663022328694,
+      "cid": 38722077584,
+      "title": "【Lee哥】效率上瘾？独立开发为什么不应该“天天爆肝”| 独立游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116663022328694,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/10129d336b86c6723ca6868cd317071f1cda8e9e.jpg",
+       "title": "【Lee哥】效率上瘾？独立开发为什么不应该“天天爆肝”| 独立游戏开发",
+       "pubdate": 1780136605,
+       "ctime": 1780136605,
+       "desc": "",
+       "state": 0,
+       "duration": 191,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116663022328694,
+        "view": 10333,
+        "danmaku": 9,
+        "reply": 64,
+        "fav": 242,
+        "coin": 113,
+        "share": 42,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 469,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 10333
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 38722077584,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】效率上瘾？独立开发为什么不应该“天天爆肝”| 独立游戏开发",
+       "duration": 191,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1hkV36nEFB",
+      "pages": [
+       {
+        "cid": 38722077584,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】效率上瘾？独立开发为什么不应该“天天爆肝”| 独立游戏开发",
+        "duration": 191,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382056,
+      "aid": 116639970367052,
+      "cid": 38624756352,
+      "title": "【Lee哥】看数据不可能火？发行商说这游戏不行，结果吸引数百万玩家？ | 独立游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116639970367052,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/2546f007361ad9e4c597409ff28b550c8688df8d.jpg",
+       "title": "【Lee哥】看数据不可能火？发行商说这游戏不行，结果吸引数百万玩家？ | 独立游戏开发",
+       "pubdate": 1779789600,
+       "ctime": 1779789600,
+       "desc": "",
+       "state": 0,
+       "duration": 279,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116639970367052,
+        "view": 8068,
+        "danmaku": 8,
+        "reply": 24,
+        "fav": 112,
+        "coin": 35,
+        "share": 22,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 271,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 8068
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 38624756352,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】看数据不可能火？发行商说这游戏不行，结果吸引数百万玩家？ | 独立游戏开发",
+       "duration": 279,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1U3VP6tE93",
+      "pages": [
+       {
+        "cid": 38624756352,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】看数据不可能火？发行商说这游戏不行，结果吸引数百万玩家？ | 独立游戏开发",
+        "duration": 279,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382068,
+      "aid": 116617891551884,
+      "cid": 38528615862,
+      "title": "【Lee哥】全部手搓？你不是大神，游戏开发不要自我感动 | 独立游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116617891551884,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/e5e8be11a15a7ff293ae2ef415f1112e9e4c339c.jpg",
+       "title": "【Lee哥】全部手搓？你不是大神，游戏开发不要自我感动 | 独立游戏开发",
+       "pubdate": 1779447974,
+       "ctime": 1779447974,
+       "desc": "",
+       "state": 0,
+       "duration": 253,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116617891551884,
+        "view": 40035,
+        "danmaku": 28,
+        "reply": 236,
+        "fav": 1748,
+        "coin": 208,
+        "share": 56,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 1198,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 40035
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 38528615862,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】全部手搓？你不是大神，游戏开发不要自我感动 | 独立游戏开发",
+       "duration": 253,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1mTGt6sEdJ",
+      "pages": [
+       {
+        "cid": 38528615862,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】全部手搓？你不是大神，游戏开发不要自我感动 | 独立游戏开发",
+        "duration": 253,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382083,
+      "aid": 116565932580200,
+      "cid": 38299042382,
+      "title": "【Lee哥】年度黑马翻车？退款但要删差评？从全网期待，到褒贬不一，这游戏到底怎么了 | 独立游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 116565932580200,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/598980d0665df578f9d3f430085f314baeaa05a5.jpg",
+       "title": "【Lee哥】年度黑马翻车？退款但要删差评？从全网期待，到褒贬不一，这游戏到底怎么了 | 独立游戏开发",
+       "pubdate": 1779012000,
+       "ctime": 1779012000,
+       "desc": "",
+       "state": 0,
+       "duration": 302,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116565932580200,
+        "view": 36077,
+        "danmaku": 29,
+        "reply": 91,
+        "fav": 168,
+        "coin": 45,
+        "share": 59,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 707,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 36077
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 38299042382,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】年度黑马翻车？退款但要删差评？从全网期待，到褒贬不一，这游戏到底怎么了 | 独立游戏开发",
+       "duration": 302,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1py5C6AEN7",
+      "pages": [
+       {
+        "cid": 38299042382,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】年度黑马翻车？退款但要删差评？从全网期待，到褒贬不一，这游戏到底怎么了 | 独立游戏开发",
+        "duration": 302,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382141,
+      "aid": 116414987899978,
+      "cid": 37560781883,
+      "title": "【Lee哥】流程不长，系统不重，为什么《Hozy》还是卖爆了？｜独立游戏观察",
+      "attribute": 8,
+      "arc": {
+       "aid": 116414987899978,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/e7ab2ca501704f40af2ed20161413d685f1fdca6.jpg",
+       "title": "【Lee哥】流程不长，系统不重，为什么《Hozy》还是卖爆了？｜独立游戏观察",
+       "pubdate": 1776592800,
+       "ctime": 1776592800,
+       "desc": "",
+       "state": 0,
+       "duration": 265,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116414987899978,
+        "view": 15383,
+        "danmaku": 9,
+        "reply": 42,
+        "fav": 409,
+        "coin": 89,
+        "share": 74,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 506,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 15383
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 37560781883,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】流程不长，系统不重，为什么《Hozy》还是卖爆了？｜独立游戏观察",
+       "duration": 265,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV194daBJEgN",
+      "pages": [
+       {
+        "cid": 37560781883,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】流程不长，系统不重，为什么《Hozy》还是卖爆了？｜独立游戏观察",
+        "duration": 265,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382175,
+      "aid": 116335178944964,
+      "cid": 37179426664,
+      "title": "【Lee哥】33岁辞职做独立游戏，周围人都沉默了，结果他冲上了Steam热门 | 开发者案例",
+      "attribute": 8,
+      "arc": {
+       "aid": 116335178944964,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/6c50bc84e07d7af39c3b91395458896d62510da5.jpg",
+       "title": "【Lee哥】33岁辞职做独立游戏，周围人都沉默了，结果他冲上了Steam热门 | 开发者案例",
+       "pubdate": 1775134196,
+       "ctime": 1775134196,
+       "desc": "",
+       "state": 0,
+       "duration": 332,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116335178944964,
+        "view": 23570,
+        "danmaku": 23,
+        "reply": 97,
+        "fav": 447,
+        "coin": 118,
+        "share": 64,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 656,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 23570
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 37179426664,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】33岁辞职做独立游戏，周围人都沉默了，结果他冲上了Steam热门 | 开发者案例",
+       "duration": 332,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1Q59FBJEzi",
+      "pages": [
+       {
+        "cid": 37179426664,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】33岁辞职做独立游戏，周围人都沉默了，结果他冲上了Steam热门 | 开发者案例",
+        "duration": 332,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382207,
+      "aid": 116227972339129,
+      "cid": 36698787434,
+      "title": "【Lee哥】26000个愿望单！没Demo没花钱营销，还能做起来吗？ | 独立游戏 | 案例分析",
+      "attribute": 8,
+      "arc": {
+       "aid": 116227972339129,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i0.hdslb.com/bfs/archive/f68232a97991de5fd5d84a60e3188accaa3c5420.jpg",
+       "title": "【Lee哥】26000个愿望单！没Demo没花钱营销，还能做起来吗？ | 独立游戏 | 案例分析",
+       "pubdate": 1773498438,
+       "ctime": 1773498438,
+       "desc": "",
+       "state": 0,
+       "duration": 489,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116227972339129,
+        "view": 9357,
+        "danmaku": 13,
+        "reply": 40,
+        "fav": 321,
+        "coin": 92,
+        "share": 51,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 396,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 9357
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 36698787434,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】26000个愿望单！没Demo没花钱营销，还能做起来吗？ | 独立游戏 | 案例分析",
+       "duration": 489,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV16jwtzAE79",
+      "pages": [
+       {
+        "cid": 36698787434,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】26000个愿望单！没Demo没花钱营销，还能做起来吗？ | 独立游戏 | 案例分析",
+        "duration": 489,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382242,
+      "aid": 116193377654272,
+      "cid": 36552380066,
+      "title": "【Lee哥】灯下黑？400次游戏测试发现的10个问题！为什么开发者总看不见自己游戏的缺陷 | 游戏测试 | 开发分享",
+      "attribute": 8,
+      "arc": {
+       "aid": 116193377654272,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/2481f7f8f862b1ea65664705ec729a93b9dfb298.jpg",
+       "title": "【Lee哥】灯下黑？400次游戏测试发现的10个问题！为什么开发者总看不见自己游戏的缺陷 | 游戏测试 | 开发分享",
+       "pubdate": 1772970323,
+       "ctime": 1772970323,
+       "desc": "",
+       "state": 0,
+       "duration": 535,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116193377654272,
+        "view": 10111,
+        "danmaku": 27,
+        "reply": 38,
+        "fav": 589,
+        "coin": 121,
+        "share": 33,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 530,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 10111
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 36552380066,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】灯下黑？400次游戏测试发现的10个问题！为什么开发者总看不见自己游戏的缺陷 | 游戏测试 | 开发分享",
+       "duration": 535,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1JuNgzRE6c",
+      "pages": [
+       {
+        "cid": 36552380066,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】灯下黑？400次游戏测试发现的10个问题！为什么开发者总看不见自己游戏的缺陷 | 游戏测试 | 开发分享",
+        "duration": 535,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382297,
+      "aid": 116114340192048,
+      "cid": 36216834427,
+      "title": "【Lee哥】两年无偿开发，最后一纸协议清零？独立游戏合作避坑指南",
+      "attribute": 8,
+      "arc": {
+       "aid": 116114340192048,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/a588b5e5a5cdef4cb64a35212afd0e102788a332.jpg",
+       "title": "【Lee哥】两年无偿开发，最后一纸协议清零？独立游戏合作避坑指南",
+       "pubdate": 1771840800,
+       "ctime": 1771840800,
+       "desc": "",
+       "state": 0,
+       "duration": 203,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116114340192048,
+        "view": 60678,
+        "danmaku": 43,
+        "reply": 295,
+        "fav": 1066,
+        "coin": 247,
+        "share": 134,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 1423,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 60678
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 36216834427,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】两年无偿开发，最后一纸协议清零？独立游戏合作避坑指南",
+       "duration": 203,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1MsfcBwEoB",
+      "pages": [
+       {
+        "cid": 36216834427,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】两年无偿开发，最后一纸协议清零？独立游戏合作避坑指南",
+        "duration": 203,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382328,
+      "aid": 116095549772092,
+      "cid": 36153855201,
+      "title": "【Lee哥】独立游戏一定要创新吗？老玩法也能赚钱｜开发思路｜独立游戏分析",
+      "attribute": 8,
+      "arc": {
+       "aid": 116095549772092,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/34d12bd093bd1812bbe0eb43ec688092c727d68a.jpg",
+       "title": "【Lee哥】独立游戏一定要创新吗？老玩法也能赚钱｜开发思路｜独立游戏分析",
+       "pubdate": 1771495200,
+       "ctime": 1771495200,
+       "desc": "",
+       "state": 0,
+       "duration": 234,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 116095549772092,
+        "view": 36596,
+        "danmaku": 16,
+        "reply": 84,
+        "fav": 1339,
+        "coin": 237,
+        "share": 163,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 987,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 36596
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 36153855201,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】独立游戏一定要创新吗？老玩法也能赚钱｜开发思路｜独立游戏分析",
+       "duration": 234,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1esZYBtEi8",
+      "pages": [
+       {
+        "cid": 36153855201,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】独立游戏一定要创新吗？老玩法也能赚钱｜开发思路｜独立游戏分析",
+        "duration": 234,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382379,
+      "aid": 115905061198373,
+      "cid": 35426599080,
+      "title": "【Lee哥】大起大落！第一款卖14万份，第二款卖1200份，独立游戏真的这么不稳定吗｜经验分享 | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 115905061198373,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/718c234a3989b56475524c36080755b117d95134.jpg",
+       "title": "【Lee哥】大起大落！第一款卖14万份，第二款卖1200份，独立游戏真的这么不稳定吗｜经验分享 | 游戏开发",
+       "pubdate": 1768570977,
+       "ctime": 1768570977,
+       "desc": "",
+       "state": 0,
+       "duration": 138,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 115905061198373,
+        "view": 13575,
+        "danmaku": 6,
+        "reply": 46,
+        "fav": 116,
+        "coin": 57,
+        "share": 15,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 414,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 13575
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 35426599080,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】大起大落！第一款卖14万，第二款卖1200，独立游戏真的这么不稳定吗｜经验分享 | 游戏开发",
+       "duration": 138,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1280,
+        "height": 720,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1ySrCBAEj4",
+      "pages": [
+       {
+        "cid": 35426599080,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】大起大落！第一款卖14万，第二款卖1200，独立游戏真的这么不稳定吗｜经验分享 | 游戏开发",
+        "duration": 138,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1280,
+         "height": 720,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382423,
+      "aid": 115785791967585,
+      "cid": 34996552518,
+      "title": "【Lee哥】把曝光吃满！别急着发游戏，先跑完这套流程｜经验分享 | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 115785791967585,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/cbc8eb23965dff89d76622d5593d77e28f27a350.jpg",
+       "title": "【Lee哥】把曝光吃满！别急着发游戏，先跑完这套流程｜经验分享 | 游戏开发",
+       "pubdate": 1766751167,
+       "ctime": 1766751167,
+       "desc": "",
+       "state": 0,
+       "duration": 259,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 115785791967585,
+        "view": 19140,
+        "danmaku": 11,
+        "reply": 26,
+        "fav": 2009,
+        "coin": 346,
+        "share": 124,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 1103,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 19140
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 34996552518,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】把曝光吃满！别急着发游戏，先跑完这套流程｜经验分享 | 游戏开发",
+       "duration": 259,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1280,
+        "height": 720,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1fiBYBnEUF",
+      "pages": [
+       {
+        "cid": 34996552518,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】把曝光吃满！别急着发游戏，先跑完这套流程｜经验分享 | 游戏开发",
+        "duration": 259,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1280,
+         "height": 720,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382511,
+      "aid": 115247545327540,
+      "cid": 32555992166,
+      "title": "【Lee哥】太离谱！13万愿望单的独立游戏，正式上线却没人知道？｜经验分享 | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 115247545327540,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/3ca60cbcd3242c4d481caa56e1df68782d2b21f9.jpg",
+       "title": "【Lee哥】太离谱！13万愿望单的独立游戏，正式上线却没人知道？｜经验分享 | 游戏开发",
+       "pubdate": 1758538421,
+       "ctime": 1758538421,
+       "desc": "",
+       "state": 0,
+       "duration": 187,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 115247545327540,
+        "view": 104108,
+        "danmaku": 83,
+        "reply": 394,
+        "fav": 645,
+        "coin": 91,
+        "share": 139,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 1817,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 104108
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 32555992166,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】太离谱！13万愿望单的独立游戏，正式上线却没人知道？｜经验分享 | 游戏开发",
+       "duration": 187,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1v8nwzAEuH",
+      "pages": [
+       {
+        "cid": 32555992166,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】太离谱！13万愿望单的独立游戏，正式上线却没人知道？｜经验分享 | 游戏开发",
+        "duration": 187,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382603,
+      "aid": 114164743805109,
+      "cid": 28873064976,
+      "title": "【Lee哥】6周400万刀！仅剩一人，这家游戏工作室如何绝地逢生的？ | 游戏杂谈 | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 114164743805109,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/09244ab1f07b20bc6fb82efc1cd8c05a2983d3ce.jpg",
+       "title": "【Lee哥】6周400万刀！仅剩一人，这家游戏工作室如何绝地逢生的？ | 游戏杂谈 | 游戏开发",
+       "pubdate": 1742032800,
+       "ctime": 1742032800,
+       "desc": "",
+       "state": 0,
+       "duration": 206,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 114164743805109,
+        "view": 58532,
+        "danmaku": 20,
+        "reply": 78,
+        "fav": 555,
+        "coin": 112,
+        "share": 123,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 1063,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 58532
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 28873064976,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】6周400万刀！仅剩一人，这家游戏工作室如何绝地逢生的？ | 游戏杂谈 | 游戏开发",
+       "duration": 206,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1MtQmYDEXr",
+      "pages": [
+       {
+        "cid": 28873064976,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】6周400万刀！仅剩一人，这家游戏工作室如何绝地逢生的？ | 游戏杂谈 | 游戏开发",
+        "duration": 206,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 218382843,
+      "aid": 117014672708736,
+      "cid": 40476281286,
+      "title": "【Lee哥】4个月，上架一天36万美元！这支两人团队做对了什么？ | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 117014672708736,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/a5355ea34f60177618c2a69bfaa728b4795a126f.jpg",
+       "title": "【Lee哥】4个月，上架一天36万美元！这支两人团队做对了什么？ | 游戏开发",
+       "pubdate": 1785502359,
+       "ctime": 1785502359,
+       "desc": "",
+       "state": 0,
+       "duration": 333,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117014672708736,
+        "view": 18882,
+        "danmaku": 9,
+        "reply": 51,
+        "fav": 463,
+        "coin": 93,
+        "share": 111,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 470,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 18882
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 40476281286,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】4个月，上架一天36万美元！这支两人团队做对了什么？ | 游戏开发",
+       "duration": 333,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1bNGN6tEuf",
+      "pages": [
+       {
+        "cid": 40476281286,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】4个月，上架一天36万美元！这支两人团队做对了什么？ | 游戏开发",
+        "duration": 333,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 221826421,
+      "aid": 117253529933916,
+      "cid": 41803186832,
+      "title": "【Lee哥】小游戏也能卖近10万份？聊聊独立游戏正在被忽略的轻量化需求 | 游戏开发 | 案例分析",
+      "attribute": 8,
+      "arc": {
+       "aid": 117253529933916,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/27e85eb9dd0d73a0e5f2b42922776a2a41cf55f8.jpg",
+       "title": "【Lee哥】小游戏也能卖近10万份？聊聊独立游戏正在被忽略的轻量化需求 | 游戏开发 | 案例分析",
+       "pubdate": 1789207200,
+       "ctime": 1789207200,
+       "desc": "",
+       "state": 0,
+       "duration": 239,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117253529933916,
+        "view": 3326,
+        "danmaku": 0,
+        "reply": 1,
+        "fav": 54,
+        "coin": 10,
+        "share": 4,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 41,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 3326
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 41803186832,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】小游戏也能卖近10万份？聊聊独立游戏正在被忽略的轻量化需求 | 游戏开发 | 案例分析",
+       "duration": 239,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1nrY16mEp3",
+      "pages": [
+       {
+        "cid": 41803186832,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】小游戏也能卖近10万份？聊聊独立游戏正在被忽略的轻量化需求 | 游戏开发 | 案例分析",
+        "duration": 239,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 223149279,
+      "aid": 117297016477802,
+      "cid": 42026993002,
+      "title": "【Lee哥】短视频爆了以后怎么办？《MOUSE: P.I. For Hire》从300万播放到150万愿望单 | 游戏案例",
+      "attribute": 8,
+      "arc": {
+       "aid": 117297016477802,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i2.hdslb.com/bfs/archive/13666dfc5d868fdac0ca5f2093228eac0bb5d3f3.jpg",
+       "title": "【Lee哥】短视频爆了以后怎么办？《MOUSE: P.I. For Hire》从300万播放到150万愿望单 | 游戏案例",
+       "pubdate": 1789812000,
+       "ctime": 1789812000,
+       "desc": "",
+       "state": 0,
+       "duration": 257,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117297016477802,
+        "view": 1421,
+        "danmaku": 0,
+        "reply": 2,
+        "fav": 12,
+        "coin": 0,
+        "share": 1,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 7,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 1421
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 42026993002,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】短视频爆了以后怎么办？《MOUSE: P.I. For Hire》从300万播放到150万愿望单 | 游戏案例",
+       "duration": 257,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1Mseb6EE76",
+      "pages": [
+       {
+        "cid": 42026993002,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】短视频爆了以后怎么办？《MOUSE: P.I. For Hire》从300万播放到150万愿望单 | 游戏案例",
+        "duration": 257,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 224338694,
+      "aid": 117335536963937,
+      "cid": 42211610086,
+      "title": "【Lee哥】做裙子，也能爆？3周原型做到40万Steam愿望单，《Dressmaker》做对了什么 | 游戏案例",
+      "attribute": 8,
+      "arc": {
+       "aid": 117335536963937,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/0cf8170ef0dc59dab7d21e67e1c4c73797f078a5.jpg",
+       "title": "【Lee哥】做裙子，也能爆？3周原型做到40万Steam愿望单，《Dressmaker》做对了什么 | 游戏案例",
+       "pubdate": 1790416800,
+       "ctime": 1790416800,
+       "desc": "",
+       "state": 0,
+       "duration": 191,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117335536963937,
+        "view": 2116,
+        "danmaku": 0,
+        "reply": 0,
+        "fav": 31,
+        "coin": 0,
+        "share": 4,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 15,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 2116
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 42211610086,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】做裙子，也能爆？3周原型做到40万Steam愿望单，《Dressmaker》做对了什么 | 游戏案例",
+       "duration": 191,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV11hh96zEtb",
+      "pages": [
+       {
+        "cid": 42211610086,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】做裙子，也能爆？3周原型做到40万Steam愿望单，《Dressmaker》做对了什么 | 游戏案例",
+        "duration": 191,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 225680537,
+      "aid": 117376624432454,
+      "cid": 42427288642,
+      "title": "【Lee哥】两人开发，2天卖100万份！《How to Fish》爆火背后的原因 | 游戏案例",
+      "attribute": 8,
+      "arc": {
+       "aid": 117376624432454,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/cc98659348bbc1e2055eff51dc69ffc301bab795.jpg",
+       "title": "【Lee哥】两人开发，2天卖100万份！《How to Fish》爆火背后的原因 | 游戏案例",
+       "pubdate": 1791025242,
+       "ctime": 1791025242,
+       "desc": "",
+       "state": 0,
+       "duration": 513,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117376624432454,
+        "view": 2425,
+        "danmaku": 0,
+        "reply": 3,
+        "fav": 17,
+        "coin": 0,
+        "share": 5,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 9,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 2425
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 42427288642,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】两人开发，2天卖100万份！《How to Fish》爆火背后的原因 | 游戏案例",
+       "duration": 513,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1PCHe6tExy",
+      "pages": [
+       {
+        "cid": 42427288642,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】两人开发，2天卖100万份！《How to Fish》爆火背后的原因 | 游戏案例",
+        "duration": 513,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 226897811,
+      "aid": 117414926749984,
+      "cid": 42616226421,
+      "title": "【Lee哥】夫妻辞职做游戏，从50个愿望单到首日销量破万！《It's Fine》案例分析 | 游戏案例",
+      "attribute": 8,
+      "arc": {
+       "aid": 117414926749984,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/d57c9aad2e12ef621dec465c6a6db48c2988889b.jpg",
+       "title": "【Lee哥】夫妻辞职做游戏，从50个愿望单到首日销量破万！《It's Fine》案例分析 | 游戏案例",
+       "pubdate": 1791626400,
+       "ctime": 1791626400,
+       "desc": "",
+       "state": 0,
+       "duration": 333,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117414926749984,
+        "view": 2698,
+        "danmaku": 0,
+        "reply": 1,
+        "fav": 25,
+        "coin": 8,
+        "share": 3,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 21,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 2698
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 42616226421,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】夫妻辞职做游戏，从50个愿望单到首日销量破万！《It's Fine》案例分析 | 游戏案例",
+       "duration": 333,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV1k6pi6cETk",
+      "pages": [
+       {
+        "cid": 42616226421,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】夫妻辞职做游戏，从50个愿望单到首日销量破万！《It's Fine》案例分析 | 游戏案例",
+        "duration": 333,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     },
+     {
+      "season_id": 8400178,
+      "section_id": 9352629,
+      "id": 230887749,
+      "aid": 117534749628933,
+      "cid": 43205986109,
+      "title": "【Lee哥】AI能快速复刻游戏，独立开发者还敢公开Demo吗？ | 游戏开发",
+      "attribute": 8,
+      "arc": {
+       "aid": 117534749628933,
+       "videos": 0,
+       "type_id": 0,
+       "type_name": "",
+       "copyright": 0,
+       "pic": "http://i1.hdslb.com/bfs/archive/8a4ff9270f9e31a92d27b31ea671c5bced7e239c.jpg",
+       "title": "【Lee哥】AI能快速复刻游戏，独立开发者还敢公开Demo吗？ | 游戏开发",
+       "pubdate": 1793440800,
+       "ctime": 1793440800,
+       "desc": "",
+       "state": 0,
+       "duration": 862,
+       "rights": {
+        "bp": 0,
+        "elec": 0,
+        "download": 0,
+        "movie": 0,
+        "pay": 0,
+        "hd5": 0,
+        "no_reprint": 0,
+        "autoplay": 0,
+        "ugc_pay": 0,
+        "is_cooperation": 0,
+        "ugc_pay_preview": 0,
+        "arc_pay": 0,
+        "free_watch": 0
+       },
+       "author": {
+        "mid": 396395171,
+        "name": "Lee哥的游戏开发加油站",
+        "face": "https://i2.hdslb.com/bfs/face/06f7dc5ded6cbe3fd409c1e4067a6b6a97481ed2.jpg"
+       },
+       "stat": {
+        "aid": 117534749628933,
+        "view": 534,
+        "danmaku": 0,
+        "reply": 0,
+        "fav": 4,
+        "coin": 0,
+        "share": 0,
+        "now_rank": 0,
+        "his_rank": 0,
+        "like": 7,
+        "dislike": 0,
+        "evaluation": "",
+        "argue_msg": "",
+        "vt": 0,
+        "vv": 534
+       },
+       "dynamic": "",
+       "dimension": {
+        "width": 0,
+        "height": 0,
+        "rotate": 0
+       },
+       "desc_v2": null,
+       "is_chargeable_season": false,
+       "is_blooper": false,
+       "enable_vt": 0,
+       "vt_display": "",
+       "type_id_v2": 0,
+       "type_name_v2": "",
+       "is_lesson_video": 0
+      },
+      "page": {
+       "cid": 43205986109,
+       "page": 1,
+       "from": "vupload",
+       "part": "【Lee哥】AI能快速复刻游戏，独立开发者还敢公开Demo吗？ | 游戏开发",
+       "duration": 862,
+       "vid": "",
+       "weblink": "",
+       "dimension": {
+        "width": 1920,
+        "height": 1080,
+        "rotate": 0
+       }
+      },
+      "bvid": "BV142xk6wE3Z",
+      "pages": [
+       {
+        "cid": 43205986109,
+        "page": 1,
+        "from": "vupload",
+        "part": "【Lee哥】AI能快速复刻游戏，独立开发者还敢公开Demo吗？ | 游戏开发",
+        "duration": 862,
+        "vid": "",
+        "weblink": "",
+        "dimension": {
+         "width": 1920,
+         "height": 1080,
+         "rotate": 0
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "is_season_display": true,
+ "user_garb": {
+  "url_image_ani_cut": ""
+ },
+ "honor_reply": {},
+ "like_icon": "",
+ "need_jump_bv": false,
+ "disable_show_up_info": false,
+ "is_story_play": 0,
+ "is_view_self": false
+}

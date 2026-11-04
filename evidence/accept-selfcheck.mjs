@@ -1,9 +1,9 @@
-// accept-selfcheck.mjs — v3.0.299 单命令自验收(零网络, 确定性):
+// accept-selfcheck.mjs — v3.0.300 单命令自验收(零网络, 确定性):
 //   node evidence/accept-selfcheck.mjs  →  exit 0 全过 / exit 1 任一失败
 // 覆盖 Goal R1/R2/R3:
 //   R1: 主脚本含 window.confirm + cached||partial 条件 + 取消停手复位分支 + H 自定义元素幂等(get判重+try/catch)
-//   R2: node --check + mod-parse-check + verify-u1-bxd.mjs(102✓, 含D1-D6仿真门+A66–A72) + acceptance.mjs(16OK) + A24–A72/B6–B13/D1–D6断言行
-//   R3: manifest 3.0.299 + harness跑后还原verify-report(工作树干净由git负责)
+//   R2: node --check + mod-parse-check + verify-u1-bxd.mjs(120✓, 含D1-D6仿真门+A66–A90) + sim-durl-panel-batch.mjs(21✓, durl单独下载/批量记账/多段/同轮去重/跨腿跳过/空桶清理) + acceptance.mjs(16OK) + A24–A77/B6–B13/D1–D6断言行
+//   R3: manifest 3.0.300 + harness跑后还原verify-report(工作树干净由git负责)
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 let bad = 0;
@@ -16,11 +16,12 @@ const src = fs.readFileSync('bilibili-helper-content-script.js', 'utf8');
 const NEW = [
   'A58 合集分集按分P展开', 'A59 分集取不到pages时留chk标记', 'A60 下载腿pagelist改为展开全分P',
   'A61 分P命名', 'A62 按钮文案区分集数与分P数', 'A63 旧「合集只取每集首P」映射已移除',
-  'A64 cid解析/多P展开先于行渲染', 'A65 分P列表失败带接口码',
+  'A64 cid解析/多P展开先于行渲染', 'A65 分P探测失败非致命',
   'B6 合集4集×多P展开324集', 'B7 每集都出全', 'B8 分P命名=视频标题', 'B9 按钮文案数据源seasonEps',
   'B10 无合集单视频多P回退仍为90P', 'B11 分集无pages且无avl', 'B12 分集无pages时走availableVideoList',
   'B13 普通合集(4集各单P)仍为4集不误伤',
   'D1 sim全过', 'D2 分P列表失败也必须有行', 'D3 o0停滞续传仿真全过', 'D4 合并器回收仿真全过', 'D5 合并OOM分开保存仿真全过', 'D6 页面内mp4合并仿真全过', 'A66 批量行结构化', 'A67 合并MEMFS不泄漏', 'A68 下载停滞自动续传', 'A69 合并器每集销毁', 'A70 合并OOM改为分开保存音视频', 'A71 批量汇总单列分开保存', 'A72 能在页面内合并的音视频不再进wasm',
+  'A73 s0转交durl面板', 'A74 durl成功即记账', 'A75 多段durl逐段落盘', 'A76 同轮去重+默认跳过+L防御', 'A77 Bx/bxSp键收紧', 'A78 跳过/失败记账跨腿一致', 'A79 记账清理空桶+多段进度槽', 'A80 U 对 null 播放数据不抛异常(VIP/受限 code!=0 不再卡加载中)', 'A81 视频信息失败返回可读文案(未定义的 networkErrorHandler 已移除)', 'A82 面板解析异常兜底(不再永久加载中)', 'A83 批量入口 await z() 兜底(脏 JSON 不再让按钮永久禁用)', 'A84 失败剔除只撤销本轮写入(bx7u 不跨三桶删)', 'A85 自写 bhx 认领 cookie 不再误判"上次放不下"', 'A86 无下载流不计入风控冷却', 'A87 localStorage 写入统一走 setLS(配额满不再让单选/收起失效)', 'A88 下载名后缀按 URL 推断 + durl href 转义', 'A89 seed 消息监听校验 source/origin', 'A90 UP 列表缓存有上限(超 8 个按 ts 淘汰最旧)',
 ];
 // R1
 ck('R1 confirm present once', (src.match(/window\.confirm/g) || []).length === 1);
@@ -38,7 +39,7 @@ catch (e) { ck('R2 module MOD-PARSE-OK', false, String((e && e.message) || e).sl
 try {
   const v = execSync('node evidence/verify-u1-bxd.mjs', { stdio: 'pipe' }).toString();
   const n = (v.match(/^✓/gm) || []).length;
-  ck('R2 verify 102 pass', n === 102 && v.includes('ALL VERIFY CHECKS PASS'), `got=${n}`);
+  ck('R2 verify 120 pass', n === 120 && v.includes('ALL VERIFY CHECKS PASS'), `got=${n}`);
   ck('R2 A24 in log', v.includes("✓ A24 Dv缓存/部分二次确认"));
   ck('R2 A25 in log', v.includes("✓ A25 H自定义元素幂等"));
   ck('R2 A26 in log', v.includes("✓ A26 主脚本module语义可解析"));
@@ -75,7 +76,13 @@ try {
   ck("R2 A57 in log", v.includes("✓ A57 side-bar移除main撑满"));
   // v3.0.37 多P展开链(合集分集逐分P展开 + 真实状态重放)
   NEW.forEach(l => ck('R2 ' + l.split(' ')[0] + ' in log', v.includes('✓ ' + l)));
-} catch (e) { ck('R2 verify 102 pass', false, 'exit!=0'); }
+} catch (e) { ck('R2 verify 120 pass', false, 'exit!=0'); }
+// R2e durl(单文件mp4)链路回归
+try {
+  const g = execSync('node evidence/sim-durl-panel-batch.mjs', { stdio: 'pipe' }).toString();
+  const gn = (g.match(/^✓/gm) || []).length;
+  ck('R2 sim-durl 21 pass', gn === 21 && g.includes('ALL DURL CHECKS PASS'), `got=${gn}`);
+} catch (e) { ck('R2 sim-durl 21 pass', false, 'exit!=0'); }
 // R2c acceptance
 try {
   const a = execSync('node evidence/acceptance.mjs', { stdio: 'pipe' }).toString();
@@ -121,11 +128,11 @@ ck("R2 A57 assertion source", h.includes("ok('A57 side-bar移除main撑满"));
 NEW.forEach(l => ck('R2 ' + l.split(' ')[0] + ' assertion source', h.includes("ok('" + l)));
 // R3 version sync
 const mf = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
-ck('R3 manifest 3.0.299', mf.version === '3.0.299', 'got=' + mf.version);
+ck('R3 manifest 3.0.300', mf.version === '3.0.300', 'got=' + mf.version);
 const rm = fs.readFileSync('README.md', 'utf8');
-ck('R3 README 3.0.299', rm.includes('`3.0.299`'));
+ck('R3 README 3.0.300', rm.includes('`3.0.300`'));
 const cl = fs.readFileSync('CHANGELOG.md', 'utf8');
-ck('R3 CHANGELOG 3.0.299', cl.includes('## [3.0.299]'));
+ck('R3 CHANGELOG 3.0.300', cl.includes('## [3.0.300]'));
 // restore harness side-effect
 try { execSync('git checkout -- evidence/verify-report.json', { stdio: 'pipe' }); } catch (_) {}
 console.log(bad === 0 ? 'SELFCHECK-ALL-PASS' : `SELFCHECK-FAIL n=${bad}`);

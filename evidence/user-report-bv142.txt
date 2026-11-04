@@ -1,0 +1,52 @@
+下载错误固定使用高级模式：逐集自动重命名并合并音视频（兼容模式的浏览器直接下载不适用于批量，会被浏览器多文件下载拦截且无重命名/合并）；清晰度由上方选择，默认跟随播放器；速度档控制每集之间的随机间隔，越慢越不易触发风控。过程中请勿刷新/关闭页面或切换分集
+
+1/44【Lee哥】物超所值！独立开发者资源采购指南：花最少的钱，买最值得的游戏开发资源_P1_第一章：不要把时间浪费在不重要的资源上✔ 已保存
+2/44【Lee哥】物超所值！独立开发者资源采购指南：花最少的钱，买最值得的游戏开发资源_P2_第二章：资源市场全景图✔ 已保存
+3/44【Lee哥】物超所值！独立开发者资源采购指南：花最少的钱，买最值得的游戏开发资源_P3_第三章：我最推荐的购买渠道✔ 已保存
+4/44【Lee哥】物超所值！独立开发者资源采购指南：花最少的钱，买最值得的游戏开发资源_P4_第四章：哪些资源值得买✔ 已保存
+解析日志：
+这是一个投稿视频
+
+av: 117534749628933 bvid: BV142xk6wE3Z cid: 43205986109
+
+下载链接:
+
+--------------------
+
+视频分段1：
+
+&nbsp;&nbsp;&nbsp;&nbsp;主链接： https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/09/61/43205986109/43205986109-1-464.mp4?e=ig8euxZM2rNcNbNghzdVhwdlhbNzhwdVhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&mid=1920148179&deadline=1793451963&oi=767609791&uipk=5&nbs=1&platform=pc&os=cosovbv&trid=b5f1be3b24fe4eeea6b521d5484ec71u&gen=playurlv3&og=cos&upsig=2b9b2d0890c15b179622d49819cfd5f2&uparams=e,mid,deadline,oi,uipk,nbs,platform,os,trid,gen,og&bvc=vod&nettype=0&bw=1798081&lrs=0&V=v3.0.7&agrr=0&buvid=793B06FF-9104-1799-2536-2AD6AB4DAD7E08088infoc&build=0&dl=0&f=u_0_0&qn_dyeid=fb612bbc1f3eb34a00aaedbf6ae5cb9b&orderid=0,2
+
+&nbsp;&nbsp;&nbsp;&nbsp;备用链接 1： https://upos-hz-mirrorakam.akamaized.net/upgcxcode/09/61/43205986109/43205986109-1-464.mp4?e=ig8euxZM2rNcNbNghzdVhwdlhbNzhwdVhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=b5f1be3b24fe4eeea6b521d5484ec71u&mid=1920148179&uipk=5&platform=pc&os=akam&deadline=1793451963&oi=767609791&nbs=1&gen=playurlv3&og=cos&upsig=eea9afa15fca7e312ad8ed6ba46461e2&uparams=e,trid,mid,uipk,platform,os,deadline,oi,nbs,gen,og&hdnts=exp=1793451963~hmac=c17187b937ce6c672d27b993b7d236d6d6ad4044627203df10c2d0c050583c1b&bvc=vod&nettype=0&bw=1798081&lrs=0&V=v3.0.7&agrr=0&buvid=793B06FF-9104-1799-2536-2AD6AB4DAD7E08088infoc&build=0&dl=0&f=u_0_0&qn_dyeid=fb612bbc1f3eb34a00aaedbf6ae5cb9b&orderid=1,2
+
+开始批量下载合集，共 44 集，目标画质 720P 准高清 集间间隔约 1 秒预计集间等待约1分钟（不含下载/合并耗时）
+
+下载链接:
+
+--------------------
+
+视频分段1：
+
+&nbsp;&nbsp;&nbsp;&nbsp;主链接： https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/02/83/39287588302/39287588302-1-448.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&gen=playurlv3&trid=a26dc50525944ddcbd097fa3e983b89u&mid=1920148179&deadline=1793451985&nbs=1&os=cosovbv&og=ali&oi=767609791&uipk=5&upsig=5d59b3d760d3928adf07424dc0251950&uparams=e,platform,gen,trid,mid,deadline,nbs,os,og,oi,uipk&bvc=vod&nettype=0&bw=393985&lrs=0&V=v3.0.7&dl=0&f=u_0_0&qn_dyeid=b13bc3b6c893289100cbd9466ae5cbb1&agrr=0&buvid=793B06FF-9104-1799-2536-2AD6AB4DAD7E08088infoc&build=0&orderid=0,2
+
+&nbsp;&nbsp;&nbsp;&nbsp;备用链接 1： https://upos-hz-mirrorakam.akamaized.net/upgcxcode/02/83/39287588302/39287588302-1-448.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&gen=playurlv3&os=akam&uipk=5&platform=pc&mid=1920148179&nbs=1&og=ali&trid=a26dc50525944ddcbd097fa3e983b89u&deadline=1793451985&oi=767609791&upsig=4b13516924eb7d6918ed1f6c4850b926&uparams=e,gen,os,uipk,platform,mid,nbs,og,trid,deadline,oi&hdnts=exp=1793451985~hmac=29c363f75df90869135a19215c06afc9535ad55b8201669c62f31b49291e99f5&bvc=vod&nettype=0&bw=393985&lrs=0&V=v3.0.7&qn_dyeid=b13bc3b6c893289100cbd9466ae5cbb1&agrr=0&buvid=793B06FF-9104-1799-2536-2AD6AB4DAD7E08088infoc&build=0&dl=0&f=u_0_0&orderid=1,2
+
+下载链接:
+
+--------------------
+
+视频分段1：
+
+&nbsp;&nbsp;&nbsp;&nbsp;主链接： https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/69/90/39288309069/39288309069-1-448.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&trid=ffe4426579cc4c929bc332ae5f06d8au&mid=1920148179&deadline=1793451989&oi=767609791&gen=playurlv3&nbs=1&uipk=5&os=cosovbv&og=ali&upsig=d97360ac84e15840485fcf009eeff952&uparams=e,platform,trid,mid,deadline,oi,gen,nbs,uipk,os,og&bvc=vod&nettype=0&bw=359822&lrs=0&V=v3.0.7&qn_dyeid=bc1e172bf39d25460015ee886ae5cbb5&agrr=0&buvid=793B06FF-9104-1799-2536-2AD6AB4DAD7E08088infoc&build=0&dl=0&f=u_0_0&orderid=0,2
+
+&nbsp;&nbsp;&nbsp;&nbsp;备用链接 1： https://upos-hz-mirrorakam.akamaized.net/upgcxcode/69/90/39288309069/39288309069-1-448.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&os=akam&uipk=5&trid=ffe4426579cc4c929bc332ae5f06d8au&mid=1920148179&deadline=1793451989&gen=playurlv3&og=ali&platform=pc&oi=767609791&nbs=1&upsig=ca209383f01ee79a73d49b4ce82e5fe8&uparams=e,os,uipk,trid,mid,deadline,gen,og,platform,oi,nbs&hdnts=exp=1793451989~hmac=fb4d5252f26977afcc9c668864c5bd4c6587f003dc7e49acd22969ce05da9e2a&bvc=vod&nettype=0&bw=359822&lrs=0&V=v3.0.7&agrr=0&buvid=793B06FF-9104-1799-2536-2AD6AB4DAD7E08088infoc&build=0&dl=0&f=u_0_0&qn_dyeid=bc1e172bf39d25460015ee886ae5cbb5&orderid=1,2
+
+下载链接:
+
+--------------------
+
+视频分段1：
+
+&nbsp;&nbsp;&nbsp;&nbsp;主链接： https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/63/99/39288309963/39288309963-1-448.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=767609791&trid=714b6ad8cd7b415484bffdc394171cau&nbs=1&gen=playurlv3&og=hw&platform=pc&deadline=1793451991&mid=1920148179&os=cosovbv&uipk=5&upsig=57837ec4b8b559540ca6a5d7872f3bf4&uparams=e,oi,trid,nbs,gen,og,platform,deadline,mid,os,uipk&bvc=vod&nettype=0&bw=419475&lrs=0&V=v3.0.7&dl=0&f=u_0_0&qn_dyeid=054429515c47383400ea1ff96ae5cbb7&agrr=0&buvid=793B06FF-9104-1799-2536-2AD6AB4DAD7E08088infoc&build=0&orderid=0,2
+
+&nbsp;&nbsp;&nbsp;&nbsp;备用链接 1： https://upos-hz-mirrorakam.akamaized.net/upgcxcode/63/99/39288309963/39288309963-1-448.mp4?e=ig8euxZM2rNcNbRVhwdVhwdlhWdVhwdVhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=714b6ad8cd7b415484bffdc394171cau&uipk=5&platform=pc&deadline=1793451991&mid=1920148179&gen=playurlv3&os=akam&og=hw&nbs=1&oi=767609791&upsig=333aa2a5b5586e2d7eb0db7cd586c8c0&uparams=e,trid,uipk,platform,deadline,mid,gen,os,og,nbs,oi&hdnts=exp=1793451991~hmac=6ff57d345ec7e39a0f9194574af7211c69f23c8f373adbf34f0049f81b2f5116&bvc=vod&nettype=0&bw=419475&lrs=0&V=v3.0.7&buvid=793B06FF-9104-1799-2536-2AD6AB4DAD7E08088infoc&build=0&dl=0&f=u_0_0&qn_dyeid=054429515c47383400ea1f,

@@ -1,0 +1,44 @@
+{
+ "generated_at": "2026-11-04T05:47:56.610Z",
+ "panel": {
+  "fixed_title": "[720P 准高清] <strong>【Lee哥】AI能快速复刻游戏，独立开发者还敢公开Demo吗？ | 游戏开发</strong> 的下载地址：",
+  "pre_fix_title_has_error": true,
+  "normal_has_download_attr": true,
+  "advanced_has_durl_attr": true
+ },
+ "batch_new": {
+  "status": " 🎉 全部完成：成功3 跳过1 失败0（用时0分0秒）",
+  "status2": " 🎉 全部完成：成功0 跳过4 失败0（用时0分0秒）",
+  "files": [
+   "001_单集A",
+   "002_单集B",
+   "003_多段C_分段1",
+   "003_多段C_分段2"
+  ],
+  "done": [
+   111,
+   222,
+   333
+  ]
+ },
+ "batch_old": {
+  "status": " 全部完成：成功3 跳过0 失败1（需会员/登录0，其他1，用时0分0秒）",
+  "status2": " 全部完成：成功3 跳过0 失败1（需会员/登录0，其他1，用时0分0秒）",
+  "files": [
+   "001_单集A",
+   "002_单集B",
+   "004_单集A(合集里重复列出)",
+   "001_单集A",
+   "002_单集B",
+   "004_单集A(合集里重复列出)"
+  ],
+  "done": []
+ },
+ "cross_leg": {
+  "new_status": " 🎉 全部完成：成功0 跳过2 失败0（用时0分0秒）",
+  "new_files": 0,
+  "old_status": " 🎉 全部完成：成功2 跳过0 失败0（用时0分0秒）",
+  "old_files": 2
+ },
+ "pass": true
+}
