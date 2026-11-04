@@ -291,7 +291,7 @@ ok('D2 分P列表失败也必须有行(不得隐身)', src.includes('p.parentNod
 try {
   const rsm = execSync('node evidence/sim-o0-resume.mjs', { stdio: 'pipe' }).toString();
   const rn = (rsm.match(/^✓/gm) || []).length;
-  ok('D3 o0停滞续传仿真全过(30✓: 真源码段+受控桩: 干净一致/整理不重试/僵死Range续传/无206回退/403直抛/5轮耗尽/拼不成整块仍可保存/小块也交出/超限边下边写/没文件夹先停住/页面满了改交Blob/失败后续着下/关掉页面仍接着下/各文件断点互不覆盖/文件对不上就从头下/旧尾巴先截掉/没文件夹不读半截/不能选文件夹就从头下/不报告空间时较大的一份先停住或边下边写/单个视频先选文件夹再下一次/权限失效就丢掉文件夹/接着下时仍留着错误名/这一份放下去会过满时先停住或边写)', rn === 30 && rsm.includes('ALL SIM CHECKS PASS'), `got=${rn}`);
+  ok('D3 o0停滞续传仿真全过(32✓: 真源码段+受控桩: 干净一致/整理不重试/僵死Range续传/无206回退/403直抛/5轮耗尽/拼不成整块仍可保存/小块也交出/超限边下边写/没文件夹先停住/页面满了改交Blob/失败后续着下/关掉页面仍接着下/各文件断点互不覆盖/文件对不上就从头下/旧尾巴先截掉/没文件夹不读半截/不能选文件夹就从头下/不报告空间时较大的一份先停住或边下边写/单个视频先选文件夹再下一次/权限失效就丢掉文件夹/接着下时仍留着错误名/这一份放下去会过满时先停住或边写/取消后一次请求都不发/单集不受批量取消影响)', rn === 32 && rsm.includes('ALL SIM CHECKS PASS'), `got=${rn}`);
 } catch (e) { ok('D3 o0停滞续传仿真全过(9✓: 真源码段+受控I/O)', false, 'sim exit!=0'); }
 ok('A66 批量行结构化(b-idx计数列+b-ep标题+b-st状态, b-cur用outline描边, batch-status块级, reduced-motion全关)', src.includes('<span class="b-idx">') && src.includes('<span class="b-st">') && src.includes('.b-idx{display: inline-block;min-width: 7ch;text-align: right') && src.includes('.b-cur{background: #eef6ff;outline: 2px solid #7cc4e8') && src.includes('#batch-status{display: block') && src.includes('@media (prefers-reduced-motion: reduce)')); // v3.0.38 UI(批量区层次+可读性, 四位宽计数不再随324跳动, 原单行模板逐条迁移见bxD五处row)
 ok('A67 合并MEMFS不泄漏(_0清理输出文件+a0对象URL自回收+t0合并失败显错+beforeunload空实例守护)', src.includes('a.deleteFile(t).catch') && src.includes('q.blobUrls.delete(N)},6e5)') && src.includes('a.innerHTML=" ✘ "+esc(Gm)') && src.includes('q.ffmpegInstance?q.ffmpegInstance.deleteFile(e):Promise.resolve()') && src.includes('catch(G){a.deleteFile(r).catch') && src.includes('throw Object.assign(G,{message:Gm})')); // v3.0.39 OOM文件泄漏 + v3.0.41 失败文案改写后仍显错并重抛(message换成可读原因, 批量记失败而非✔)
@@ -322,14 +322,14 @@ ok('A74 durl成功即记账', src.split('bx6(P,h.cid)').length - 1 === 2 && !src
 ok('A75 多段durl逐段落盘', src.includes('for(let si=0;si<N.durl.length;si++){') && src.includes('_分段${si+1}') && src.includes('await R(p,{url:N.durl[si].url,size:N.durl[si].size}') && src.includes('q.retryLine="",q.mergeSaves=null,bx6(P,h.cid)')); // v3.0.300 旧 durl 分支只认 length===1, 分段投稿(2段以上)直接抛"未返回DASH地址，已跳过"; 改逐段保存 00n_标题_分段m.mp4, 单段仍沿用 00n_标题
 ok('A76 同轮去重+默认跳过+L防御', src.includes('dnSeen=new Set()') && src.includes('本次已下过同一集，跳过') && src.includes('sl.dataset.init="1",sl.checked=!0') && src.includes('r=o||[]')); // v3.0.300 三条防线: ①同一轮按 bvid|cid 去重(重复展开/重复条目只下一次, 展开时先滤掉队列里已有的) ②有历史记录时"跳过上次已下载"默认勾上 ③dash/durl 双空时 L 不再 r.map 抛 TypeError
 ok('A77 Bx/bxSp键收紧', src.includes('(x.bvid||x.aid||"")+":"+(x.cid||"")') && src.includes('if(i&&e.aid&&i.aid&&e.aid===i.aid') && src.includes('(e.aid&&p.aid&&p.aid===e.aid)||(e.bvid&&p.bvid&&p.bvid===e.bvid)')); // v3.0.300 Bx 去重键从裸 cid 改成 bvid|cid(不同分集同 cid 不再互相吞); bxSp 两个分支要求 id 双方为真值, 避免 aid/bvid 同时 undefined 时 undefined===undefined 误命中别人的分P
-ok('A78 跳过/失败记账跨腿一致(bx5k/bx5o/bx5u/bx5c/bx7u)', src.includes('var bx5k=') && src.includes('bx5o=()=>{') && src.includes('bx5u=(e,t)=>{let o=bx5o(),k=bx5k(e)') && src.includes('bx5c=e=>{let o=bx5o()') && src.includes('Array.isArray(d)&&d.includes(t)') && src.includes('bx7u=(e,t)=>bx5u(e,t)||bx7(e,t)') && src.includes('u&&u.checked&&bx5u(P,h.cid)') && src.includes('bx0.failItems.push(h),bx7u(P,h.cid)') && src.includes('rs.style.display=bx5c(P)') && !src.includes('bx5(P).includes(h.cid)')); // v3.0.300 合集P=season.id/UP腿P="up"+mid/mp腿P="mp-"+bvid 三桶: 勾"跳过上次已下载"只看当前桶时, 先跑UP腿再点合集按钮会整批重下; 失败剔除也只剔当前桶, 重试时会误跳过
+ok('A78 跳过/失败记账跨腿一致(bx5k/bx5o/bx5u/bx5c/bx7u)', src.includes('var bx5k=') && src.includes('bx5o=()=>{') && src.includes('bx5u=(e,t)=>{let o=bx5o(),k=bx5k(e)') && src.includes('bx5c=e=>{let o=bx5o()') && src.includes('Array.isArray(d)&&d.includes(t)') && src.includes('bx7u=(e,t)=>bx7(e,t)') && src.includes('u&&u.checked&&bx5u(P,h.cid)') && src.includes('bx0.failItems.push(h),bx7u(P,h.cid)') && src.includes('rs.style.display=bx5c(P)') && !src.includes('bx5(P).includes(h.cid)')); // v3.0.300 合集P=season.id/UP腿P="up"+mid/mp腿P="mp-"+bvid 三桶: 勾"跳过上次已下载"只看当前桶时, 先跑UP腿再点合集按钮会整批重下; 失败剔除也只剔当前桶, 重试时会误跳过
 
 ok('A79 记账清理空桶+多段进度槽', src.includes('i[e].cids.length||delete i[e]') && src.includes('si&&(X1=document.createElement("ul"),X1.className="progress",p.appendChild(X1))')); // v3.0.300 bx7 剔掉某桶最后一个 cid 时连空桶一起删(localStorage 不再长期堆积 {"upN":{"cids":[]}}); 多段 durl 每段给独立进度槽, 后一段的进度文本不再覆盖前一段的备用下载链接
 ok('A80 U 对 null 播放数据不抛异常(VIP/受限 code!=0 不再卡加载中)', src.includes('var U=(e,i,d)=>{let o=i||{},a=o;if(o.dash||o.durl){')); // v3.0.300 回归修正: d0 在 playurl code!=0 时把 null 当播放数据传给 U, 旧代码 let o=i,a=i 后立刻 o.dash → TypeError, 面板永远停在"加载中", 大会员/VIP_ONLY 文案是死代码
 ok('A81 视频信息失败返回可读文案(未定义的 networkErrorHandler 已移除)', !src.includes('networkErrorHandler') && src.includes('获取视频信息失败（"+(i&&i.message||i)+"）')); // v3.0.300 回归修正: W() 的 catch 里调用了全仓不存在的 networkErrorHandler → ReferenceError 盖掉原始错误; 且原兜底对象没有 message 字段, 面板只显示空白
 ok('A82 面板解析异常兜底(不再永久加载中)', src.includes('if(!w())return;try{') && src.includes('面板渲染失败：') && src.includes('await s0()') && src.includes('await c0(Z.videoInfo)')); // v3.0.300 回归修正: 路由回调里 s0/c0 既不 await 也没有 try/catch, __INITIAL_STATE__ 异常/接口结构变化时面板永久"加载中"且控制台零线索; 保留 w() 域名守卫(非 bilibili 页面不渲染)
 ok('A83 批量入口 await z() 兜底(脏 JSON 不再让按钮永久禁用)', src.includes('let n=120;try{n=(await z())||120}catch(_){}')); // v3.0.300 回归修正: bxD 里唯一未包 try 的 await 是 z()(读 bilibili_player_settings), localStorage 脏值/站点数据禁用会让 bxD reject 而 bx0.running 永远为 true → 批量/重试按钮全禁, 只能刷新
-ok('A84 失败剔除只撤销本轮写入(bx7u 不跨三桶删)', src.includes('bx7u=(e,t)=>bx5u(e,t)||bx7(e,t)')); // v3.0.300 回归修正: 写一桶(bx6(P))、读三桶(bx5u)、却删三桶(bx7u) → 某集上次已成功(记在 season 桶), 这次取消勾选重下遇一次失败就把成功记录抹掉, 下次勾"跳过上次已下载"会把它当新集重下(用户报的"重复下载"的另一条路径)
+ok('A84 失败剔除只撤本轮桶的记账(不再空转, 也不误删别处成功记录)', src.includes('bx7u=(e,t)=>bx7(e,t)') && !src.includes('bx5u(e,t)||bx7(e,t)'));
 ok('A85 自写 bhx 认领 cookie 不再误判"上次放不下"', src.includes('note2==="*"&&xm[1]!==bh')); // v3.0.300 回归修正: 每集循环头先写 bhx<随机>=*, 紧接着的"上次在页面里放不下"扫描把 "*" 当通配 → 自己命中自己, 整轮每集状态栏都挂一条假的"这次分开保存"
 ok('A86 无下载流不计入风控冷却', src.includes('let thr=N.code!==E.INVALID_RESPONSE&&')); // 见 A36
 ok('A87 localStorage 写入统一走 setLS(配额满不再让单选/收起失效)', src.includes('setLS=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(_){}}') && !/localStorage\.bilibili_helper_[A-Za-z0-9_]+=(?!=)/.test(src)); // v3.0.300 回归修正: download_mode/show/merge_mode/batch_qn/batch_delay 共 10 处裸赋值在 change/click 回调里, 配额满时 QuotaExceededError 会打断回调 → 单选点了没反应、面板收不起来
@@ -349,7 +349,7 @@ ok('A91 续传键按视频|cid隔离而落盘名不变',
   src.includes('let sn=q.spillName||q.partialName;let h=await q.dir.getFileHandle(sn,{create:!0})') &&
   src.includes('getFileHandle(qq0.spillName||qq0.partialName)') &&
   src.includes('q.partialOwner=(h.bvid||h.aid||"")+"-"+h.cid') &&
-  src.includes('q.partialOwner="",q.saveAs=K||"单集"') &&
+  src.includes('q.partialOwner="",q.saveAs=bx1(K||"单集")||"单集"') &&
   src.includes('bxPk=e=>((q&&q.partialOwner?q.partialOwner+"|":"")+e)') &&
   !pkErr && pkA === 'BV1a-11|001_预告.mp4' && pkB === 'BV1b-22|001_预告.mp4' && pkA !== pkB && pkC === '001_预告.mp4',
   pkErr || `a=${pkA} b=${pkB} none=${pkC}`);
@@ -385,6 +385,13 @@ ok('A107 面板两处 UI 读取 localStorage 也包 try(禁站点数据时面板
 ok('A108 分开保存的提示文本也转义(错误信息进 innerHTML 前先 esc)', src.includes('a.innerHTML=esc(msg);') && !src.includes('a.innerHTML=msg;'));
 ok('A109 seed 注入的 script id 与主脚本 G 一致, 且 dataset.internals 提供 manifest+baseUrl', seedSrc.includes('var o="bilibili-helper-host",c="bilibili-helper-ext-content-script"') && src.includes('G="bilibili-helper-ext-content-script"') && seedSrc.includes('e.id=c') && seedSrc.includes('e.dataset.internals=JSON.stringify({baseUrl:') && seedSrc.includes('manifest:{name:a,version:r,version_name:p}'));
 ok('A110 seed 的 z-index 样式选择器与主脚本面板宿主 id B 一致', seedSrc.includes('#${o} {z-index: 9!important;}') && src.includes('B="bilibili-helper-host"'));
+ok('A111 点取消不算失败也不进失败清单(循环直接收尾)', src.includes('if(bx0.cancel&&/已取消/.test(String(N&&N.message||"")))') && src.indexOf('bx0.cancel&&/已取消/') < src.indexOf('Q1++;let vip=') && src.includes('if(!st){st=document.createElement("span"),st.className="b-st",p.appendChild(st)}st.textContent=" 已取消"}catch(_){}break'));
+ok('A112 失败清单序号与文件名同一套(用 h.idx 而非行号)', src.includes('`${h.idx||a+1}. ${h.title} — ${shown}`'));
+ok('A113 单集保存名也过清洗(标题含 / | ? 不再让文件夹写入抛错)', src.includes('q.partialOwner="",q.saveAs=bx1(K||"单集")||"单集"'));
+ok('A114 单文件提前返回前先清 mergeSaves(不把上一集链接挂到本集)', src.includes('if(d.length===1)return q.mergeSaves=null,R(i,d[0],o,a);'));
+ok('A115 文件夹写入失败先 abort 释放句柄并复位 dirAsked', src.includes('ap=w.abort()') && src.includes('qq0&&(qq0.dirAsked=!1)}catch(_){}q.dir=null,q.dirNote="",click()'));
+ok('A116 清空记录同时清"上次没合并完"标记(给用户可恢复出口)', src.includes('localStorage.removeItem("bilibili_helper_nomerge")') && src.includes('q.noMerge={},document.cookie="bhnmnow=;path=/;max-age=0"'));
+ok('A117 合并中转的 bh*.mp4 每次先扫掉 10 分钟以上的残留', src.includes('/^bh[0-9a-z]+\\.mp4$/') && src.includes('>6e5)') && src.includes('let pr=root.removeEntry(hh.name)'));
  // v3.0.300 加固: bilibili_helper_uplist_<mid>[_kw<kw>] 原本无上限无 TTL 无清理入口(removeItem 0 次), 单 UP 799 条约 149KB 配额, 约 35 个 UP 就撑满 5MB → 连带 B站自己的 localStorage 写入开始抛错
 // ---- 报告 ----
 const report = {

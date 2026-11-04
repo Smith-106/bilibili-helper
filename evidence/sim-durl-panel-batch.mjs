@@ -103,11 +103,11 @@ function drive(segSrc, items, opts = {}) {
     'var z=async()=>64;',
     'var d0=async(aid,bvid,cid)=>{d0Calls.push(cid);return cid===SEG2?{code:0,dash:null,durl:[{url:"s:"+cid+"-1",size:10},{url:"s:"+cid+"-2",size:20}]}:{code:0,dash:null,qualityDescription:"720P 准高清",durl:[{url:"s:"+cid,size:10}]}};',
     'var t0=async(f,p,S,name)=>{files.push("merge:"+name)};',
-    'var R=async(p,f,name)=>{files.push(name)};',
+    'var R=async(p,f,name)=>{if(FAILURL&&f&&String(f.url||"").indexOf(FAILURL)>=0)throw new Error("网络错误");if(CANCELON&&f&&String(f.url||"").indexOf(CANCELON)>=0){bx0.cancel=!0;throw new Error("已取消")}files.push(name)};',
   ].join('\n');
   const prog = prelude + '\n' + segSrc + '\n' + 'return{bx0,bx5,bxD};';
   const factory = new Function('window', 'document', 'localStorage', 'navigator', 'setTimeout', 'setInterval', 'clearInterval',
-    'SEG2', 'logs', 'd0Calls', 'files', prog);
+    'SEG2', 'logs', 'd0Calls', 'files', 'FAILURL', 'CANCELON', prog);
   const fakeSetTimeout = (fn) => { fn(); return 0; };
   let nextId = 1; const live = new Map();
   const fakeSetInterval = (cb) => {
@@ -124,7 +124,7 @@ function drive(segSrc, items, opts = {}) {
   const e = { getElementById: (id) => nodes[id] || null, querySelector: () => null, querySelectorAll: () => [] };
   const ls = mkLS(Object.assign({ bilibili_helper_batch_delay: '0.05' }, opts.seed || {}));
   const t = JSON.parse(JSON.stringify(items));
-  const ctx = factory(win, doc, ls, {}, fakeSetTimeout, fakeSetInterval, fakeClearInterval, SEG2, logs, d0Calls, files);
+  const ctx = factory(win, doc, ls, {}, fakeSetTimeout, fakeSetInterval, fakeClearInterval, SEG2, logs, d0Calls, files, opts.failUrl || '', opts.cancelOn || '');
   const runOnce = async () => {
     await ctx.bxD(e, t, opts.P || 'seasonSIM', undefined);
     if (ctx.bx0.running) throw new Error('batch did not settle');
@@ -174,6 +174,20 @@ ok('C4 旧代码重复条目被重复下载(001_单集A 下两次)', O.files.fil
 const XO = drive(oldSeg, XI, { skip: true, P: '8400178', seed: XSEED, initialState: XSTATE });
 const XO1 = await XO.runOnce();
 ok('C5 旧代码跨腿记录看不见(勾了跳过仍整批重下 2 个文件)', XO.files.length === 2 && /成功2 跳过0/.test(XO1.status), XO1.status + ' | files=' + XO.files.length);
+
+// D) 记账撤销: 上次成功过, 这次取消勾选重下却失败 → 本桶记录必须撤掉(否则永远显示"上次已下载")
+const DSEED = { bilibili_helper_batch_done: JSON.stringify({ seasonSIM: { cids: [111] } }) };
+const D = drive(newSeg, [I(1, 'BV1AAAA1111', 111, '单集A')], { seed: DSEED, failUrl: 's:111' });
+const D1r = await D.runOnce();
+ok('D1 重下失败时撤掉本桶记账(不会永远显示"上次已下载")', /失败1/.test(D1r.status) && D.ctx.bx5('seasonSIM').length === 0, D1r.status + ' | done=' + JSON.stringify(D.ctx.bx5('seasonSIM')));
+const D2SEED = { bilibili_helper_batch_done: JSON.stringify({ up777: { cids: [111] } }) };
+const D2 = drive(newSeg, [I(1, 'BV1AAAA1111', 111, '单集A')], { seed: D2SEED, failUrl: 's:111' });
+const D2r = await D2.runOnce();
+ok('D2 失败只撤本轮桶, 别处(UP桶)的成功记录不动', /失败1/.test(D2r.status) && JSON.stringify(D2.ctx.bx5('up777')) === JSON.stringify([111]), D2r.status + ' | up=' + JSON.stringify(D2.ctx.bx5('up777')));
+
+const C = drive(newSeg, [I(1, 'BV1AAAA1111', 111, '单集A'), I(2, 'BV1BBBB2222', 222, '单集B')], { cancelOn: 's:111' });
+const C1r = await C.runOnce();
+ok('D3 点取消不算失败(失败0/不画红叉/下一集不再请求播放地址)', /已取消/.test(C1r.status) && /失败0/.test(C1r.status) && !C1r.rows.join('').includes('✘') && C.files.length === 0 && C.ctx.bx0.failLog.length === 0 && !C.ctx.bx0.running && C.d0Calls.length === 1, JSON.stringify({ st: C1r.status, files: C.files.length, failLog: C.ctx.bx0.failLog.length, d0: C.d0Calls.length }));
 
 ok('B7 多段 durl 每段独立进度槽(前段备用链接不被后段覆盖)', newSeg.includes('si&&(X1=document.createElement("ul"),X1.className="progress",p.appendChild(X1))'));
 
