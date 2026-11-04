@@ -26,6 +26,8 @@
 - 日志函数 `v()` 内部已 `esc()`，三处调用方又传了 `&nbsp;&nbsp;&nbsp;&nbsp;` → 页面显示字面量实体；改用全角空格。合并器状态改 `textContent`。
 - OPFS 中转临时文件在取消/中断后永久残留：`stream.pipeTo(w)` reject 时只走 `catch(_){disk=null}`，那句 `setTimeout(()=>root.removeEntry(nm),12e4)` 根本没排上；`removeEntry` 返回的 Promise 也无人 catch。几百 MB~GB 的 `bh<rand>.mp4` 于是永久占用 www.bilibili.com 的源配额（与 B 站自身缓存同源互挤）。现在两处 `pipeTo` 改 `try{…}finally{setTimeout(…)}`，四处 `removeEntry` 都补 `.catch(()=>{})`。
 - 番剧页 `r0` 永久替换 `window.XMLHttpRequest`，`load` 回调里 `l=JSON.parse(this.responseText)` 无 `try`：`playurl` 返回错误 JSON（无 `result`/`data`）时 `p.avid=+N` 抛 `TypeError`，`e(p)` 不执行、`o.current` 保持 false，只能等 3 秒兜底重跑并在控制台留未捕获异常。现在解析包 `try`，`p` 为空直接 return。
+- 面板初始化/重渲染里还有两处裸 `localStorage.getItem`（`batch-qn` 初值、`batch-speed` 绑定）：禁用站点数据时抛 `SecurityError`，一处打断模板装配链、一处打断该轮重渲染后续的按钮绑定（`up-btn` 等）。现在都包 `try`（`batch-speed` 用 IIFE 兜底 `"3"`）。
+- `split()` 的提示文本走 `a.innerHTML=msg` 是唯一未转义的内插值，而调用方会拼进 `Gm.slice(0,80)`（异常文案）与 `q.mergeWhy`。改成 `a.innerHTML=esc(msg)`。
 - seed 用整串 `location.href` 匹配 `/s/video/` 后无条件 `location.replace`：打开任意 href 里含该子串的 B 站页面（分享/搜索链接把它放在 `keyword=`、`url=` 参数里）都会被静默整页跳转，且 `String.replace("/s/","/")` 只替换第一处。现在改判 `location.pathname.indexOf("/s/video/")===0`，并保留 `location.search`。
 ### Fixed（多专家审计：面板容错 / 批量状态机 / 存储与注入加固）
 - 面板在 `playurl` 非 0 时永久「加载中」：`d0` 把 `null` 当播放数据传给 `U`，`U` 里 `let o=i,a=i` 之后立刻 `o.dash` 抛 TypeError，大会员/VIP 文案成了死代码。现在 `U` 用 `let o=i||{},a=o` 兜住。
@@ -43,7 +45,7 @@
 
 ### Verified
 - 新增 `evidence/sim-durl-panel-batch.mjs`（21 项，离线确定性，对照组钉死 tag `v3.0.299`）：面板 7 项（修复前「出错了」/修复后「的下载地址」+ 普通/高级模式渲染 + `L` 防御）；批量 12 项（含多段进度槽：每段独立 `<ul class="progress">`，后段进度文本不再覆盖前段备用下载链接）（durl-only 成功3跳过1、多段落 2 文件、同一 `bvid|cid` 只下一次、`bx5` 记账、二轮 0 文件；对照组旧代码多段失败、不记账、勾跳过仍再下一遍 6 文件、重复条目下两次）；跨腿 2 项（UP 桶记过、换合集按钮：新代码 0 文件 / 旧代码重下 2 文件）。
-- `verify-u1-bxd.mjs` 136 项（新增 A73–A103，其中 A80–A90 为多专家审计回归：U 空播放数据守卫 / 网络错误可读文案 / 面板解析兜底 / await z 兜底 / 失败只撤本轮记账 / bhx 自命中 / 无流不计冷却 / setLS 统一写 / 后缀推断+href 转义 / seed 消息守卫 / UP 缓存上限；A91–A106 为第三轮审计回归：续传键按视频|cid 隔离 / `globalThis.q` 挂回 / 取消可中断当前集 / 链接留最近 6 集 / 入口守卫给反馈 / cancel 复位 / localStorage 读取兜底 / 单集与批量互斥 / mergeWhy 每集清零 / 文件名按字节截断 / durl 反序列化兜底 / 日志不二次转义 / 状态改 textContent / OPFS 中转清理 / playurl 解析兜底 / seed 跳转按 pathname）；`sim-qm.mjs` 236 项；`sim-up-batch.mjs`、`acceptance.mjs` 16 项、`mod-parse-check` 全绿；`accept-selfcheck.mjs` 全绿（含新的 durl 回归门）。
+- `verify-u1-bxd.mjs` 138 项（新增 A73–A103，其中 A80–A90 为多专家审计回归：U 空播放数据守卫 / 网络错误可读文案 / 面板解析兜底 / await z 兜底 / 失败只撤本轮记账 / bhx 自命中 / 无流不计冷却 / setLS 统一写 / 后缀推断+href 转义 / seed 消息守卫 / UP 缓存上限；A91–A108 为第三轮审计回归：续传键按视频|cid 隔离 / `globalThis.q` 挂回 / 取消可中断当前集 / 链接留最近 6 集 / 入口守卫给反馈 / cancel 复位 / localStorage 读取兜底 / 单集与批量互斥 / mergeWhy 每集清零 / 文件名按字节截断 / durl 反序列化兜底 / 日志不二次转义 / 状态改 textContent / OPFS 中转清理 / playurl 解析兜底 / seed 跳转按 pathname / UI 读取兜底 / 分开保存提示转义）；`sim-qm.mjs` 236 项；`sim-up-batch.mjs`、`acceptance.mjs` 16 项、`mod-parse-check` 全绿；`accept-selfcheck.mjs` 全绿（含新的 durl 回归门）。
 
 ## [3.0.299] - 2026-10-08
 

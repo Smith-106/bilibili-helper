@@ -381,6 +381,8 @@ ok('A103 合并状态改用 textContent(不把异常文本当 HTML)', (src.match
 ok('A104 OPFS 中转文件取消/中断后也会清理(不再永久占源配额)', (src.split('}finally{setTimeout(').length - 1) === 2 && (src.split('.catch&&pr').length - 1) === 4);
 ok('A105 番剧 playurl 解析失败不再抛未捕获异常', src.includes('l={};try{l=JSON.parse(this.responseText)}catch(__){}let p=l&&(l.result?l.result.video_info||l.result:l.data);if(!p)return;'));
 ok('A106 seed 只在 pathname 是 /s/video/ 时跳转(参数里带该子串不再整页替换)', seedSrc.includes('if(t.location.pathname.indexOf("/s/video/")===0)return t.location.replace(') && !seedSrc.includes('t.location.href.indexOf("bilibili.com/s/video/")'));
+ok('A107 面板两处 UI 读取 localStorage 也包 try(禁站点数据时面板仍能建起来)', src.includes('try{s.value=localStorage.getItem("bilibili_helper_batch_qn")||""}catch(_){s.value=""}') && src.includes('bq.value=(()=>{try{return localStorage.getItem("bilibili_helper_batch_delay")||"3"}catch(_){return"3"}})()'));
+ok('A108 分开保存的提示文本也转义(错误信息进 innerHTML 前先 esc)', src.includes('a.innerHTML=esc(msg);') && !src.includes('a.innerHTML=msg;'));
  // v3.0.300 加固: bilibili_helper_uplist_<mid>[_kw<kw>] 原本无上限无 TTL 无清理入口(removeItem 0 次), 单 UP 799 条约 149KB 配额, 约 35 个 UP 就撑满 5MB → 连带 B站自己的 localStorage 写入开始抛错
 // ---- 报告 ----
 const report = {
