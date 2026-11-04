@@ -36,6 +36,7 @@ node evidence/accept-selfcheck.mjs               # 单命令自验收（跑上�
 - **A111–A117 静态（v3.0.300 第四轮对抗复核：账本 / 取消 / 命名 / 落盘）**：A111 点「取消」不再落进失败账（`bxD` 的 `catch` 先认「已取消」→ 状态栏写「已取消」、不进失败清单、直接收尾本集；`o0` 侧立刻抛出不重试）；A112 失败清单序号改用 `h.idx`，与落盘文件名同源；A113 单集保存名也过 `bx1` 清洗（标题含 `/ \ : * ? " < > |` 时 `getFileHandle` 不再抛 TypeError）；A114 单文件提前返回前先清 `q.mergeSaves`（上一集的备用链接不再挂到本集）；A115 文件夹写入失败先 `w.abort()` 释放句柄并复位 `q.dirAsked`；A116「清空记录」同时清 `bilibili_helper_nomerge`（session/localStorage/cookie/内存四份），给「分开保存」留恢复出口；A117 合并中转的 `bh*.mp4` 每次先扫掉 10 分钟以上的残留。
 - **D3 durl 链路离线仿真（v3.0.300）**：`evidence/sim-durl-panel-batch.mjs` 24 项，零网络确定性，对照组钉死 `git show v3.0.299:`。面板 7 项：修复前 `l0` 必显示「出错了:( 无可用下载链接」/修复后「的下载地址」且带画质；`L` 普通模式 `<a download="T_分段1.mp4" href=…>`、高级模式 `mode="advanced" merge="off" durl=…`；无 stream 时旧 `L` 抛 `TypeError`（`r.map` of undefined）、新 `L` 返回空串。批量 12 项：durl-only 三条（含一条重复 `bvid|cid`）→ 成功 3 跳过 1 失败 0、4 个文件（多段集落 `003_多段C_分段1/2`）、`bx5` 记 3 个 cid、勾跳过后第二轮 0 文件；对照组旧代码多段集失败「未返回DASH地址」、`bx5` 为空、勾跳过仍再下一遍（6 个文件）、重复条目下两次。跨腿 2 项：先跑 UP 腿（记在 `up777` 桶）再点合集按钮（P=season id），新代码 0 文件、旧代码整批重下 2 个文件。多段进度槽 1 项：静态确认每段独立 `<ul class="progress">`，避免后段进度文本覆盖前段备用链接。
 - **D4 durl 的「单独下载」点击路径（v3.0.300 第五轮）**：`evidence/sim-qm.mjs` Q237/Q238。此前 `t0` 只有 dash（音+视频两文件）用例，用户实际点的那个按钮（单段 `durl` 直接调 `R`）没有任何行为覆盖。Q237：`t0(true, el, [{url,size}], "007_课", list)` 后 `R` 恰好被调 1 次、名字原样不带 `_分段`、且预置的上一集 `q.mergeSaves={stale:1}` 被清成 `null`（对应第四轮那条「单文件提前返回时没清 `q.mergeSaves`」）。Q238：三段时抛「该视频分段过多，请在兼容模式下载」，`R` 一次都没被调（不会误下第一段）。
+- **D5 端到端：真机 playurl → 解析 → 面板 → `s0` 传递（v3.0.300 第七轮）**：`evidence/sim-playurl-chain.mjs`（12 项，对照组钉死 tag `v3.0.299`）。D1–D4 都从渲染或批量切入、数据是手工造的 `DURL1`，`d0`/`U` 解析层与 `s0` 的传递关系只有静态断言。这里把 `evidence/bv142-playurl.json` 的三条真实取样（`dash:null`+`durl`）喂进真实 `d0`→`U`→`s0`→`T` 与 `l0`/`L`：C1–C4 三条全部 `code:0`、`durl[0]` 是 https 直链且 `size>0`、`dash` 未被伪造、画质名取自接口 `accept_description`；C5–C7 真实对象渲染出「的下载地址」+ `<a download="…mp4" href="真 CDN 地址">`（不是占位）；C8 新 `s0` 把 `durl` 交给面板（长度 1），C9 对照组 `v3.0.299` 的 `s0` 不交 `durl`、同一份真实数据下旧面板必「出错了:( 无可用下载链接」——即用户第一条 bug 的端到端复现；C10/C11 `dash`/`durl` 双空返回 `INVALID_RESPONSE`（不冒充成功）、未登录文案指向「请先登录」；C12 真实 `bxExt` 仍做 `.m4s→.mp4` 映射（仿真桩与实现同构）。注：单段 `durl` 在面板列表里同样带「_分段1」后缀（只有批量路径 `N.durl.length===1` 才省略），属既有命名习惯。
 
 ## acceptance.mjs（16 项）
 
@@ -59,6 +60,7 @@ v3.0.300 新增（用户报 durl 视频「只能批量下载」「重复下载�
 - `bv142-playurl.json` — 同视频 3 次 `x/player/playurl` 探针（间隔 ≥4s）：全部 `code:0, dash:null, durl:[{url:…-1-448.mp4, size:20142522}]`，只回单文件 mp4 —— 「没有单独下载选项」的直接原因（`s0` 丢 `durl`）。
 - `user-report-bv142.txt` — 用户面板日志原文：`开始批量下载合集，共 44 集` + `1/44`…`4/44` 连续 `物超所值_P1`…`_P4` `✔ 已保存` —— 重复下载现场。
 - `sim-durl-panel-batch.mjs` + `sim-durl-panel-batch.json` — durl 链路回归（24 项，被 selfcheck R2 与文档活引用，勿删）。
+- `sim-playurl-chain.mjs` — 端到端回归（12 项）：上面那份 `bv142-playurl.json` 原样喂进 `d0`/`U`/`s0`/`l0`/`L`，对照组钉死 `v3.0.299`（被 selfcheck R2f 活引用，勿删）。
 
 已清理冗余（v3.0.30 后）：`browser-p01.txt`（被 `browser-all-bvids.txt` 覆盖）、`status-ascii.txt`（v3.0.16 一次性快照）、`live-collect.log`（运行时生成，`*.log` 已 ignore）。
 

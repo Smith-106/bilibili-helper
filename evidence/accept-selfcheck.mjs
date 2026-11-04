@@ -2,7 +2,7 @@
 //   node evidence/accept-selfcheck.mjs  →  exit 0 全过 / exit 1 任一失败
 // 覆盖 Goal R1/R2/R3:
 //   R1: 主脚本含 window.confirm + cached||partial 条件 + 取消停手复位分支 + H 自定义元素幂等(get判重+try/catch)
-//   R2: node --check + mod-parse-check + verify-u1-bxd.mjs(147✓, 含D1-D6仿真门+A66–A117) + sim-durl-panel-batch.mjs(24✓, durl单独下载/批量记账/多段/同轮去重/跨腿跳过/空桶清理/失败撤记账/取消不计失败) + acceptance.mjs(16OK) + A24–A77/B6–B13/D1–D6断言行
+//   R2: node --check + mod-parse-check + verify-u1-bxd.mjs(147✓, 含D1-D6仿真门+A66–A117) + sim-durl-panel-batch.mjs(24✓, durl单独下载/批量记账/多段/同轮去重/跨腿跳过/空桶清理/失败撤记账/取消不计失败) + sim-playurl-chain.mjs(12✓, 真机取样走 d0/U→l0/L→s0 端到端, 对照组 v3.0.299 必「出错了」) + acceptance.mjs(16OK) + A24–A77/B6–B13/D1–D6断言行
 //   R3: manifest 3.0.300 + harness跑后还原verify-report(工作树干净由git负责)
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -78,6 +78,12 @@ try {
   // v3.0.37 多P展开链(合集分集逐分P展开 + 真实状态重放)
   NEW.forEach(l => ck('R2 ' + l.split(' ')[0] + ' in log', v.includes('✓ ' + l)));
 } catch (e) { ck('R2 verify 147 pass', false, 'exit!=0'); }
+// R2f playurl 端到端(真机取样 → d0/U 解析 → 面板 l0/L → s0 传递; 对照组钉死 v3.0.299)
+try {
+  const p = execSync('node evidence/sim-playurl-chain.mjs', { stdio: 'pipe' }).toString();
+  const pn = (p.match(/^✓/gm) || []).length;
+  ck('R2 sim-playurl-chain 12 pass', pn === 12 && p.includes('ALL SIM CHECKS PASS'), `got=${pn}`);
+} catch (e) { ck('R2 sim-playurl-chain 12 pass', false, 'exit!=0'); }
 // R2e durl(单文件mp4)链路回归
 try {
   const g = execSync('node evidence/sim-durl-panel-batch.mjs', { stdio: 'pipe' }).toString();
