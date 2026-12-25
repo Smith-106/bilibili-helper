@@ -1,0 +1,152 @@
+name: Canary Protocol Drift Sentinel
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canary-protocol-sentinel
+  cancel-in-progress: true
+
+jobs:
+  protocol-drift-sentinel:
+    name: Read-Only Bilibili Public Schema Sentinel
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run lightweight anonymous read-only schema check
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+
+            // 严格遵守 R3 合规：零凭证、零 Cookie、零写操作、零重试循环，仅单次只读探测公开只读 Schema
+            const PROBE_BVID = "BV1xx411c7mD";
+            const HEADERS = {
+              "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "Accept": "application/json, text/plain, */*",
+              "Referer": "https://www.bilibili.com/",
+            };
+
+            async function probeEndpoint(name, url, validator) {
+              const started = Date.now();
+              try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 12_000);
+                const resp = await fetch(url, { method: "GET", headers: HEADERS, signal: ctrl.signal });
+                clearTimeout(timer);
+                const elapsedMs = Date.now() - started;
+                const contentType = resp.headers.get("content-type") || "";
+                if (resp.status === 412 || resp.status === 403 || resp.status === 429) {
+                  return { name, status: "soft-warn-blocked", httpStatus: resp.status, elapsedMs, detail: "Runner IP rate/risk limited (expected on shared cloud runners)" };
+                }
+                if (!resp.ok) {
+                  return { name, status: "soft-warn-http", httpStatus: resp.status, elapsedMs, detail: `Unexpected HTTP ${resp.status}` };
+                }
+                if (!contentType.includes("json")) {
+                  return { name, status: "soft-warn-non-json", httpStatus: resp.status, elapsedMs, detail: `Unexpected Content-Type: ${contentType}` };
+                }
+                const payload = await resp.json();
+                const issues = validator(payload);
+                if (issues.length > 0) {
+                  return { name, status: "schema-drift", httpStatus: resp.status, elapsedMs, apiCode: payload?.code, detail: issues.join("; ") };
+                }
+                return { name, status: "ok", httpStatus: resp.status, elapsedMs, apiCode: payload?.code, detail: "Schema matched" };
+              } catch (err) {
+                return { name, status: "soft-warn-network", httpStatus: 0, elapsedMs: Date.now() - started, detail: String(err?.message || err) };
+              }
+            }
+
+            (async () => {
+              const results = [];
+
+              results.push(await probeEndpoint(
+                "x/web-interface/view",
+                `https://api.bilibili.com/x/web-interface/view?bvid=${PROBE_BVID}`,
+                (json) => {
+                  const issues = [];
+                  if (typeof json !== "object" || json === null) return ["root is not object"];
+                  if (json.code !== 0) return [`api code=${json.code} (${json.message || ""})`];
+                  const d = json.data;
+                  if (!d || typeof d !== "object") return ["missing data object"];
+                  if (typeof d.bvid !== "string" || !d.bvid) issues.push("missing data.bvid");
+                  if (typeof d.cid !== "number" || d.cid <= 0) issues.push("missing numeric data.cid");
+                  if (typeof d.title !== "string") issues.push("missing data.title");
+                  if (!Array.isArray(d.pages) || d.pages.length === 0) issues.push("missing non-empty data.pages[]");
+                  if (!d.owner || typeof d.owner.mid !== "number") issues.push("missing data.owner.mid");
+                  return issues;
+                }
+              ));
+
+              // 两次公开只读探测间保持 3 秒礼貌间隔，绝不连发
+              await new Promise((r) => setTimeout(r, 3_000));
+
+              results.push(await probeEndpoint(
+                "x/player/pagelist",
+                `https://api.bilibili.com/x/player/pagelist?bvid=${PROBE_BVID}`,
+                (json) => {
+                  const issues = [];
+                  if (typeof json !== "object" || json === null) return ["root is not object"];
+                  if (json.code !== 0) return [`api code=${json.code} (${json.message || ""})`];
+                  if (!Array.isArray(json.data) || json.data.length === 0) return ["missing non-empty data[]"];
+                  const first = json.data[0];
+                  if (typeof first.cid !== "number" || first.cid <= 0) issues.push("missing data[0].cid");
+                  if (typeof first.part !== "string") issues.push("missing data[0].part");
+                  if (typeof first.duration !== "number") issues.push("missing data[0].duration");
+                  return issues;
+                }
+              ));
+
+              const report = {
+                timestamp: new Date().toISOString(),
+                probeBvid: PROBE_BVID,
+                mode: "anonymous-readonly-soft-warning",
+                results,
+              };
+              fs.writeFileSync("canary-protocol-report.json", JSON.stringify(report, null, 2) + "\n", "utf8");
+
+              const rows = results.map((r) => `| \`${r.name}\` | \`${r.status}\` | ${r.httpStatus} | ${r.elapsedMs}ms | ${r.detail} |`);
+              const md = [
+                "## Canary Protocol Drift Sentinel Report",
+                "",
+                `- **Checked At**: ${report.timestamp}`,
+                "- **Policy**: Anonymous read-only (zero credentials, zero write, zero retries)",
+                "",
+                "| Endpoint | Status | HTTP | Latency | Detail |",
+                "| :--- | :--- | :---: | :---: | :--- |",
+                ...rows,
+                "",
+              ].join("\n");
+              if (process.env.GITHUB_STEP_SUMMARY) {
+                fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md, "utf8");
+              }
+
+              for (const r of results) {
+                if (r.status === "schema-drift") {
+                  console.log(`::warning title=Protocol Drift (${r.name})::${r.detail}`);
+                } else if (r.status !== "ok") {
+                  console.log(`::warning title=Canary Soft Warning (${r.name})::${r.status} - ${r.detail}`);
+                } else {
+                  console.log(`CANARY-OK ${r.name} (${r.elapsedMs}ms)`);
+                }
+              }
+            })();
+          '
+
+      - name: Upload canary protocol report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canary-protocol-report
+          path: canary-protocol-report.json
+          retention-days: 14

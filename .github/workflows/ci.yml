@@ -1,0 +1,159 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }}, Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - name: Gate G1 — Build extension bundles
+        run: npm run build
+
+      - name: Gate G1 — Static TypeScript checkJs typecheck
+        run: npm run typecheck
+
+      - name: Gate G1 — Static hygiene & MV3 zero-trust security check
+        run: npm run check
+
+      - name: Gate G2 — Unit tests, redaction fuzz & coverage thresholds (>=85% line / >=80% branch)
+        shell: bash
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const res = spawnSync("npm", ["run", "test:coverage"], {
+              encoding: "utf8",
+              shell: process.platform === "win32",
+              maxBuffer: 32 * 1024 * 1024,
+            });
+            if (res.stdout) process.stdout.write(res.stdout);
+            if (res.stderr) process.stderr.write(res.stderr);
+            if (res.status !== 0) process.exit(res.status || 1);
+            const combined = (res.stdout || "") + "\n" + (res.stderr || "");
+            const match = combined.match(/all files\s*\|\s*([0-9]+(?:\.[0-9]+)?)\s*\|\s*([0-9]+(?:\.[0-9]+)?)\s*\|\s*([0-9]+(?:\.[0-9]+)?)/i);
+            if (!match) {
+              console.error("G2-COVERAGE-FAIL: unable to parse coverage summary table");
+              process.exit(1);
+            }
+            const linePct = Number(match[1]);
+            const branchPct = Number(match[2]);
+            const funcsPct = Number(match[3]);
+            console.log(`G2-COVERAGE: line=${linePct}% (>=85%), branch=${branchPct}% (>=80%), funcs=${funcsPct}%`);
+            if (linePct < 85 || branchPct < 80) {
+              console.error(`G2-COVERAGE-FAIL: threshold violated (line=${linePct}%, branch=${branchPct}%)`);
+              process.exit(1);
+            }
+          '
+
+      - name: Gate G3 — Evidence & R3 regression verification
+        run: npm run test:evidence
+
+      - name: Gate G4 — Install Playwright Chromium
+        shell: bash
+        run: |
+          if [ "${RUNNER_OS}" = "Linux" ]; then
+            npx playwright-core install --with-deps chromium
+          else
+            npx playwright-core install chromium
+          fi
+
+      - name: Gate G4 — Real-browser MV3 E2E & axe-core A11y audit
+        shell: bash
+        run: |
+          if [ "${RUNNER_OS}" = "Linux" ]; then
+            xvfb-run --auto-servernum npm run test:e2e
+          else
+            npm run test:e2e
+          fi
+
+      - name: Gate G6 — Dual-build multi-browser determinism check (Chrome / Edge / Firefox)
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const crypto = require("node:crypto");
+            const { execFileSync } = require("node:child_process");
+            const distDir = path.resolve("dist");
+
+            function buildAndHash() {
+              fs.rmSync(distDir, { recursive: true, force: true });
+              execFileSync(process.execPath, ["scripts/package.mjs", "--target=all"], { stdio: "inherit" });
+              const zips = fs.readdirSync(distDir).filter((f) => f.endsWith(".zip")).sort();
+              const hashes = {};
+              for (const z of zips) {
+                hashes[z] = crypto.createHash("sha256").update(fs.readFileSync(path.join(distDir, z))).digest("hex");
+              }
+              return hashes;
+            }
+
+            const first = buildAndHash();
+            const second = buildAndHash();
+            const keys1 = Object.keys(first);
+            const keys2 = Object.keys(second);
+            if (keys1.length === 0 || JSON.stringify(keys1) !== JSON.stringify(keys2)) {
+              console.error("DETERMINISM-FAIL: artifact set mismatch", { keys1, keys2 });
+              process.exit(1);
+            }
+            for (const target of ["chrome", "edge", "firefox"]) {
+              if (!keys1.some((k) => k.toLowerCase().includes(target))) {
+                console.error(`DETERMINISM-FAIL: missing expected target zip for ${target}`, keys1);
+                process.exit(1);
+              }
+            }
+            for (const name of keys1) {
+              if (first[name] !== second[name]) {
+                console.error(`DETERMINISM-FAIL: SHA-256 mismatch on ${name}: ${first[name]} !== ${second[name]}`);
+                process.exit(1);
+              }
+              console.log(`DETERMINISM-OK ${name} sha256=${first[name]}`);
+            }
+          '
+
+      - name: Gate G6 — Firefox / Add-on manifest lint (web-ext lint)
+        run: npm run lint:addons
+
+      - name: Gate G6 — Generate & validate CycloneDX 1.5 SBOM
+        shell: bash
+        run: |
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) npm run sbom
+          node -e '
+            const fs = require("node:fs");
+            const sbom = JSON.parse(fs.readFileSync("dist/sbom.cdx.json", "utf8"));
+            if (sbom.bomFormat !== "CycloneDX" || sbom.specVersion !== "1.5") {
+              console.error("SBOM-VALIDATE-FAIL", sbom.bomFormat, sbom.specVersion);
+              process.exit(1);
+            }
+            console.log(`SBOM-VALIDATE-OK components=${sbom.components.length}`);
+          '

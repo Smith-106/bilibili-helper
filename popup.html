@@ -1,52 +1,154 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title>B站下载助手</title>
-  <style>
-    body, html {
-      width: 200px;
-      font-size: 14px;
-      padding: 0;
-      margin: 0;
-    }
-    a, a:visited {
-      color: #4285f4;
-      text-decoration: none;
-      font-size: 14px;
-    }
-    a:hover {
-      text-decoration: none;
-    }
-    ul, li {
-      padding: 0;
-      list-style-type: none;
-    }
-    li a {
-      display: block;
-      border-top: 1px solid #eee;
-      padding: 4px 12px;
-    }
-    li a:hover {
-      background-color: #eee;
-    }
-    h3 {
-      padding-left: 12px;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bilibili 哔哩哔哩下载助手</title>
+  <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <h3>B站下载助手</h3>
-  <ul>
-    <li>
-      <a href="https://docs.qq.com/doc/DQ2lhaWRpS0tubVVF" target="_blank">使用教程及常见问题解答</a>
-    </li>
-    <li>
-      <a href="http://csser.top/bilibili/changelog/" target="_blank">更新记录</a>
-    </li>
-  </ul>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">B</span>
+        <div>
+          <h1 class="title">bilibili 哔哩哔哩下载助手</h1>
+          <div class="subtitle">纯本地运行 · 零远端上报 · 防风控优先</div>
+        </div>
+      </div>
+      <span class="ver" id="ext-version">v4.0.0</span>
+    </header>
+
+    <section class="card" id="status-card" aria-label="当前标签页状态">
+      <div class="card-head">
+        <span>当前标签页状态</span>
+        <span class="badge" id="tab-badge">检测中…</span>
+      </div>
+      <div class="video-title" id="tab-title">正在连接 B 站页面…</div>
+      <div class="meta-text" id="tab-meta" aria-live="polite"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-toggle-panel" disabled>展开 / 收起悬浮面板</button>
+        <button type="button" class="btn" id="btn-open-bili">打开 B 站</button>
+      </div>
+      <div class="btn-row hidden" id="batch-remote-row">
+        <button type="button" class="btn btn-sm" id="btn-batch-pause">暂停批量</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btn-batch-cancel">取消批量</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="全局偏好设置">
+      <div class="card-head">
+        <span>全局偏好设置（9 项全量实时同步）</span>
+      </div>
+
+      <div class="row">
+        <label for="pref-mode">下载引擎</label>
+        <select id="pref-mode" data-pref="downloadMode">
+          <option value="advanced">高级模式（无损合并/续传）</option>
+          <option value="normal">普通模式（单流直链）</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="pref-merge">自动合并音视频</label>
+        <select id="pref-merge" data-pref="mergeMode">
+          <option value="on">开启（推荐）</option>
+          <option value="off">关闭（分开保存）</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="pref-panel-show">默认面板展开状态</label>
+        <select id="pref-panel-show" data-pref="panelShow">
+          <option value="show">默认展开</option>
+          <option value="hide">默认收起胶囊</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="pref-batch-qn">批量默认清晰度</label>
+        <select id="pref-batch-qn" data-pref="batchQn">
+          <option value="">跟随播放器</option>
+          <option value="127">8K 超高清</option>
+          <option value="126">杜比视界</option>
+          <option value="125">HDR 真彩</option>
+          <option value="120">4K 超清</option>
+          <option value="116">1080P 60帧</option>
+          <option value="112">1080P+ 高码率</option>
+          <option value="80">1080P 高清</option>
+          <option value="64">720P 高清</option>
+          <option value="32">480P 清晰</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="pref-delay">批量防风控间隔</label>
+        <select id="pref-delay" data-pref="batchDelay">
+          <option value="1">1 秒</option>
+          <option value="3">3 秒（推荐）</option>
+          <option value="6">6 秒（稳健）</option>
+          <option value="12">12 秒（保守）</option>
+          <option value="18">18 秒（超长列表）</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="pref-codec">默认视频编码</label>
+        <select id="pref-codec" data-pref="prefCodec">
+          <option value="auto">自动（优先 AVC）</option>
+          <option value="avc">H.264 / AVC</option>
+          <option value="hevc">H.265 / HEVC</option>
+          <option value="av1">AV1</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="pref-audio">默认音轨偏好</label>
+        <select id="pref-audio" data-pref="prefAudio">
+          <option value="best">最高码率 AAC（通用）</option>
+          <option value="flac">Hi-Res 无损 FLAC</option>
+          <option value="dolby">杜比全景声</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="pref-theme">面板与弹窗主题</label>
+        <select id="pref-theme" data-pref="theme">
+          <option value="auto">跟随系统</option>
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="pref-tpl">自定义命名模板</label>
+        <input id="pref-tpl" type="text" data-pref="filenameTemplate" placeholder="{index}_{title}" />
+      </div>
+    </section>
+
+    <section class="card" aria-label="最近下载历史">
+      <div class="card-head">
+        <span>最近下载历史</span>
+        <span class="badge" id="history-count">0 条</span>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="empty-text">暂无同步的下载历史</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm" id="btn-export-history">导出 JSON 备份</button>
+        <button type="button" class="btn btn-sm" id="btn-clear-up">清理 UP 缓存</button>
+      </div>
+      <div class="meta-text" id="action-toast" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer">
+      <a href="https://smith-106.github.io/bilibili-helper/" target="_blank" rel="noopener noreferrer">使用文档</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Smith-106/bilibili-helper/blob/master/CHANGELOG.md" target="_blank" rel="noopener noreferrer">更新日志</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Smith-106/bilibili-helper/releases" target="_blank" rel="noopener noreferrer">版本发布</a>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
 </body>
 </html>

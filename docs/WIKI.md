@@ -9,23 +9,24 @@
 
 | 页面 | 内容 |
 |------|------|
-| [快速开始](./getting-started.md) | 安装、模式、清晰度、常见问题 |
-| [批量下载指南](./batch-download.md) | 合集批量、UP 主全部视频批量、速度档、断点续传、-799 处理 |
-| [风控与安全语义（R3）](./risk-control.md) | 节奏/退避/去重/降级约束表、沙盒 vs 真机、设计红线 |
-| [验证与证据](./verification.md) | 三条验收命令、harness 覆盖、evidence 目录说明 |
-| [架构与文件说明](./architecture.md) | 文件清单、关键模块、数据流、存储键 |
+| [快速开始](./getting-started.md) | 安装、开发者构建、面板与 Popup 使用、快捷键、常见问题 |
+| [批量下载指南](./batch-download.md) | 合集/多P/番剧/UP 主批量、队列选择器、暂停/继续、命名模板、-799 处理 |
+| [风控与安全语义（R3）](./risk-control.md) | 节奏/退避/去重/降级约束表、零 Cookie 与安全红线 |
+| [验证与证据](./verification.md) | `npm run verify` 全链路门禁、43 项单测与 E2E、evidence 验收说明 |
+| [架构与文件说明](./architecture.md) | `src/` 分层目录、`scripts/` 工具链、存储键与通信桥协议 |
 | [知识库 / 决策记录（kg）](./KNOWLEDGE.md) | Spec 约束 S1–S11、Knowhow 排错经验、变更溯源 |
 
 ## 维护
 
-- 改行为 → 更新对应 `docs/*.md` + `docs/KNOWLEDGE.md` 的 Spec/Knowhow。
-- 发版 → 更新 `CHANGELOG.md` 与本页「版本」标注。
+- 改源码 → 修改 `src/` 后运行 `npm run verify`，同步更新对应 `docs/*.md` 与 `docs/KNOWLEDGE.md`。
+- 发版 → 同步 `package.json`、`manifest.json`、`README.md`、`CHANGELOG.md` 四处版本号，运行 `npm run package` 生成发布包。
 - Wiki 内容随 git 提交进入版本控制，与代码同评审。
 
-当前版本：`3.0.300`（2026-11-04）
+当前版本：`3.1.0`（2026-12-25）
 
-## 本次更新（3.0.300）
+## 本次更新（3.1.0）
 
-- [快速开始 · 常见问题](./getting-started.md) 新增两条：**只看到「批量下载合集」按钮，没有单集下载选项**（`durl` 单文件投稿，v3.0.300 修复）、**同一集被重复下载**（`durl` 分支漏记账，v3.0.300 修复）。
-- [验证与证据](./verification.md) 新增 **D5 真机 playurl 端到端**（`sim-playurl-chain.mjs` 12 项，对照组 v3.0.299）。
-- [知识库 / 决策记录](./KNOWLEDGE.md) 追加 v3.0.300 第四～七轮审计记录与「真机载荷做夹具」的可复用做法。
+- [架构与文件说明](./architecture.md) 全面更新为 `src/` 模块化分层架构、`scripts/` 工程流水线与 `bh-bridge-v1` 通信协议说明。
+- [批量下载指南](./batch-download.md) 新增交互式队列选择器、番剧批量、暂停/继续/取消、EWMA 速度/ETA、自定义命名模板与下载历史 V2 说明。
+- [验证与证据](./verification.md) 补充 `npm run verify`、`scripts/hygiene-check.mjs`、7 组 `tests/*.test.mjs`（43 项）与对抗性安全审计回归说明。
+- [知识库 / 决策记录](./KNOWLEDGE.md) 追加 `v3.1.0` 架构演进、零持久化 Cookie 治理与对抗审计沉淀经验。

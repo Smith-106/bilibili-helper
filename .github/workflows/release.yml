@@ -1,0 +1,203 @@
+name: Release (Multi-Browser + SBOM + SLSA L2)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Full Gate G1–G6 Verification & Trusted Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify release tag matches package.json & manifest.json version
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = process.env.GITHUB_REF_NAME || "";
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            const expectedTag = `v${pkg.version}`;
+            if (pkg.version !== manifest.version) {
+              console.error(`TAG-FAIL: package.json (${pkg.version}) !== manifest.json (${manifest.version})`);
+              process.exit(1);
+            }
+            if (tag !== expectedTag) {
+              console.error(`TAG-FAIL: git tag (${tag}) !== expected (${expectedTag})`);
+              process.exit(1);
+            }
+            console.log(`TAG-OK ${tag}`);
+          '
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - name: Gate G1 — Build, TypeScript checkJs & Static Security Hygiene
+        run: |
+          npm run build
+          npm run typecheck
+          npm run check
+
+      - name: Gate G2 — Unit tests, redaction fuzz & coverage thresholds (>=85% line / >=80% branch)
+        shell: bash
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const res = spawnSync("npm", ["run", "test:coverage"], {
+              encoding: "utf8",
+              maxBuffer: 32 * 1024 * 1024,
+            });
+            if (res.stdout) process.stdout.write(res.stdout);
+            if (res.stderr) process.stderr.write(res.stderr);
+            if (res.status !== 0) process.exit(res.status || 1);
+            const combined = (res.stdout || "") + "\n" + (res.stderr || "");
+            const match = combined.match(/all files\s*\|\s*([0-9]+(?:\.[0-9]+)?)\s*\|\s*([0-9]+(?:\.[0-9]+)?)\s*\|\s*([0-9]+(?:\.[0-9]+)?)/i);
+            if (!match) {
+              console.error("G2-COVERAGE-FAIL: unable to parse coverage summary");
+              process.exit(1);
+            }
+            const linePct = Number(match[1]);
+            const branchPct = Number(match[2]);
+            console.log(`G2-COVERAGE-OK line=${linePct}% branch=${branchPct}%`);
+            if (linePct < 85 || branchPct < 80) {
+              console.error(`G2-COVERAGE-FAIL: line=${linePct}% branch=${branchPct}%`);
+              process.exit(1);
+            }
+          '
+
+      - name: Gate G3 — Evidence suite & R3 Spec S1–S11 contract tests
+        run: |
+          npm run test:evidence
+          node --import ./tests/helpers/css-loader.mjs --test tests/r3-spec-contract.test.mjs
+
+      - name: Gate G4 — Real-browser MV3 E2E & axe-core A11y audit
+        run: |
+          npx playwright-core install --with-deps chromium
+          xvfb-run --auto-servernum npm run test:e2e
+
+      - name: Gate G5 — 1000-Episode Soak & 4.5 GB Streaming co64
+        run: npm run test:soak
+
+      - name: Gate G6 — Build deterministic Chrome / Edge / Firefox packages & verify dual-build SHA-256
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const crypto = require("node:crypto");
+            const { execFileSync } = require("node:child_process");
+            const distDir = path.resolve("dist");
+
+            function buildAndHash() {
+              fs.rmSync(distDir, { recursive: true, force: true });
+              execFileSync(process.execPath, ["scripts/package.mjs", "--target=all"], { stdio: "inherit" });
+              const zips = fs.readdirSync(distDir).filter((f) => f.endsWith(".zip")).sort();
+              const out = {};
+              for (const z of zips) {
+                out[z] = crypto.createHash("sha256").update(fs.readFileSync(path.join(distDir, z))).digest("hex");
+              }
+              return out;
+            }
+
+            const first = buildAndHash();
+            const second = buildAndHash();
+            const names = Object.keys(second);
+            if (JSON.stringify(Object.keys(first)) !== JSON.stringify(names)) {
+              console.error("RELEASE-DETERMINISM-FAIL: artifact list mismatch");
+              process.exit(1);
+            }
+            for (const target of ["chrome", "edge", "firefox"]) {
+              if (!names.some((n) => n.toLowerCase().includes(target))) {
+                console.error(`RELEASE-DETERMINISM-FAIL: missing ${target} archive`, names);
+                process.exit(1);
+              }
+            }
+            for (const name of names) {
+              if (first[name] !== second[name]) {
+                console.error(`RELEASE-DETERMINISM-FAIL: ${name} digest changed between rebuilds`);
+                process.exit(1);
+              }
+              const shaFile = path.join(distDir, `${name}.sha256`);
+              if (!fs.existsSync(shaFile)) {
+                fs.writeFileSync(shaFile, `${second[name]}  ${name}\n`, "utf8");
+              }
+              console.log(`RELEASE-ARCHIVE-OK ${name} sha256=${second[name]}`);
+            }
+          '
+
+      - name: Gate G6 — Lint browser add-on packages (web-ext lint)
+        run: npm run lint:addons
+
+      - name: Gate G6 — Generate deterministic CycloneDX 1.5 SBOM
+        shell: bash
+        run: |
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) npm run sbom
+          node -e '
+            const fs = require("node:fs");
+            const sbom = JSON.parse(fs.readFileSync("dist/sbom.cdx.json", "utf8"));
+            if (sbom.bomFormat !== "CycloneDX" || sbom.specVersion !== "1.5") {
+              console.error("RELEASE-SBOM-FAIL");
+              process.exit(1);
+            }
+            console.log(`RELEASE-SBOM-OK components=${sbom.components.length}`);
+          '
+
+      - name: Attest build provenance (SLSA Level 2)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.zip
+            dist/sbom.cdx.json
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/sbom.cdx.json
+
+      - name: Write release digest summary
+        shell: bash
+        run: |
+          {
+            echo "## Release ${GITHUB_REF_NAME} Artifacts"
+            echo ""
+            echo "| Artifact | SHA-256 |"
+            echo "| :--- | :--- |"
+            for f in dist/*.zip dist/sbom.cdx.json; do
+              [ -f "$f" ] || continue
+              HASH=$(sha256sum "$f" | awk '{print $1}')
+              echo "| \`$(basename "$f")\` | \`${HASH}\` |"
+            done
+            echo ""
+            echo "验证 SLSA Level 2 溯源证明："
+            echo '```bash'
+            echo 'gh attestation verify dist/<artifact>.zip --owner <owner>'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

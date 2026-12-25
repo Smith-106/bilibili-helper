@@ -1,0 +1,34 @@
+{
+  "name": "bilibili-helper",
+  "version": "4.0.0",
+  "description": "bilibili 哔哩哔哩 B站下载助手（Manifest V3）— 零信任隔离、WCAG 2.1 AA、六路由解析、>4GB co64 流式无损封装、多浏览器与供应链可信交付",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:test": "node scripts/build.mjs --test-probe",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/hygiene-check.mjs",
+    "test:unit": "node --import ./tests/helpers/css-loader.mjs --test tests/*.test.mjs",
+    "test:coverage": "node --import ./tests/helpers/css-loader.mjs --test --experimental-test-coverage tests/*.test.mjs",
+    "test:evidence": "node evidence/accept-selfcheck.mjs",
+    "test:e2e": "node tests/e2e/mv3-extension.e2e.mjs",
+    "test:soak": "node scripts/soak-1000.mjs",
+    "test": "npm run test:unit && npm run test:evidence",
+    "package": "node scripts/package.mjs",
+    "package:all": "node scripts/package.mjs --target=all",
+    "package:dry": "node scripts/package.mjs --dry-run",
+    "lint:addons": "node scripts/package.mjs --target=firefox && npx web-ext lint --source-dir dist/firefox",
+    "sbom": "node scripts/generate-sbom.mjs",
+    "verify": "npm run build && npm run typecheck && npm run check && npm test && npm run package:dry"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "web-ext": "^10.10.0"
+  }
+}

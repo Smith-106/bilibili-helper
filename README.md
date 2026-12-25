@@ -1,126 +1,103 @@
 # bilibili哔哩哔哩下载助手
 
-浏览器扩展（Manifest V3），帮助你下载 B 站视频，包括「能看不能缓存」的版权受限番剧、电影、影视、电视剧等内容。
+面向长期维护与高稳定性设计的跨浏览器扩展（Manifest V3，支持 Chrome / Edge / Firefox），帮助你下载 B 站普通投稿、多 P 课程、合集、番剧、UP 主空间、收藏夹、稍后再看与 B 站课堂视频，并提供弹幕、CC 字幕、封面、伴生媒体包（`.nfo`）与外部 CLI 下载命令导出。
 
 - **商店名称**：bilibili哔哩哔哩下载助手
-- **当前版本**：`3.0.300`（2026-11-04 发布）
-- **清单版本**：Manifest V3
-- **运行方式**：纯前端注入（content script + ffmpeg wasm 合并音视频），无后端依赖
-- **文档站（即 Wiki）**：<https://smith-106.github.io/bilibili-helper/> ｜ **更新日志**：[CHANGELOG.md](./CHANGELOG.md)
+- **当前版本**：`4.0.0`（2026-12-25 发布）
+- **清单版本**：Manifest V3（Isolated-World-First 零信任隔离 + `<= 3.5 KB` 只读 MAIN 适配层 + 一次性 `MessagePort` + `use_dynamic_url` 显式 WAR 白名单 + 四档分辨率图标 + 加固 CSP + Firefox Gecko 140+ 适配）
+- **运行方式**：纯前端模块化零信任注入（Closed Shadow DOM 声明式零 `innerHTML` 面板 + 页面内纯 JS 无损 MP4/fMP4/`>4 GiB co64` 流式封装与 `udta/meta/ilst` 元数据写入），零第三方运行时依赖
+- **文档站（即 Wiki）**：<https://smith-106.github.io/bilibili-helper/> ｜ **更新日志**：[CHANGELOG.md](./CHANGELOG.md) ｜ **运维与回滚手册**：[docs/RELEASE-RUNBOOK.md](./docs/RELEASE-RUNBOOK.md)
 
 ---
 
-## 功能特性
+## 核心特性（v4.0.0）
 
-| 功能 | 说明 |
-|------|------|
-| 单视频下载 | 解析当前播放视频，给出可下载地址（高级模式自动重命名并合并音视频）；**只返回 `durl` 的单文件 mp4 投稿（如充电视频）同样给出「分段N」下载项**（v3.0.300 修复此前显示「出错了:( 无可用下载链接」、只剩批量按钮） |
-| 兼容模式 | 直接走浏览器默认下载，资源占用小（不支持自动重命名/合并） |
-| 批量下载合集 | 一键批量下载当前 `ugc_season` 合集全部集数；**分集本身是多 P 课程时按分P展开**（v3.0.37：合集 4 集 × 90/120/56/58 分P → 324 条，按钮显示「4集/共324个分P」） |
-| 批量下载 UP 主全部视频 | 在视频页一键拉取该 UP 主全部投稿（legacy `x/space/arc/search` 分页）并逐集下载；列表下方常驻**完整性条**（预期/实际/缺/完整·部分·缓存·冷却/缓存时间），部分或缓存时可一键**重抓完整列表** |
-| 清晰度跟随 | 默认跟随播放器清晰度，可在面板中固定 qn（16–125） |
-| 断点续传 | 已下载集数持久化到 `localStorage`，支持「跳过上次已下载」 |
-| 失败冷却 | 连续失败自动延长间隔，附失败清单一键复制 |
+| 模块 | 功能与能力 |
+|------|-----------|
+| **六大路由与单视频解析** | 全面覆盖普通投稿、番剧、UP 主空间（`space.bilibili.com`）、收藏夹（`favlist`/`medialist`）、稍后再看（`toview`）与 B 站课堂（`cheese`）；自动解析 `DASH` 与 `durl`，清晰度 + 编码（AVC / HEVC / AV1）+ 音轨（Hi-Res / 杜比 / 192K / 132K / 64K）独立选择；支持纯视频/纯音频提取与高清封面一键保存 |
+| **伴生媒体包与 CLI 导出** | 弹幕 XML 下载与内置 **XML → ASS** 转换（1080P 轨道碰撞避让）；CC 字幕下载与 **SRT / VTT / TXT** 格式转换；FSA 目录门控下支持一键导出 Kodi/Plex `.nfo` + 封面 + 字幕 + 弹幕伴生包；一键生成 **yt-dlp / aria2c / ffmpeg**（Bash & PowerShell 安全转义）外部下载命令 |
+| **>4 GiB 无损流式封装** | 页面内纯 JS 无损 MP4/fMP4 Muxer（支持标准 MP4 `stco`/`co64`、fMP4 `moof`/`mdat` 与合法 64-bit `tfhd 0x000001` 重写、`udta/meta/ilst` 标准元数据写入）；新增 **Tier-2 `>4 GiB` 流式 `co64` 引擎**（`BigInt` 64-bit 偏移 + 16 字节 `mdat` `largesize` 直写 FSA 磁盘，解除 1200 MB 合流上限）；内置 `navigator.storage.estimate()` 磁盘配额预检、内存水位守卫、OPFS 引用计数租约与 20s 停滞 Range `206`（`ETag`/`If-Range` 校验）断点续传 + 403/410 CDN URL 热刷新 |
+| **高级批量与断点恢复** | 支持合集（含多 P 分集递归展开 S11）、多 P 视频、番剧剧集、UP 主全部投稿（含服务端关键词筛选）、收藏夹、稍后再看与课堂；交互式队列选择器（区间选择如 `1-20,25`、搜索、状态过滤、分页）；完整状态机（**暂停 / 继续 / 取消**、跨刷新 IndexedDB 队列检查点一键恢复、EWMA 实时速度与 ETA、失败分类统计与一键仅重试失败项） |
+| **零遥测可观测性与迁移保障** | 整数版本化本地存储 Schema 迁移器（`v0 -> v4`）配合迁移前完整快照与失败原子回滚；上限 200 条的结构化事件环形缓冲与设置页一键「导出脱敏诊断包（`bh-diagnostic.json`）」，序列化前字段级脱敏（0 凭据泄漏）；下载历史 V2 离线卸载至 IndexedDB（`localStorage` 镜像 `<= 20 KB`）；**零持久化 Cookie 写入** |
+| **WCAG 2.1 AA 隔离面板与多浏览器** | `mode: 'closed'` Shadow DOM + 零 `innerHTML` 声明式 DOM-Builder（`src/ui/dom.js`），100% 保持焦点与中文 IME 组合态；WCAG 2.1 AA 对比度（Light / Dark / Auto 自动主题）、完整 ARIA 与键盘无障碍、B 站网页全屏自动隐藏；Popup 远程控制中心双向同步 9/9 偏好与批量暂停/取消；`webext-compat.js` 统一适配 Chrome / Edge / Firefox 三端 |
 
-## 安装
+---
 
-1. Chrome / Edge 打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
-2. 开启「开发人员模式」→「加载已解压的扩展程序」→ 选择本仓库目录。
-3. 打开任意 `bilibili.com/video/...` 页面，页面底部会出现「B站下载助手」面板。
+## 安装与开发
 
-> 商店版本见 README 顶部图标跳转链接（脚本内嵌 Chrome Web Store / Edge Add-ons 地址）。
+### 加载本地扩展
 
-## 使用
+1. Chrome / Edge 打开 `chrome://extensions`（Edge 为 `edge://extensions`），开启「开发人员模式」→「加载已解压的扩展程序」→ 选择本仓库目录；或使用 `npm run package:all` 生成的 `dist/firefox/` 在 Firefox `about:debugging` 临时加载。
+2. 打开任意 `https://www.bilibili.com/video/...`、`https://www.bilibili.com/bangumi/play/...` 或 `https://space.bilibili.com/...` 页面即可使用「B 站下载助手」面板。
 
-### 单集
-打开视频页 → 面板自动解析 → 点击下载链接（高级模式）或右键另存为（兼容模式）。
+### 源码构建与六项门禁验证（Node.js >= 20，零运行时第三方依赖）
 
-### 批量下载合集
-在含合集（`ugc_season`）的视频页点击 **「批量下载合集」**。
+```bash
+npm run build         # 词法/AST 确定性构建 + 3 色 DFS 环检测 + 跨模块符号校验 + V3 Source Map + 单一版本真源注入
+npm run typecheck     # TypeScript checkJs 静态类型检查（0 error 门禁）
+npm run check         # G1：静态卫生、Spec S4/S5、零 innerHTML、Closed Shadow DOM、MAIN <= 3.5 KB、版本与 Source Map 门禁
+npm run test:coverage # G2：全量单元测试 + 2,000+ 凭据脱敏 Fuzz + 覆盖率统计（Line >= 85% / Branch >= 80%）
+npm run test:evidence # G3：离线确定性回归仿真与 16 项真机 R1/R2/R3 验收门
+npm run test:e2e      # G4：真实 Chromium MV3 扩展端到端测试与 axe-core WCAG 2.1 AA 无障碍审计
+npm run test:soak     # G5：1,000 集长稳浸泡（0 Blob/OPFS 泄漏）与 4.5 GiB 流式 co64 合流验证
+npm run package:all   # G6：确定性三端发布包（Chrome / Edge / Firefox，未压缩 <= 330 KB）+ SHA-256
+npm run lint:addons   # G6：Firefox MV3 清单与产物 web-ext lint 审查（0 error / 0 warning）
+npm run sbom          # G6：生成确定性 CycloneDX 1.5 SBOM（dist/sbom.cdx.json，runtime=0）
+npm run verify        # 快捷执行 G1 + 单元测试 + G3 证据门 + 三端 dry-run 打包校验
+```
 
-**分集本身是多 P 课程时按分P展开（v3.0.37）**：新式课程合集里每个「集」常常自己就是一门多P课程（例：合集 4 集分别为 90/120/56/58 分P，共 324 个分P）。旧版把每集压成一个条目、cid 取该集 P1，于是**每个分组只下到第一个视频**；现在按钮直接显示 `批量下载合集（4集/共324个分P）`，条目名 `视频标题_P{n}_{分P名}`，列表腿不额外发请求（全部来自 `INITIAL_STATE`）。若某集在页面状态里拿不到分P列表，下载到该集时会自动用 pagelist 补全后再继续。**「批量下载该UP主全部视频」同样修复**（此前每个视频只下 P1，且「跳过上次已下载」因 cid 未解析而从不命中）。
+> **提示**：仓库已内含由 `npm run build` 生成的成品入口脚本，普通用户可直接加载；开发者只需修改 `src/` 目录并运行上述门禁即可。
 
-> 324 个分P 走默认 3 秒档 ≈ 16 分钟纯集间等待（不含下载/合并）。想更快可把速度档调到「快速」，但风控风险上升。
+---
 
-**进度行可读性（v3.0.38）**：批量进度列表每行拆为三列——等宽右对齐计数（`1/324`）、标题（过长截断，悬停看全名）、状态词（等待/✔/↷/✘），324 集下计数列不再随标题跳动；进行中的行全框描边+底色脉动。
+## 风控与安全设计（Spec S1–S11 & R3）
 
-### 批量下载 UP 主全部视频
-在该 UP 主任一视频页点击 **「批量下载该UP主全部视频」**。扩展会按 30 条/页遍历 `x/space/arc/search`，集齐后开始逐集下载。
-
-列表拉取完成后，按钮下方常驻**完整性条**：`完整性：预期Y / 实际N / 缺M / 完整|部分|缓存|冷却 / 缓存<时间>`——Y 取服务端 `page.count` 快照，N 为实际抓到数。状态为部分/缓存时附带**「重抓完整列表」**按钮（直接再跑一次列表腿，冷却期内零请求只提示剩余时间）。
-
-**如何判定提完**：完整性条显示 `缺0 / 完整` + 开始下载行 `共N个视频，开始批量下载…`（无后缀）+ 结束行 `🎉 全部完成：成功N 跳过0 失败0`，三者一致即真提完；若开始行带 `（部分列表…）`/`（缓存列表…）` 后缀，说明列表被风控截断或走的老缓存，点重抓或等冷却后再试。
-
-**二次确认（v3.0.21）**：列表为缓存/部分且有数据时，先弹确认框（预期/实际/缺/缓存时间），点取消则停手不下载（`#batch-status` 留“已取消…可点重抓”提示），点确定才继续——不会在缺 651 个的情况下悄悄只下 30 个。
-
-**面板无显示修复（v3.0.22/v3.0.23）**：自定义元素注册加幂等保护（`customElements.get` 判重 + try/catch）。旧版在 seed 重复注入（扩展重载/页面恢复/多实例同页）时二次 `define` 抛错，入口中断导致无面板、无图标、无下载入口；现已跳过重复注册，后续链路正常渲染。若升级后仍无面板，到扩展管理页点“重新加载”再硬刷新视频页。v3.0.23 另修 Dv 行模板字符串闭合符误写（`"`→`` ` ``，单字符）：该错误 `node --check` 无法检出，但浏览器 module 解析整文件失败 → 无面板；已加 A26 module 语义断言防复发。
-
-**速度档**（`localStorage.bilibili_helper_batch_delay`，默认 3s/集）：快速 1s / 标准 3s / 保守 6s / 最稳 12s / 超稳 18s（被限流时用）。列表页间隔与速度档联动（默认约 4.5–6s，超稳档约 8.5–10s），请求受限恢复后自动再放慢。越慢越不易触发风控。
-
-## 风控与安全设计（R3 语义）
-
-为降低触发 B 站风控（`-799 请求过于频繁` / HTTP 412 / `-352` / `-403`）的概率，扩展内置以下行为约束：
+扩展严格遵守零风控红线（由 `scripts/hygiene-check.mjs`、`tests/r3-spec-contract.test.mjs` 与 `evidence/acceptance.mjs` 强制门禁）：
 
 | 约束 | 实现 |
 |------|------|
-| 分页间隔 | 起步停顿 2–3s；页间隔与速度档联动（快速约 4.5–6s / 标准约 4.5–6s / 保守约 5.5–7s / 最稳约 7–8.5s / 超稳约 8.5–10s）；请求受限后自适应再 +2s/次（上限 +6s） |
-| `-799`/网络异常退避 | 分两档：**pn1 双败 fast-fail**（首屏连续 2 次失败只重试 1 次约 12s，随即进 15min 冷却、期间零请求）；**中途分页**有界递增退避最多 4 次（约 20/26/32/38s，已自动放慢）后继续；退避耗尽写 15min 冷却并按已抓页增量缓存返回 |
-| 兜底策略 | pn1 失败时优先用上次成功缓存（`partial`+缓存标记）继续；无缓存则进 15min 冷却并提示，不再空转重试。中途失败退避耗尽后按已抓页返回 `partial` 或空。**绝不**退化为单条目批量（已移除 `top/arc` 单条回填） |
-| 上限 | 最多遍历 `t>=40` 页 |
-| 去重 | `seen` Set 按 `bvid` 去重 |
-| 零抛错 | 列表腿不向上抛错，统一走 partial 降级 |
-| 批量节奏 | 每集 `delay + jitter`，连续失败 `>=2` 自动延长至 `delay*3` |
-| 持久化 | `bilibili_helper_batch_done` 记录已完成 `cid`，支持跳过 |
+| **零 WBI / 零登录前置** | 列表走 legacy `x/space/arc/search`，播放走 `x/player/playurl`；全仓静态清零 `wbi`、`mixin`、`-403`、`-401`、`访问权限不足` |
+| **分页与批量节奏** | 起步 2–3s 停顿；页间隔与速度档联动（快速/标准/保守/最稳/超稳，4.5–10s）；受限自适应放慢（+2s/次，上限 +6s）；批量严格单流串行（`maxInflight===1`）、每集 `delay + jitter`，连续失败 `>=2` 拉长至 `delay*3` 并标记 `riskState='slowdown'` |
+| **-799 退避与冷却** | 首屏（pn1）双败 fast-fail（仅重试 1 次约 12s）后写 15 分钟冷却标记（期间零请求）；中途分页递增退避最多 4 次（20/26/32/38s）并写增量缓存；`-352` 零重试直接降级 |
+| **完整列表与防坍缩** | 绝不退化为 `x/space/top/arc` 单条目回填；UP 列表强制返回 `expected`/`cacheTs` 与常驻 `#up-integrity` 完整性条；缓存/部分列表下载前二次确认 |
+| **MV3 零信任与隐私加固** | Isolated-World-First + `<= 3.5 KB` 只读 MAIN 适配层 + 一次性 `MessagePort`；Closed Shadow DOM + 零 `innerHTML`；零远程脚本/CDN 回退；零持久化 `document.cookie` 写入；零遥测 + 序列化前字段级脱敏诊断导出 |
 
-> **注意**：正常使用节奏下不主动触发风控。若首屏即 `-799`（一点按钮就“请求受限”），说明该号/IP 已被服务端冷却——脚本只会重试 1 次然后进入 15 分钟冷却（期间零请求），请勿反复点击；可等冷却后用缓存继续，或换网络后再试。批量下载仍受 B 站服务端配额影响，请合理控制频率，勿短时间连续大批量。
-
-## 验证（可复跑证据）
-
-仓库内置零网络确定性验证门：
-
-```bash
-node --check bilibili-helper-content-script.js   # 语法
-node evidence/accept-selfcheck.mjs               # 单命令自验收（推荐：一条命令跑完下面全部门禁 + 版本同步，231 项 SELF-OK）
-node evidence/verify-u1-bxd.mjs                  # 147 项 harness（静态 + 重放 + 预算场景 + 完整性 + 多P展开 + UP下载腿仿真 + 批量行UI + 合并MEMFS防泄漏 + 下载停滞续传 + 合并器每集回收 + OOM分开保存 + 跨文件契约）
-node evidence/sim-qm.mjs                         # 238 项面板/队列/合并/兼容模式仿真（含单段 durl「单独下载」点击路径）
-node evidence/sim-durl-panel-batch.mjs           # 24 项 durl 链路（面板 + 批量 + 跨腿记账，对照组钉死 v3.0.299）
-node evidence/sim-playurl-chain.mjs              # 12 项真机 playurl 端到端（d0→U→s0→T 与 l0/L，对照组 v3.0.299 必「出错了」）
-node evidence/acceptance.mjs                     # 16 项验收门（R1/R2/R3）
-```
-
-其余离线门：`sim-o0-resume.mjs`（32 项续传/落盘）、`sim-up-batch.mjs`（17 项 UP 批量）、`sim-merge-fallback.mjs`（9 项）、`sim-ffmpeg-recycle.mjs`（10 项）、`mod-parse-check.mjs`（需 `--experimental-vm-modules`）。
-
-`evidence/` 目录保留了真实抓包与全量扫描的轻量证据（view/pagelist/playurl/byte 各 1158/1158，risk=0），v3.0.37 的合集多P取证（`season-multip-state.json` + `live-bx-expand.json`），以及 v3.0.300 的 durl 现场（`bv142-view.json` / `bv142-playurl.json` / `user-report-bv142.txt`）。UP 主列表完整性语义（`expected`/`partial`/`cached`/`cool`+`bx8` 常驻条）见 `docs/batch-download.md` 与 `docs/KNOWLEDGE.md` S10。详见 `docs/verification.md`。
-
-## 仓库卫生
-
-- 安装包只放在 [GitHub Releases](https://github.com/Smith-106/bilibili-helper/releases)。工作区里的 `bilibili-helper-*.zip` 是打包残留，不入库，发版后可以删。
-- `.workflow/` 里只保留知识库条目（`.workflow/knowhow/`）和知识图谱（`.workflow/kg/maestro.db`）。向量索引、会话、恢复记录、搜索缓存、`tmp/` 都是本机缓存，已在 `.gitignore` 里；`.local/` 与 `release/` 同样不入库。
-- 知识图谱每次发版后同步（新 knowhow 条目入库 + `VACUUM` 回收空页），仓库里的 `maestro.db` 是可直接查询的成品索引，不必本地重建。
-- `ffmpeg-core.wasm` 约 30MB，给手动打开 wasm 合并用。默认下载不进 ffmpeg，所以发布的安装包不带这个文件。
+---
 
 ## 目录结构
 
 ```
-├── manifest.json                        # MV3 清单
-├── bilibili-helper-content-script.js    # 主内容脚本（解析/下载/批量逻辑）
-├── bilibili-helper-content-script-seed.js # 注入引导
-├── ffmpeg-*.js / .wasm                  # ffmpeg wasm 音视频合并
-├── popup.html / icon.png                # 弹窗与图标
-├── evidence/                            # 可复跑验证证据 + harness
-└── docs/                                # 文档站（GitHub Pages / 静态）
+├── manifest.json                          # MV3 清单（4.0.0，HTTPS-only + use_dynamic_url WAR + 4 档图标）
+├── package.json                           # 工程脚本、单一版本真源与零运行时依赖配置
+├── tsconfig.json                          # allowJs + checkJs 静态类型检查配置
+├── src/                                   # 模块化 ES Module 源码
+│   ├── shared/                            # 常量、版本号真源、多维脱敏/工具、文件名模板、存储、日志与 webext-compat
+│   ├── state/                             # 运行态 Store、批量状态机、偏好配置
+│   ├── persistence/                       # 四桶账本、历史 V2、队列检查点、免合并/断点/OPFS 租约、跨标签锁、Schema 迁移器
+│   ├── api/                               # playurl、页面状态、分P、UP 归档、收藏夹/稍后再看/课堂适配、弹幕/字幕/NFO/CLI
+│   ├── media/                             # MP4/fMP4 Muxer、>4 GiB 流式 co64 Muxer、内存/配额守卫、FFmpeg 客户端、Blob 注册表
+│   ├── download/                          # 流式下载器、落盘器、单集（含 Tier-2 流式合流）/合集/批量调度引擎
+│   ├── bridge/                            # Isolated World ↔ MAIN 一次性 MessagePort ↔ Popup 通信桥
+│   ├── ui/                                # 声明式 DOM-Builder、WCAG AA 样式、Closed Shadow DOM 面板、事件驱动六路由观察器
+│   ├── entries/                           # Isolated World 主入口、<=3.5KB 只读 MAIN 适配层、生命周期处理器
+│   └── popup/                             # MV3 Popup 远程控制中心源码（支持 Chrome / Edge / Firefox）
+├── scripts/                               # build.mjs / hygiene-check.mjs / package.mjs / soak-1000.mjs / generate-sbom.mjs
+├── tests/                                 # 单元测试、脱敏 Fuzz、Spec S1–S11 契约、P2 集成测试与 Playwright MV3 E2E
+├── evidence/                              # 离线确定性回归仿真与 R1/R2/R3 验收门
+├── docs/                                  # 文档站 / Wiki / 架构文档 / 发布与回滚运维手册
+├── .github/workflows/                     # ci.yml / nightly.yml / canary.yml / release.yml（含 SLSA L2）
+├── bilibili-helper-content-script.js      # 确定性构建产物：Isolated World 主脚本（+ .js.map）
+├── bilibili-helper-page-adapter.js        # 确定性构建产物：<= 3.5 KB 只读 MAIN 适配层（+ .js.map）
+└── popup.html / popup.css / popup.js      # 确定性构建产物：MV3 Popup 控制中心（+ .js.map）
 ```
+
+---
 
 ## 文档 / Wiki
 
 - **文档站（即项目 Wiki）**：<https://smith-106.github.io/bilibili-helper/> —— 托管 `docs/` 全部页面。
-- Wiki 索引：[docs/WIKI.md](./docs/WIKI.md)；知识库/决策记录（kg）：[docs/KNOWLEDGE.md](./docs/KNOWLEDGE.md)。
-
-> GitHub 独立 `.wiki.git` 需网页端手动建首页才生成（无 API 接口），故本项目以「文档站即 Wiki」：Wiki 内容在 `docs/` 随版本控制，等价且可评审。
-
-## 变更日志
-
-见 [`CHANGELOG.md`](./CHANGELOG.md)。
+- Wiki 索引：[docs/WIKI.md](./docs/WIKI.md)；知识库/决策记录（kg）：[docs/KNOWLEDGE.md](./docs/KNOWLEDGE.md)；发布与回滚手册：[docs/RELEASE-RUNBOOK.md](./docs/RELEASE-RUNBOOK.md)。
+- 变更日志：[CHANGELOG.md](./CHANGELOG.md)。
 
 ## 许可与免责声明
 

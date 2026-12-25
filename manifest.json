@@ -1,32 +1,46 @@
 {
-   "action": {
-      "default_popup": "popup.html",
-      "default_title": "B站下载助手"
-   },
-   "content_scripts": [ {
+  "manifest_version": 3,
+  "name": "bilibili哔哩哔哩下载助手",
+  "version": "4.0.0",
+  "description": "bilibili 哔哩哔哩 B站下载助手（MV3 零信任隔离）：支持六大内容路由、>4GB co64 流式无损封装、Schema 迁移回滚、脱敏诊断导出、跨浏览器支持与批量断点恢复",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "B站下载助手"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "content_scripts": [
+    {
       "all_frames": false,
-      "js": [ "bilibili-helper-content-script-seed.js" ],
-      "matches": [ "http://*.bilibili.com/*", "https://*.bilibili.com/*" ],
+      "js": [
+        "bilibili-helper-content-script.js"
+      ],
+      "matches": [
+        "https://*.bilibili.com/*"
+      ],
       "run_at": "document_start"
-   } ],
-   "content_security_policy": {
-      "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
-   },
-   "description": "bilibili 哔哩哔哩 B站 下载助手 帮你下载版权受限（能看不能缓存）的 番剧 电影 影视 电视剧 等 视频",
-   "icons": {
-      "128": "icon.png",
-      "16": "icon.png",
-      "48": "icon.png"
-   },
-   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAi2h9zyXMhFrnTghusolDMgPiN3awINuhVOvMtNqL4vmsSlSrfowsUsrmQxaiYqoDjQ4NJKE//NSvSIMOF2UC+8Y5sTWZCG5VwnrJ5+P7P1vFicr3nNZzaaOrC3zQS/PbM9Q92EJFop+cOUkS/omtCa0RlAAeLeR5DKRwWg5jBZ2eE1fgemfwva0Wc1oydxblyHGHwZf1ZnVHyvKW/OWZVytZc2oht271iXE7unieA4t5F0RIdvh+w4IkHq1bYSEe6mjgYWFU9NSviHrGSVoOFHJtHqRrBkO5UVzelvl3xOFgzKtpPCQCtYyJfZuOqrrstWXiHyo8NY0xvWGT+IVyIwIDAQAB",
-   "manifest_version": 3,
-   "permissions": [ "storage" ],
-   "name": "bilibili哔哩哔哩下载助手",
-   "offline_enabled": true,
-   "update_url": "https://clients2.google.com/service/update2/crx",
-   "version": "3.0.300",
-   "web_accessible_resources": [ {
-      "matches": [ "http://*.bilibili.com/*", "https://*.bilibili.com/*" ],
-      "resources": [ "*.js", "*.css", "*.png", "*.webp", "*.json", "*.html", "*.wasm" ]
-   } ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none';"
+  },
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://*.bilibili.com/*"
+      ],
+      "use_dynamic_url": true,
+      "resources": [
+        "bilibili-helper-page-adapter.js"
+      ]
+    }
+  ]
 }

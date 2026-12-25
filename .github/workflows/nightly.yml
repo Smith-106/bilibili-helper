@@ -1,0 +1,94 @@
+name: Nightly Soak & 4.5GB co64 Verification
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-soak-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  soak:
+    name: Gate G5 — 1000-Episode Soak & 4.5GB co64 Streaming Mux
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - name: Build extension bundles
+        run: npm run build
+
+      - name: Run Gate G5 soak suite (1000 episodes + 4.5 GB co64)
+        id: soak
+        shell: bash
+        run: |
+          set -o pipefail
+          START_MS=$(node -e 'console.log(Date.now())')
+          set +e
+          npm run test:soak 2>&1 | tee soak-report.log
+          EXIT_CODE=$?
+          set -e
+          END_MS=$(node -e 'console.log(Date.now())')
+          DURATION_MS=$((END_MS - START_MS))
+
+          node -e '
+            const fs = require("node:fs");
+            const logText = fs.readFileSync("soak-report.log", "utf8");
+            const exitCode = Number(process.argv[1]);
+            const durationMs = Number(process.argv[2]);
+            const epLine = (logText.match(/^SOAK-1000-OK.*$/m) || [""])[0];
+            const co64Line = (logText.match(/^SOAK-4\.5GB-CO64-OK.*$/m) || [""])[0];
+            const allPass = /^SOAK-ALL-PASS\b/m.test(logText) && exitCode === 0;
+            const summary = {
+              timestamp: new Date().toISOString(),
+              commit: process.env.GITHUB_SHA || "",
+              ref: process.env.GITHUB_REF || "",
+              status: allPass ? "PASS" : "FAIL",
+              exitCode,
+              durationMs,
+              soak1000: epLine,
+              soak45GbCo64: co64Line,
+            };
+            fs.writeFileSync("soak-summary.json", JSON.stringify(summary, null, 2) + "\n", "utf8");
+            const md = [
+              "## Nightly Gate G5 Soak Summary",
+              "",
+              `- **Status**: ${allPass ? "PASS" : "FAIL"} (exit=${exitCode})`,
+              `- **Duration**: ${(durationMs / 1000).toFixed(2)}s`,
+              `- **Commit**: \`${summary.commit.slice(0, 12)}\``,
+              `- **1000-Episode Soak**: \`${epLine || "N/A"}\``,
+              `- **4.5 GB co64 Streaming Mux**: \`${co64Line || "N/A"}\``,
+              "",
+            ].join("\n");
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md, "utf8");
+            }
+          ' "${EXIT_CODE}" "${DURATION_MS}"
+
+          exit "${EXIT_CODE}"
+
+      - name: Upload nightly soak summary artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-soak-summary
+          path: |
+            soak-report.log
+            soak-summary.json
+          retention-days: 30

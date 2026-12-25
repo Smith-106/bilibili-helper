@@ -23,11 +23,18 @@
   "full_sweeps": "view 1158/1158 code0 (4s/call) + pagelist dedup 1158/1158 code0+cid (4s/call) + playurl 1158/1158 dl_true dash1046/durl1_112 vip0 (5s/call JSON-only zero bytes); 3474 paced calls, risk 0, threw 0 except i982-transient-retry-ok"
  },
  "code_inventory_note": "沙盒出口全部live观测code全量清单:-403/-401从未出现",
+ "page_gap_note": "实际页间隔已按 S6 升级为 4.5-10s 档位联动 + 受限自适应放慢",
  "verifier_runnable": [
-  "node --check bilibili-helper-content-script.js",
-  "node evidence/verify-u1-bxd.mjs",
-  "grep -c -- -403/-401/访问权限不足 bilibili-helper-content-script.js (=0/0/0)",
-  "grep -cni wbi/mixin (=0)",
-  "node -e view/pagelist/playurl sweeps recount (见live-full-*-summary.json + verify-ascii.json)"
+  "npm run verify",
+  "npm run test:coverage",
+  "npm run test:e2e",
+  "npm run test:soak",
+  "npm run package:all",
+  "npm run lint:addons",
+  "npm run sbom",
+  "node --import ./tests/helpers/css-loader.mjs --test tests/r3-spec-contract.test.mjs tests/redaction-fuzz.test.mjs",
+  "node scripts/hygiene-check.mjs",
+  "node evidence/acceptance.mjs",
+  "node evidence/accept-selfcheck.mjs"
  ]
 }

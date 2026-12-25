@@ -4,7 +4,7 @@
 // historisch 通过但浏览器 module 解析整文件失败 → 扩展无面板。A26 引用本脚本防复发。
 import fs from 'node:fs';
 import vm from 'node:vm';
-const src = fs.readFileSync('bilibili-helper-content-script.js', 'utf8');
+const src = fs.readFileSync(new URL('../bilibili-helper-content-script.js', import.meta.url), 'utf8');
 try {
   new vm.SourceTextModule(src);
   console.log('MOD-PARSE-OK');

@@ -2,6 +2,93 @@
 
 本项目遵循语义化版本。所有显著变更记录于此。
 
+## [4.0.0] - 2026-12-25
+
+### Added（>4 GB 无损流式封装、可观测性、多浏览器与可信供应链）
+- **Tier-2 `>4 GiB` 流式 `co64` MP4 封装引擎（`src/media/streaming-muxer.js`）**：基于 `BigInt` 64-bit 块偏移重写（`stco`→`co64` + 16 字节 `mdat` `largesize`）直接面向 File System Access 写入器流式合流，解除 1200 MB 单片内存合流上限；升级 `mp4-muxer.js` 的 `patchMoof` 精确重写合法 64-bit `tfhd` `0x000001`（`base-data-offset-present`）并保留 `edts/elst` 时间轴；`memory-guard.js` 集成 `navigator.storage.estimate()` 磁盘配额预检，空间紧张自动安全切分轨。
+- **版本化存储 Schema 迁移与原子回滚（`src/persistence/storage-migration.js`）**：整数版本链路 `v0 -> v4`（`bilibili_helper_schema_ver`），迁移前持久化完整快照（`bilibili_helper_migration_backup`），任何一步失败立即全量原子回滚，并在 `content-script.js` `boot()` 首阶段自动执行。
+- **零遥测结构化事件环与一键脱敏诊断包**：`src/shared/logger.js` 新增上限 200 条的结构化事件环形缓冲（`logEvent`/`getEventLog`）与序列化前字段级脱敏 `exportDiagnosticBundle()`；面板设置页新增「导出脱敏诊断包」按钮，一键导出 `bh-diagnostic.json`（含环境元数据、能力探针、脱敏事件环与文本日志，840+ 敏感向量 Fuzz 0 泄漏）。
+- **跨浏览器兼容层与三端确定性发布包（Chrome / Edge / Firefox）**：新增 `src/shared/webext-compat.js` 统一 Firefox Promise-first `browser.*` 与 Chromium `chrome.*` 命名空间，全面适配 `page-bridge.js` 与 `popup.js`；升级 `scripts/package.mjs` 支持 `--target=chrome|edge|firefox|all`、词法级死函数/未引用导出裁剪与短模块 ID 压缩（确保 P2 全能力下三端原始体积仍 `<= 330 KB`），自动生成兼容 Firefox 140+ / Android 142+ 的 `browser_specific_settings.gecko` 清单（含 `data_collection_permissions: { required: ["none"] }`）并通过 `web-ext lint` 0 Error / 0 Warning 审查。
+- **千集长稳浸泡、CycloneDX 1.5 SBOM 与四工作流 CI/CD**：新增 `scripts/soak-1000.mjs`（1,000 集连续批处理 0 Blob/OPFS 泄漏 + 4.5 GiB 流式 `co64` 验证）、`scripts/generate-sbom.mjs`（确定性 CycloneDX 1.5 SBOM，`runtime=0`）、`.github/workflows/{ci,nightly,canary,release}.yml`（含双构建 SHA-256 确定性校验、6 小时 B 站协议哨兵、GitHub Release + SLSA Level 2 溯源证明）以及 `docs/RELEASE-RUNBOOK.md`（四阶段灰度与 `< 15 分钟` 快速回滚 SOP）。
+
+## [3.5.0] - 2026-12-25
+
+### Security & Architecture（MV3 零信任隔离重构）
+- **Isolated-World-First 架构迁移**：97%+ 业务模块（UI、状态、网络、纯 JS Muxer、批量调度器）直接运行在 MV3 Isolated World 并直连 `chrome.storage.local` / `chrome.runtime.onMessage`，彻底废除 DOM `data-internals` nonce 与 `window.postMessage` 业务通信面。
+- **极简只读 MAIN 适配层**：`src/entries/page-state-adapter.js`（打包产物 `bilibili-helper-page-adapter.js`，严格 `<= 3.5 KB`）通过一次性 `MessageChannel/MessagePort`（`bh-port-init-v1`）传递只读状态快照、事件驱动路由变更与非侵入式 `XMLHttpRequest.prototype` `/playurl` 观察。
+- **Closed Shadow DOM**：面板升级为 `attachShadow({ mode: 'closed' })`，宿主页面脚本无法遍历或篡改 `blob:` 与历史记录；仅测试构建（`--test-probe`）在 Isolated World 暴露只读探针，生产包静态门禁锁定关闭。
+
+### UX & Accessibility（WCAG 2.1 AA 交互工艺重塑）
+- **全仓零 `innerHTML` 声明式 DOM-Builder**：新增零依赖 `src/ui/dom.js`（`h()` + keyed `patchChildren()`），彻底清零 `panel.js` 6 处与 `popup.js` 1 处 `innerHTML`，100% 保持焦点、IME 组合态与滚动位置。
+- **WCAG 2.1 AA 对比度与键盘无障碍**：重构浅/深色语义色板（`#c81e5a` 5.54:1 / `#006699` 6.25:1 / 全文本色对 `>= 4.5:1`）、`:focus-visible` 高对比焦点环、`role="tablist"`/`role="tab"`/roving `tabindex`/`role="tabpanel"`/`aria-live="polite"`；修复 `Escape` 作用域仅限面板内部；新增 B 站网页全屏（`.bpx-state-webscreen`/`.mode-webscreen`/`[data-screen="web"]`）自动隐藏。
+- **Popup 全面同步**：Popup 联动 `prefs.theme`（`data-theme`）、暴露 9/9 全部偏好并新增批量任务远程「暂停/继续」与「取消」控制；移除 `observer.js` 1000ms `setInterval` 轮询改为事件驱动导航监听。
+
+### Added（全场景内容扩展与离线恢复）
+- **六大 B 站路由全覆盖**：在普通投稿与番剧基础上新增 `space.bilibili.com` UP 空间、收藏夹（`medialist`/`favlist`）、稍后再看（`toview`）与 B 站课堂（`cheese`）独立按需适配器（全面遵守 Spec S1–S11 / R3 节拍）。
+- **专业媒体能力增强**：新增批量纯音频提取、FSA 目录门控下的伴生媒体打包（Kodi/Plex `.nfo` + 封面 + 弹幕 ASS + CC 字幕 SRT/VTT）、纯 JS MP4 `udta/meta/ilst` 标准元数据标签写入、IndexedDB 大历史表离线卸载（`localStorage` 镜像 `<= 20 KB`）与跨刷新批量队列检查点一键恢复。
+
+## [3.2.0] - 2026-12-25
+
+### Fixed（P0 稳定性、回归清零与边缘韧性加固）
+- **Spec S6 / S10 回归全面修复**：
+  - `src/download/batch-runner.js`：恢复 `consecutiveFail >= 2` 自动降速至 `delay * 3` 并置 `riskState = 'slowdown'`；修复第 1–2 次失败跳过集间等待的问题；拆分失败归类（`classifyBatchFailure`），将单集 `INVALID_RESPONSE` / `VIP_ONLY` 与批量风控冷却隔离；`startUpBatch` 在拉表与直接交接全周期持有跨标签页互斥锁；恢复缓存/部分列表下载前 `confirmFn` 二次确认。
+  - `src/api/up-archive.js`：修复 40 页上限处 `declaredTotal > out.length` 未标 `partial = true` 的缺陷；对 HTTP `412` 与 HTML 响应安全降级（永不抛 `SyntaxError`）。
+  - `src/ui/templates.js` / `src/ui/panel.js`：恢复常驻 `#up-integrity` 完整性条（预期/实际/缺/状态/缓存时间）与「重抓完整列表」按钮；单集下载正式接入 `onRefreshVideoUrl`/`onRefreshAudioUrl`/`onRefreshUrl` 403/410 热刷新。
+- **OPFS / Blob 生命周期严格对齐**：`src/persistence/opfs-temp.js` 与 `src/media/blob-registry.js` 升级为引用计数租约（保底 TTL 对齐 `BLOB_TTL_MS + 5s`）与 `onRevoke` 联动回调，彻底消除 120s 提前删除与 600s Blob 死链窗口，并在回收后 `<= 5s` 清理磁盘。
+- **流式下载与生命周期韧性**：`src/download/stream-fetcher.js` 增加跨 CDN Range `206` 的 `ETag`/`If-Range` 与 `Content-Range` 总长一致性校验（不一致安全归零重拉），并捕获 `Uint8Array` 分配 OOM/`RangeError` 自动降级为零连续内存 `Blob`；`src/api/playurl.js` 拦截 HTTP `412`/HTML 风控页返回结构化错误；`src/shared/storage.js` 为 `QuotaExceededError` 实现 LRU 自动淘汰与 IndexedDB 溢出降级告警；`src/entries/content-script.js` 在 `pagehide` 中止所有活跃请求、批量任务并释放 OPFS 租约。
+
+### Security & Engineering（零信任卫生、类型检查与工程化基线）
+- **多层级凭据脱敏与 Fuzz 门禁**：`src/shared/utils.js` 新增 `redactText()` 并扩展 `redactUrl()` 覆盖 Cookie / Set-Cookie / Authorization / JSON 凭据 / URL userinfo / Hash 参数与大小写混合键；`src/shared/logger.js` 全量经由 `redactText()` 输出；新增 `tests/redaction-fuzz.test.mjs`（1,200+ 向量，0 泄漏）。
+- **Manifest V3 与瘦身发布**：生成 `icons/icon-{16,32,48,128}.png` 四档 Lanczos 原生图标；`manifest.json` 启用 `web_accessible_resources[].use_dynamic_url: true`；`scripts/package.mjs` 彻底剔除 115.9 KB 死 Emscripten JS 胶水并实现词法安全压缩，发布包未压缩体积控制在 `<= 330 KB`（实测 ~305 KB raw / ~94 KB zip）。
+- **真词法/AST 打包器 + V3 Source Map + `tsc --noEmit`**：`scripts/build.mjs` 升级为完整词法扫描器 + 顶层 ESM AST 转换 + 3 色 DFS 循环依赖检测 + V3 Source Map (`.js.map`) 生成 + 单一版本真源 `__APP_VERSION__` 注入；引入 `tsconfig.json` (`checkJs: true`) 并实现 0 报错；新增 `yt-dlp`（Bash & PowerShell）外部 CLI 一键导出。
+- **契约与文档同步**：新增 `tests/r3-spec-contract.test.mjs`，同步更新 `evidence/r3-semantics.json`、`evidence/accept-selfcheck.mjs`、`docs/KNOWLEDGE.md`、`docs/architecture.md`、`README.md`。
+
+## [3.1.0] - 2026-12-25
+
+### Architecture（企业级模块化重构与工程流水线）
+- **模块化源码体系（`src/`，38 个 ES Module）**：彻底拆分原 155KB 混淆单文件为 `shared/`、`state/`、`persistence/`、`api/`、`media/`、`download/`、`bridge/`、`ui/`、`entries/`、`popup/` 十层架构，提升长期可维护性与可测试性。
+- **零依赖工程工具链（`scripts/`）**：
+  - `scripts/build.mjs`：确定性拓扑打包 `bilibili-helper-content-script.js`（34 模块）、`bilibili-helper-content-script-seed.js`（2 模块）与 `popup.js`（3 模块），并内置**跨模块命名导入/导出静态验证**与 `mod-parse-check` ESM 语法校验。
+  - `scripts/hygiene-check.mjs`：自动化静态卫生与安全门禁（Spec S4/S5 禁用字面量、零持久化 Cookie 写入、Manifest HTTPS-only & 显式 WAR 白名单、CSP 加固、跨文件常量契约、外链安全、四处版本号同步）。
+  - `scripts/package.mjs`：确定性发布 ZIP 打包器，自动生成对齐发布白名单的 `manifest.json`（剔除发布包外的 `.wasm` 与开发文件）及 `.sha256` 校验和。
+- **自动化 CI（`.github/workflows/ci.yml`）**：配置 Node 20 / 22 矩阵，自动执行 `npm run verify`。
+
+### Added（功能丰富性全面升级）
+- **单视频专业下载**：独立选择清晰度、视频编码（AVC / HEVC / AV1）与音频轨（Hi-Res / 杜比 / 192K / 132K / 64K）；支持纯视频 DASH 降级直下；一键保存高清封面。
+- **伴生媒体与外部工具链**：
+  - 弹幕 XML 下载与内置 **XML → ASS** 字幕转换器（1080P 画布与轨道碰撞避让算法）。
+  - CC 字幕下载与 **SRT / VTT / TXT** 格式导出。
+  - 一键生成 **yt-dlp / aria2c / ffmpeg** 下载命令（同时支持 Bash 与 PowerShell，严格转义并按协议校验 URL）。
+- **高级批量调度引擎**：
+  - 新增**交互式队列选择器**（支持 `1-20,25` 区间快速勾选、关键词实时搜索、未下载/全选过滤、分页浏览）。
+  - 新增**番剧剧集批量下载**入口，并与合集（含多 P 分集递归展开 S11）、多 P 视频、UP 主全部投稿统一调度。
+  - 完整批量状态机：支持 **暂停 / 继续 / 取消**、EWMA 平滑实时网速与 ETA、失败分类统计（需会员/登录 vs 其他）与一键仅重试失败项。
+- **自定义命名模板与下载历史 V2**：
+  - 支持 `{index}` / `{title}` / `{part}` / `{bvid}` / `{cid}` / `{qn}` / `{codec}` / `{up}` / `{date}` 变量及实时预览，UTF-8 200 字节安全截断并清零非法字符。
+  - 下载历史 V2 支持检索、快速跳转、清空与 JSON 导入/导出。
+  - 跨标签页互斥锁（`navigator.locks` + `localStorage` 心跳），防止多标签同时高并发下载触发风控或写盘冲突。
+- **Shadow DOM 现代 UI 与 MV3 Popup 控制中心**：
+  - 全新 Shadow DOM 样式隔离面板，支持 Light / Dark / Auto 自动主题、「当前视频 / 批量与队列 / 历史与设置」三标签页、迷你悬浮球与快捷键（`Alt+Shift+B` 显隐、`Esc` 折叠）。
+  - Popup 弹窗升级为实时控制中心，通过 `bh-bridge-v1` 通道与当前 B 站标签页同步状态与偏好配置。
+
+### Security & Stability（安全加固与 24 项对抗审查修复）
+- **Manifest V3 与通信安全**：收紧全部 `matches` 为 `https://`；`web_accessible_resources` 改为显式文件白名单；移除 `update_url`、`key`、`offline_enabled` 与不安全的 `wasm-unsafe-eval`；`ffmpeg.worker.js` 移除外部 `unpkg.com` 回退；`seed.js` 严格校验 `ev.source === window && ev.origin === location.origin` 并采用合并写入保护偏好，全面废除 `chrome.storage.sync`。
+- **零持久化 Cookie 写入**：废除全部免合并/断点/重试持久化 Cookie 写入，改为 `localStorage` + `sessionStorage` + IndexedDB（`tx.oncomplete` 事务提交保证），仅保留启动时一次性 `max-age=0` 清扫历史残留。
+- **存储 XSS 防护与输入校验**：历史记录导入/渲染严格限制 `https://(www.)?bilibili.com/` 协议与合法 `bvid`；使用 `Object.create(null)` + `Object.hasOwn()` 阻断原型污染；CLI 生成全面防命令注入与 `-` 开头文件名参数注入。
+- **媒体封装与落盘可靠性**：
+  - 纯 JS MP4 Muxer 修复 `tfhd` `base-data-offset-present`、混轨检测、4 轮 `co64` >4GB 偏移收敛、开放长度 `mdat` +8B `trun` 偏移与 `co64` 写入位置错误。
+  - 修复目录直写 / OPFS 中转失败时提前销毁 `parts[]` / `vRes` 导致静默损坏与无法回退的问题；确保用户中止（`AbortError`）绝不被静默吞没。
+  - 流式下载器为 416 与 403/410 CDN URL 热刷新提供独立重试预算；支持无 `ReadableStream` 回退拼接；取消时主动清理未完成断点；断点键纳入 `qn|codecid` 避免切清晰度混写。
+- **SPA 与 UI 稳定性**：修复 Shadow DOM 下 `Esc` 拦截（`ev.composedPath()`）、IME 输入法安全的搜索局部更新、单集备用下载链接声明式持久化（重渲染不丢失）、SPA 切换至番剧页自动挂载 XHR 捕获、清晰度观察器防悬停误触发、普通模式（`downloadMode: 'normal'`）禁用自动合并生效、以及 `pagehide`/`pageshow(persisted)` BFCache 恢复生命周期。
+
+### Verified
+- `npm run verify` 全链路 100% 通过：
+  - `npm run build`：3 入口确定性打包 + 跨模块导出符号检查 + `mod-parse-check` 全绿。
+  - `npm run check`：`scripts/hygiene-check.mjs` 全项 `HYGIENE-ALL-PASS`。
+  - `npm run test:unit`：7 组 `node:test` 测试套件（`filename-and-utils`、`playurl-and-extras`、`mp4-muxer`、`stream-fetcher-and-saver`、`batch-and-persistence`、`up-archive`、`shadow-dom-and-bundle-e2e`）**43/43 PASS**。
+  - `npm run test:evidence`：`sim-playurl-chain` 12/12 PASS（含 `v3.0.299` 对照组）、`sim-durl-panel-batch` 10/10 PASS（含 `v3.0.299` 对照组）、`acceptance.mjs` 16/16 `ALL-ACCEPTANCE-PASS`、`accept-selfcheck.mjs` `SELFCHECK-ALL-PASS`。
+  - `npm run package`：生成确定性 `dist/bilibili-helper-3.1.0.zip` 与 `.sha256`，ZIP 内 `manifest.json` WAR 与磁盘文件 100% 对齐，零 `.wasm`/`.md` 泄露。
+
 ## [3.0.300] - 2026-11-04
 
 ### Fixed（durl 单文件 mp4：恢复单独下载，批量不再重复下同一集）

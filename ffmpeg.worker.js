@@ -1,1 +1,104 @@
-var i="0.12.1",f=`https://unpkg.com/@ffmpeg/core@${i}/dist/umd/ffmpeg-core.js`,R;(function(r){r.LOAD="LOAD",r.EXEC="EXEC",r.WRITE_FILE="WRITE_FILE",r.READ_FILE="READ_FILE",r.DELETE_FILE="DELETE_FILE",r.RENAME="RENAME",r.CREATE_DIR="CREATE_DIR",r.LIST_DIR="LIST_DIR",r.DELETE_DIR="DELETE_DIR",r.ERROR="ERROR",r.DOWNLOAD="DOWNLOAD",r.PROGRESS="PROGRESS",r.LOG="LOG"})(R||(R={}));var D=new Error("unknown message type"),L=new Error("ffmpeg is not loaded, call `await ffmpeg.load()` first"),d=new Error("called FFmpeg.terminate()"),l=new Error("failed to import ffmpeg-core.js"),t,O=async({coreURL:r=f,wasmURL:a,workerURL:E})=>{let s=!t,e=r,o=a||r.replace(/.js$/g,".wasm"),c=E||r.replace(/.js$/g,".worker.js");try{importScripts(e)}catch{if(self.createFFmpegCore=(await import(e)).default,!self.createFFmpegCore)throw l}return t=await self.createFFmpegCore({mainScriptUrlOrBlob:`${e}#${btoa(JSON.stringify({wasmURL:o,workerURL:c}))}`}),t.setLogger(n=>self.postMessage({type:R.LOG,data:n})),t.setProgress(n=>self.postMessage({type:R.PROGRESS,data:n})),s},m=({args:r,timeout:a=-1})=>{t.setTimeout(a),t.exec(...r);let E=t.ret;return t.reset(),E},I=({path:r,data:a})=>(t.FS.writeFile(r,a),!0),u=({path:r,encoding:a})=>t.FS.readFile(r,{encoding:a}),S=({path:r})=>(t.FS.unlink(r),!0),A=({oldPath:r,newPath:a})=>(t.FS.rename(r,a),!0),w=({path:r})=>(t.FS.mkdir(r),!0),v=({path:r})=>{let a=t.FS.readdir(r),E=[];for(let s of a){let e=t.FS.stat(`${r}/${s}`),o=t.FS.isDir(e.mode);E.push({name:s,isDir:o})}return E},_=({path:r})=>(t.FS.rmdir(r),!0);self.onmessage=async({data:{id:r,type:a,data:E}})=>{let s=[],e;try{if(a!==R.LOAD&&!t)throw L;switch(a){case R.LOAD:e=await O(E);break;case R.EXEC:e=m(E);break;case R.WRITE_FILE:e=I(E);break;case R.READ_FILE:e=u(E);break;case R.DELETE_FILE:e=S(E);break;case R.RENAME:e=A(E);break;case R.CREATE_DIR:e=w(E);break;case R.LIST_DIR:e=v(E);break;case R.DELETE_DIR:e=_(E);break;default:throw D}}catch(o){self.postMessage({id:r,type:R.ERROR,data:o.toString()});return}e instanceof Uint8Array&&s.push(e.buffer),self.postMessage({id:r,type:a,data:e},s)};
+// Local-only FFmpeg Web Worker (no remote CDN fallback; MV3 compliant)
+const MSG = {
+  LOAD: 'LOAD',
+  EXEC: 'EXEC',
+  WRITE_FILE: 'WRITE_FILE',
+  READ_FILE: 'READ_FILE',
+  DELETE_FILE: 'DELETE_FILE',
+  RENAME: 'RENAME',
+  CREATE_DIR: 'CREATE_DIR',
+  LIST_DIR: 'LIST_DIR',
+  DELETE_DIR: 'DELETE_DIR',
+  ERROR: 'ERROR',
+  DOWNLOAD: 'DOWNLOAD',
+  PROGRESS: 'PROGRESS',
+  LOG: 'LOG',
+};
+
+const ERR_UNKNOWN = new Error('unknown message type');
+const ERR_NOT_LOADED = new Error('ffmpeg is not loaded, call `await ffmpeg.load()` first');
+const ERR_IMPORT = new Error('failed to import local ffmpeg-core.js');
+const ERR_NO_CORE = new Error('coreURL is required for local ffmpeg loading');
+
+let ffmpegCore = null;
+
+async function loadCore({ coreURL, wasmURL, workerURL } = {}) {
+  if (!coreURL) throw ERR_NO_CORE;
+  const firstLoad = !ffmpegCore;
+  const resolvedWasm = wasmURL || coreURL.replace(/\.js$/, '.wasm');
+  const resolvedWorker = workerURL || coreURL.replace(/\.js$/, '.worker.js');
+  try {
+    importScripts(coreURL);
+  } catch {
+    self.createFFmpegCore = (await import(coreURL)).default;
+    if (!self.createFFmpegCore) throw ERR_IMPORT;
+  }
+  ffmpegCore = await self.createFFmpegCore({
+    mainScriptUrlOrBlob: `${coreURL}#${btoa(JSON.stringify({ wasmURL: resolvedWasm, workerURL: resolvedWorker }))}`,
+  });
+  ffmpegCore.setLogger((msg) => self.postMessage({ type: MSG.LOG, data: msg }));
+  ffmpegCore.setProgress((prog) => self.postMessage({ type: MSG.PROGRESS, data: prog }));
+  return firstLoad;
+}
+
+function execCmd({ args, timeout = -1 }) {
+  ffmpegCore.setTimeout(timeout);
+  ffmpegCore.exec(...args);
+  const ret = ffmpegCore.ret;
+  ffmpegCore.reset();
+  return ret;
+}
+
+self.onmessage = async ({ data: { id, type, data } }) => {
+  const transfer = [];
+  let result;
+  try {
+    if (type !== MSG.LOAD && !ffmpegCore) throw ERR_NOT_LOADED;
+    switch (type) {
+      case MSG.LOAD:
+        result = await loadCore(data);
+        break;
+      case MSG.EXEC:
+        result = execCmd(data);
+        break;
+      case MSG.WRITE_FILE:
+        ffmpegCore.FS.writeFile(data.path, data.data);
+        result = true;
+        break;
+      case MSG.READ_FILE:
+        result = ffmpegCore.FS.readFile(data.path, { encoding: data.encoding });
+        break;
+      case MSG.DELETE_FILE:
+        ffmpegCore.FS.unlink(data.path);
+        result = true;
+        break;
+      case MSG.RENAME:
+        ffmpegCore.FS.rename(data.oldPath, data.newPath);
+        result = true;
+        break;
+      case MSG.CREATE_DIR:
+        ffmpegCore.FS.mkdir(data.path);
+        result = true;
+        break;
+      case MSG.LIST_DIR: {
+        const names = ffmpegCore.FS.readdir(data.path);
+        result = names.map((name) => {
+          const stat = ffmpegCore.FS.stat(`${data.path}/${name}`);
+          return { name, isDir: ffmpegCore.FS.isDir(stat.mode) };
+        });
+        break;
+      }
+      case MSG.DELETE_DIR:
+        ffmpegCore.FS.rmdir(data.path);
+        result = true;
+        break;
+      default:
+        throw ERR_UNKNOWN;
+    }
+  } catch (err) {
+    self.postMessage({ id, type: MSG.ERROR, data: String(err) });
+    return;
+  }
+  if (result instanceof Uint8Array) transfer.push(result.buffer);
+  self.postMessage({ id, type, data: result }, transfer);
+};

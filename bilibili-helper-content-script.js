@@ -1,376 +1,12165 @@
-var x={16:"360P 流畅",32:"480P 标清",64:"720P 准高清",80:"1080P 高清",112:"1080P 高码率",120:"4K 超高清",125:"HDR 真彩"},B="bilibili-helper-host",G="bilibili-helper-ext-content-script",Q="ffmpeg.worker.js",Y="ffmpeg-core.js",S="ffmpeg-core.wasm",$="ffmpeg-core.worker.js",P="//api.bilibili.com/x/player/playurl";var V={credentials:"include"},E={OK:0,FAILED_TO_FETCH:-1,INVALID_RESPONSE:-2,VIP_ONLY:-10403,UNKNOWN:-99999};var f=(...e)=>{},w=()=>location.hostname==="www.bilibili.com"||location.hostname==="bilibili.com",O=window.navigator.userAgent.indexOf("Edg/")!==-1,j=()=>/\/video\/(av|bv)[0-9a-zA-Z]+/i.test(window.location.pathname),y=()=>/\/bangumi\/play\/\S+/i.test(window.location.pathname),C=e=>{if(!e)return"未知大小";let i=1024*1024*1024,d=1024*1024,o=1024;return e>=i?`${(e/i).toFixed(2)}GB`:e>=d?`${(e/d).toFixed(2)}MB`:e>=o?`${(e/o).toFixed(2)}KB`:e+"B"},M=()=>localStorage.bilibili_helper_download_mode!=="normal",k=()=>localStorage.bilibili_helper_merge_mode!=="off",h=()=>localStorage.bilibili_helper_show==="hide",F=()=>{let{manifest:e,baseUrl:i}=JSON.parse(document.getElementById(G).dataset.internals);return{...e,baseUrl:i}};var A=e=>new Promise(i=>{let d=0,o=setInterval(()=>{d++;let a=document.querySelector(e);(a||d>100)&&(clearInterval(o),o=null,i(a))},300)}),X=async e=>{await A("#bilibili-player .squirtle-quality-wrap, #bilibili-player .bpx-player-ctrl-quality")&&e()},H=e=>{try{e.customElements.get(B)||e.customElements.define(B,class extends HTMLDivElement{constructor(){super()}},{extends:"div"})}catch(_){}},I=()=>{let e=document.getElementById(B);if(e){let i=e.shadowRoot.querySelector("#bilibliHelperLogs");i&&(i.innerHTML="")}},v=(...e)=>{f("[B站下载助手]",...e);let i=document.getElementById(B);if(i){let d=i.shadowRoot.querySelector("#bilibliHelperLogs");if(d){let o=`<p>${e.map(a=>{if(a.message)return esc(a.message);if(typeof a=="object")try{return esc(JSON.stringify(a))}catch{return esc(a)}return esc(a)}).join(" ")}</p>`;d.innerHTML+=o,d.scrollTop=d.scrollHeight}}},m0=async()=>{let e=await A(".squirtle-quality-select-list li.active, .bpx-player-ctrl-quality-menu .bpx-state-active");if(!e)return null;let i=+e.dataset.value;if(i===0){let d=e.parentElement.querySelector("li:first-child");d&&(i=+(d.dataset.value||0))}return f("quality from player is",i),i};var z=async()=>{let e=localStorage.bilibili_player_settings&&`${localStorage.bilibili_player_settings}`!="undefined"&&+JSON.parse(localStorage.bilibili_player_settings).setting_config.defquality||120;return e=await m0()||e,e};var u0="0.12.1",I0=`https://unpkg.com/@ffmpeg/core@${u0}/dist/umd/ffmpeg-core.js`,u;(function(e){e.LOAD="LOAD",e.EXEC="EXEC",e.WRITE_FILE="WRITE_FILE",e.READ_FILE="READ_FILE",e.DELETE_FILE="DELETE_FILE",e.RENAME="RENAME",e.CREATE_DIR="CREATE_DIR",e.LIST_DIR="LIST_DIR",e.DELETE_DIR="DELETE_DIR",e.ERROR="ERROR",e.DOWNLOAD="DOWNLOAD",e.PROGRESS="PROGRESS",e.LOG="LOG"})(u||(u={}));var b0=(()=>{let e=0;return()=>e++})(),z0=new Error("unknown message type"),v0=new Error("ffmpeg is not loaded, call `await ffmpeg.load()` first"),g0=new Error("called FFmpeg.terminate()"),D0=new Error("failed to import ffmpeg-core.js"),e0=class{#e=null;#a={};#d={};#o=[];#t=[];loaded=!1;constructor({worker:e}){this.#e=e,this.#r()}#r=()=>{this.#e&&(this.#e.onmessage=({data:{id:e,type:i,data:d}})=>{switch(i){case u.LOAD:this.loaded=!0,this.#a[e](d);break;case u.EXEC:case u.WRITE_FILE:case u.READ_FILE:case u.DELETE_FILE:case u.RENAME:case u.CREATE_DIR:case u.LIST_DIR:case u.DELETE_DIR:this.#a[e](d);break;case u.LOG:this.#o.forEach(o=>o(d));break;case u.PROGRESS:this.#t.forEach(o=>o(d));break;case u.ERROR:this.#d[e](d);break}delete this.#a[e],delete this.#d[e]})};#i=({type:e,data:i},d=[])=>this.#e?new Promise((o,a)=>{let r=b0();this.#e&&this.#e.postMessage({id:r,type:e,data:i},d),this.#a[r]=o,this.#d[r]=a}):Promise.reject(v0);on(e,i){e==="log"?this.#o.push(i):e==="progress"&&this.#t.push(i)}off(e,i){e==="log"?this.#o=this.#o.filter(d=>d!==i):e==="progress"&&(this.#t=this.#t.filter(d=>d!==i))}load=(e={})=>(this.#e||(this.#e=new Worker(new URL("./worker.js",import.meta.url),{type:"module"}),this.#r()),this.#i({type:u.LOAD,data:e}));exec=(e,i=-1)=>this.#i({type:u.EXEC,data:{args:e,timeout:i}});terminate=()=>{let e=Object.keys(this.#d);for(let i of e)this.#d[i](g0),delete this.#d[i],delete this.#a[i];this.#e&&(this.#e.terminate(),this.#e=null,this.loaded=!1)};writeFile=(e,i)=>{let d=[];return i instanceof Uint8Array&&d.push(i.buffer),this.#i({type:u.WRITE_FILE,data:{path:e,data:i}},d)};readFile=(e,i="binary")=>this.#i({type:u.READ_FILE,data:{path:e,encoding:i}});deleteFile=e=>this.#i({type:u.DELETE_FILE,data:{path:e}});rename=(e,i)=>this.#i({type:u.RENAME,data:{oldPath:e,newPath:i}});createDir=e=>this.#i({type:u.CREATE_DIR,data:{path:e}});listDir=e=>this.#i({type:u.LIST_DIR,data:{path:e}});deleteDir=e=>this.#i({type:u.DELETE_DIR,data:{path:e}})},f0=new Error("failed to get response body reader"),E0=new Error("failed to complete download"),B0="Content-Length",x0=e=>new Promise((i,d)=>{let o=new FileReader;o.onload=()=>{let{result:a}=o;a instanceof ArrayBuffer?i(new Uint8Array(a)):i(new Uint8Array)},o.onerror=a=>{d(Error(`File could not be read! Code=${a?.target?.error?.code||-1}`))},o.readAsArrayBuffer(e)}),D=async e=>{let i;if(typeof e=="string")/data:_data\/([a-zA-Z]*);base64,([^"]*)/.test(e)?i=atob(e.split(",")[1]).split("").map(d=>d.charCodeAt(0)):i=await(await fetch(e)).arrayBuffer();else if(e instanceof URL)i=await(await fetch(e)).arrayBuffer();else if(e instanceof File||e instanceof Blob)i=await x0(e);else return new Uint8Array;return new Uint8Array(i)};var C0=async(e,i)=>{let d=await fetch(e),o;try{let a=parseInt(d.headers.get(B0)||"-1"),r=d.body?.getReader();if(!r)throw f0;let N=[],t=0;for(;;){let{done:l,value:p}=await r.read(),m=p?p.length:0;if(l){if(a!=-1&&a!==t)throw E0;i&&i({url:e,total:a,received:t,delta:m,done:l});break}N.push(p),t+=m,i&&i({url:e,total:a,received:t,delta:m,done:l})}let n=new Uint8Array(t),c=0;for(let l of N)n.set(l,c),c+=l.length;o=n.buffer}catch(a){console.log("failed to send download progress event: ",a),o=await d.arrayBuffer(),i&&i({url:e,total:o.byteLength,received:o.byteLength,delta:0,done:!0})}return o},J=async(e,i,d=!1,o)=>{let a=d?await C0(e,o):await(await fetch(e)).arrayBuffer(),r=new Blob([a],{type:i});return URL.createObjectURL(r)};var W=async e=>{try{if(e==="next2025"&&window.__PLAYURL_HYDRATE_DATA__)return{data:window.__PLAYURL_HYDRATE_DATA__,code:0,status:"success"};let d=await(await window.fetch(window.location.href,V)).text(),o=d.match(/<script>window.__INITIAL_STATE__=(.+?)<\/script>/);if(o&&o[1]){let N=JSON.parse(o[1].replace(";(function(){var s;(s=document.currentScript||document.scripts[document.scripts.length-1]).parentNode.removeChild(s);}());",""));return f("initial state:",N),{code:E.OK,data:N}}let a=d.match(/<script id="__NEXT_DATA__" type="application\/json">(.+?)<\/script>/);if(a&&a[1]){let t=JSON.parse(a[1]).props.pageProps.dehydratedState.queries[0].state;return t.status==="success"&&(t.code=E.OK),f("initial state:",t),t}return{code:E.INVALID_RESPONSE,message:"获取视频信息失败，可以尝试清除浏览器cookies和缓存后重试"}}catch(i){return f("获取视频信息失败：",i),{code:E.INVALID_RESPONSE,message:"获取视频信息失败（"+(i&&i.message||i)+"），请检查网络或稍后重试"}}},q={ffmpegInstance:null,ffmpegUsedFiles:new Set,blobUrls:new Set},q0=(e,name,size)=>{q.blobUrls.add(e);(q.epBlobs||(q.epBlobs=[])).push(e);if(name){(q.epNames||(q.epNames={}))[e]=String(name)}if(size>0){(q.epSizes||(q.epSizes={}))[e]=size}},qK=()=>{let i=q.ffmpegInstance;q.ffmpegInstance=null,q.ffmpegUsedFiles.clear();try{i&&i.terminate()}catch(_){}},T0=async e=>{if(q.ffmpegInstance)return q.ffmpegInstance;q.ffmpegCore||(q.ffmpegCore={w:await J(`${e}/${Q}`,"text/javascript"),c:await J(`${e}/${Y}`,"text/javascript"),m:await J(`${e}/${S}`,"application/wasm"),k:await J(`${e}/${$}`,"text/javascript")});let i=new e0({worker:new Worker(q.ffmpegCore.w,{type:"module"})});i.on("log",({message:d})=>{f("ffmpeg log:",d)});try{await i.load({coreURL:q.ffmpegCore.c,wasmURL:q.ffmpegCore.m,workerURL:q.ffmpegCore.k})}catch(d){try{i.terminate()}catch(_){}throw d}return q.ffmpegInstance=i,i},_0=async(e,i,d)=>{let o=`${Date.now()}${Math.random()}`,a=await T0(e),r=`${o}_audio.mp4`,N=`${o}_video.mp4`,t=`${o}_merged.mp4`;try{await a.writeFile(r,await D(i)),await a.writeFile(N,await D(d)),await a.exec(`-i ${N} -i ${r} -vcodec copy -acodec copy ${t}`.split(" "));let c=()=>{a.deleteFile(t).catch(l=>f(l)),a.deleteFile(r).catch(l=>f(l)),a.deleteFile(N).catch(l=>f(l))};await Promise.all([a.deleteFile(r),a.deleteFile(N)].map(p=>Promise.resolve(p).catch(l=>f(l))));let n=await a.readFile(t);await Promise.all([a.deleteFile(t)].map(p=>Promise.resolve(p).catch(l=>f(l))));qK();return[n.buffer,c]}catch(G){a.deleteFile(r).catch(l=>f(l)),a.deleteFile(N).catch(l=>f(l)),a.deleteFile(t).catch(l=>f(l));qK();let Gm=String(G&&(G.message||G));if(!q._oomR&&/memory access out of bounds|out of memory|RuntimeError|Aborted\(/i.test(Gm)){let rs=(i&&(i.size||i.byteLength||i.length)||0)+(d&&(d.size||d.byteLength||d.length)||0);if(rs>0&&rs<=(q.wasmRetryMax||80*1024*1024)){q._oomR=1;try{q.mergeEl&&(q.mergeEl.innerHTML=" 内存不足，正在重建合并器并重试…")}catch(_){}try{typeof v=="function"&&v("合并内存不足，已销毁旧合并器并重试本集")}catch(_){}try{return await _0(e,i,d)}finally{q._oomR=0}}else{try{typeof v=="function"&&v("这一集 ffmpeg 内存不足，不再重试，改为分开保存")}catch(_){}}}throw G}};var U=(e,i,d)=>{let o=i||{},a=o;if(o.dash||o.durl){let{dash:r,accept_description:N,accept_quality:t,video_codecid:n,support_formats:c}=o,{durl:l}=a;t&&t.forEach((s,b)=>{x[s]=N?.[b]||x[s]}),Object.values(c||{}).forEach(s=>{x[s.quality]=s.new_description||s.display_desc||x[s.quality]}),v("下载链接:");let p=r?.video?.find(s=>`${s.codecid}`==`${n}`&&`${s.id}`==`${d}`)??r?.video?.[0],m=r?.audio?.[0];return m&&(v("-".repeat(20)),v("音频："),v("　　主链接：",m.base_url),m.backup_url&&m.backup_url.length&&m.backup_url.forEach((s,b)=>{v(`&nbsp;&nbsp;&nbsp;&nbsp;备用链接 ${b+1}：`,s)})),p&&(v("-".repeat(20)),v("视频："),v("　　主链接：",p.base_url),p.backup_url&&p.backup_url.length&&p.backup_url.forEach((s,b)=>{v(`&nbsp;&nbsp;&nbsp;&nbsp;备用链接 ${b+1}：`,s)})),l?.length&&(v("-".repeat(20)),l.forEach((s,b)=>{v(`视频分段${b+1}：`),v("　　主链接：",s.url),s.backup_url&&s.backup_url.length&&s.backup_url.forEach((g,_)=>{v(`&nbsp;&nbsp;&nbsp;&nbsp;备用链接 ${_+1}：`,g)})})),(p?{code:E.OK,dash:m?{audio:m,video:p}:void 0,durl:m&&p?a.durl:[{url:p.base_url,size:p.size,backup_url:p.backup_url}],qualityDescription:x[p.id??d]}:a.durl&&a.durl.length?{code:E.OK,dash:void 0,durl:a.durl,qualityDescription:x[d]}:{code:E.INVALID_RESPONSE,message:(window.__INITIAL_STATE__&&window.__INITIAL_STATE__.user&&(window.__INITIAL_STATE__.user.isLogin===false||!window.__INITIAL_STATE__.user.mid)?"当前未登录 B 站或接口未返回下载流，请先登录后刷新重试":"接口未返回可用下载链接（dash/durl 为空或流受限），请稍候重试或切换清晰度")})}else return e?e.code===E.VIP_ONLY?(e.message="该视频只能登陆大会员账号之后下载，如登录后仍然报错，可以尝试清除浏览器cookies和缓存后重试",e):typeof e.code<"u"?e:{code:E.INVALID_RESPONSE,message:"该视频暂时不支持下载，可以尝试清除浏览器cookies和缓存后重试"}:(f("params:",[e,i,d]),{code:E.UNKNOWN,message:"未知错误"})},i0=async(e=120,i)=>U(null,i,e),d0=async(e,i,d,o=120)=>{let a=`${P}?qn=${o}&fnver=0&fnval=4048&fourk=1&avid=${e}&bvid=${i}&cid=${d}`,N=await(await window.fetch(a,V)).json();if(f("视频信息",N),N.code!==E.OK)return U({code:N.code,message:N.message},null,o);let t=N.data;if(t&&!t.dash&&!(t.durl&&t.durl.length)){let u=window.__INITIAL_STATE__&&window.__INITIAL_STATE__.user;return{code:E.INVALID_RESPONSE,message:!u||u.isLogin===false||!u.mid?"当前未登录 B 站或接口未返回下载流，请先登录后刷新重试":"接口未返回下载链接（可能风控/流受限），请稍候重试或切换清晰度"}}return U(null,t,o)},a0=(e,i,d,o)=>{let blob=e instanceof Blob?e:null,asBlob=()=>blob||(blob=new Blob([e],{type:"application/octet-stream"})),click=()=>{let b=asBlob(),r=document.createElement("a"),N=URL.createObjectURL(b);q0(N,i||q.saveAs||"",b.size),r.setAttribute("href",N),r.setAttribute("download",i||q.saveAs||""),r.setAttribute("style","margin-left:10px"),r.innerHTML="（如果没有弹出下载，请点击这里保存。请尽早点保存，链接大约十分钟后失效）",d.appendChild(r);let t=new MouseEvent("click",{bubbles:!0,cancelable:!0,view:window});r.dispatchEvent(t);try{e=null}catch(_){}if(!q.pokeBlobs){q.pokeBlobs=()=>{let now=Date.now();try{Object.keys(q.blobAt||{}).forEach(href=>{let t=q.blobAt[href];if(!t)return;let age=now-t;if(age>=6e5){try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===href){el.removeAttribute("href");el.textContent="（链接已失效，若没保存成功请再下一次）"}})}catch(_){}try{URL.revokeObjectURL(href)}catch(_){}q.blobUrls&&q.blobUrls.delete(href);delete q.blobAt[href]}else if(age>=48e4){try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===href&&String(el.textContent||"").indexOf("请先保存")<0)el.textContent=el.textContent+"（约两分钟后失效，请先保存）"})}catch(_){}}else if(age>=6e4){try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===href&&String(el.textContent||"").indexOf("十分钟后失效")<0)el.textContent=el.textContent+"（请尽早点保存，链接大约十分钟后失效）"})}catch(_){}}})}catch(_){}};try{addEventListener("visibilitychange",()=>{if(document.hidden)return;q.pokeBlobs()})}catch(_){}}(q.blobAt||(q.blobAt={}))[N]=Date.now();try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===N&&String(el.textContent||"").indexOf("十分钟后失效")<0)el.textContent=el.textContent+"（请尽早点保存，链接大约十分钟后失效）"})}catch(_){}setTimeout(()=>{try{document.querySelectorAll("a[download]").forEach(el=>{if(el.getAttribute("href")===N&&String(el.textContent||"").indexOf("十分钟后失效")<0)el.textContent=el.textContent+"（请尽早点保存，链接大约十分钟后失效）"})}catch(_){}},6e4);setTimeout(()=>{try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===N&&String(el.textContent||"").indexOf("十分钟后失效")<0)el.textContent=el.textContent+"（请尽早点保存，链接大约十分钟后失效）"})}catch(_){}},6e4);setTimeout(()=>{try{document.querySelectorAll("a[download]").forEach(el=>{if(el.getAttribute("href")===N&&String(el.textContent||"").indexOf("请先保存")<0)el.textContent=el.textContent+"（约两分钟后失效，请先保存）"})}catch(_){}},48e4);setTimeout(()=>{try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===N&&String(el.textContent||"").indexOf("请先保存")<0)el.textContent=el.textContent+"（约两分钟后失效，请先保存）"})}catch(_){}},48e4);setTimeout(()=>{try{document.querySelectorAll("a[download]").forEach(el=>{if(el.getAttribute("href")===N){el.removeAttribute("href"),el.textContent="（链接已失效，若没保存成功请再下一次）"}})}catch(_){}try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===N){el.removeAttribute("href"),el.textContent="（链接已失效，若没保存成功请再下一次）"}})}catch(_){}try{URL.revokeObjectURL(N)}catch(_){}try{delete (q.blobAt||{})[N]}catch(_){}q.blobUrls.delete(N)},6e5);o?.()};if(q.dir&&q.dir.getFileHandle)return q.dir.getFileHandle(i,{create:!0}).then(h=>h.createWritable()).then(w=>w.write(e).then(()=>w.close()).catch(er=>{try{let ap=w.abort();ap&&ap.catch&&ap.catch(()=>{})}catch(_){}throw er})).then(()=>{try{e=null}catch(_){}q.dirNote="已写入所选文件夹";let s=document.createElement("span");s.textContent=" 已写入所选文件夹："+i,d.appendChild(s);o?.()}).catch(()=>{try{qq0&&(qq0.dirAsked=!1)}catch(_){}q.dir=null,q.dirNote="",click()});click();return Promise.resolve()},o0=async(e,i,d)=>{let o=null,t=0,N=i||0,K=[],att=0;o0.spill=null;o0.spilled=!1;o0.resumeFrom=0;let partKey="bilibili_helper_partial",partRead=()=>{try{let ls=globalThis.localStorage;if(!ls)return{};let saved=JSON.parse(ls.getItem(partKey)||"{}");if(saved&&saved.name&&saved.bytes>0)return{[saved.name]:saved.bytes};return saved&&typeof saved==="object"?saved:{}}catch(_){return{}}},partWrite=m=>{try{let ls=globalThis.localStorage;if(!ls)return;let n=0;for(let k in m)if(m[k]>0)n++;if(!n)ls.removeItem(partKey);else ls.setItem(partKey,JSON.stringify(m))}catch(_){}};let qq0=globalThis.q;if(!(qq0&&qq0.partial&&qq0.partial.name)&&qq0&&qq0.partialName){try{let m=partRead();if(m[qq0.partialName]>0)qq0.partial={name:qq0.partialName,bytes:m[qq0.partialName]}}catch(_){}}if(qq0&&qq0.partial&&qq0.partial.name&&qq0.partial.name===qq0.partialName&&qq0.partial.bytes>0){t=qq0.partial.bytes;o0.resumeFrom=t}if(o0.resumeFrom>0&&qq0&&qq0.dir&&qq0.dir.getFileHandle&&qq0.partialName){try{let h=await qq0.dir.getFileHandle(qq0.spillName||qq0.partialName);if(h&&h.getFile){let f=await h.getFile();if(!f||f.size<o0.resumeFrom){o0.resumeFrom=0;t=0;qq0.partial=null;let m=partRead();delete m[qq0.partialName];partWrite(m)}}}catch(_){o0.resumeFrom=0;t=0;qq0.partial=null;try{let m=partRead();delete m[qq0.partialName];partWrite(m)}catch(__){}}}if(o0.resumeFrom>0&&!(qq0&&qq0.dir&&qq0.spillTo)){if(typeof globalThis.showDirectoryPicker!="function"){o0.resumeFrom=0;t=0;if(qq0)qq0.partial=null;try{let m=partRead();if(qq0&&qq0.partialName)delete m[qq0.partialName];partWrite(m)}catch(_){}}else{if(qq0)qq0.dirAsked=!1;throw Object.assign(new Error("已有未下完的部分，请先选择文件夹再接着下"),{needDir:!0})}}try{o=setInterval(()=>{try{d(t,N)}catch(_){}},1e3);for(;att<5;){try{if(typeof bx0!="undefined"&&bx0&&bx0.running&&bx0.cancel)throw new Error("已取消");let a=await window.fetch(e,{headers:t?{Range:"bytes="+t+"-"}:{}});if(!a.ok)throw Object.assign(new Error("下载请求失败("+a.status+")"),{st:a.status});if(t&&a.status!==206){t=0,K=[],N=i||0;if(o0.spill){try{o0.spill.close()}catch(_){}o0.spill=null;o0.spilled=!1}a=await window.fetch(e);if(!a.ok)throw Object.assign(new Error("下载请求失败("+a.status+")"),{st:a.status})}if(!N){let r=parseInt(a.headers.get("content-length")||"0",10),cr=a.headers.get("content-range"),m=cr&&/\/(\d+)\s*$/.exec(cr);N=m?+m[1]:a.status===206?t+(r||0):r||0}let capQ0=globalThis.q,cap0=capQ0&&(capQ0.jsMergeMax||1200*1024*1024)||1200*1024*1024,hold0=capQ0&&(capQ0.holdMax||128*1024*1024)||128*1024*1024,mem0=globalThis.performance&&globalThis.performance.memory;if(!(mem0&&mem0.jsHeapSizeLimit))cap0=Math.min(cap0,hold0);if(mem0&&mem0.jsHeapSizeLimit&&N>mem0.jsHeapSizeLimit*0.1&&mem0.usedJSHeapSize+N>mem0.jsHeapSizeLimit*0.7)cap0=Math.min(cap0,N-1);if(N>cap0&&!(capQ0&&capQ0.dir&&capQ0.spillTo)){try{a.body&&a.body.cancel()}catch(_){}if(capQ0)capQ0.dirAsked=!1;throw Object.assign(new Error("这一份超过页面能放下的大小，请先选择文件夹再重试"),{needDir:!0})}let l=a.body.getReader();await new Promise((res,rej)=>{let dead=false,ms=(o0.stallMs||2e4),sec=Math.round(ms/1e3),stall=()=>{dead=true;try{l.cancel()}catch(_){}rej(new Error("下载停滞超过"+sec+"秒，已自动续传（已收"+t+"/"+(N||"?")+"字节）"))},st=setTimeout(stall,ms);(function pump(){l.read().then(({done:m,value:s})=>{if(dead)return;if(m){clearTimeout(st),res();return}clearTimeout(st);let step=async()=>{if(!s)return;t+=s.byteLength;let capQ=globalThis.q,cap=capQ&&(capQ.jsMergeMax||1200*1024*1024)||1200*1024*1024,hold=capQ&&(capQ.holdMax||128*1024*1024)||128*1024*1024,mem=globalThis.performance&&globalThis.performance.memory;if(!(mem&&mem.jsHeapSizeLimit))cap=Math.min(cap,hold);if(mem&&mem.jsHeapSizeLimit&&(N||t)>mem.jsHeapSizeLimit*0.1&&mem.usedJSHeapSize+(N||t)>mem.jsHeapSizeLimit*0.7)cap=Math.min(cap,(N||t)-1);if(!o0.spill&&capQ&&capQ.dir&&capQ.spillTo&&(o0.resumeFrom>0||N>cap||t>cap)){o0.spill=await capQ.spillTo();if(o0.spill){o0.spilled=!0;if(o0.resumeFrom>0&&o0.spill.seek)await o0.spill.seek(o0.resumeFrom);if(o0.resumeFrom>0&&o0.spill.truncate)await o0.spill.truncate(o0.resumeFrom);for(let ci=0;ci<K.length;ci++){await o0.spill.write(K[ci]);K[ci]=null}K.length=0}}if(o0.spill)await o0.spill.write(s);else{if(t>cap&&!(capQ&&capQ.dir&&capQ.spillTo)){if(capQ)capQ.dirAsked=!1;throw Object.assign(new Error("这一份超过页面能放下的大小，请先选择文件夹再重试"),{needDir:!0})}K.push(s)}};step().then(()=>{if(dead)return;try{d(t,N)}catch(_){}st=setTimeout(stall,ms),pump()}).catch(err=>{if(dead)return;clearTimeout(st),rej(err)})}).catch(m=>{if(dead)return;clearTimeout(st),rej(m)})})()});if(N&&t<N)throw new Error("连接提前中断（已收"+t+"/"+N+"字节），自动续传");break}catch(G){if(G&&(G.needDir||G.st&&(G.st===403||G.st===404)))throw G;if(G&&G.st===416){t=0,K=[],N=i||0;o0.resumeFrom=0;if(globalThis.q)globalThis.q.partial=null;try{let m=partRead();let name=globalThis.q&&globalThis.q.partialName;if(name)delete m[name];partWrite(m)}catch(_){};if(o0.spill){try{o0.spill.close()}catch(_){}o0.spill=null;o0.spilled=!1}}if(N&&t>=N)break;if(++att>=5){let qq=globalThis.q;if(t>0&&qq&&qq.dir&&qq.spillTo&&qq.partialName){if(!o0.spill){o0.spill=await qq.spillTo();if(o0.spill){o0.spilled=!0;if(o0.resumeFrom>0&&o0.spill.seek)await o0.spill.seek(o0.resumeFrom);if(o0.resumeFrom>0&&o0.spill.truncate)await o0.spill.truncate(o0.resumeFrom);for(let ci=0;ci<K.length;ci++){await o0.spill.write(K[ci]);K[ci]=null}K.length=0}}qq.partial={name:qq.partialName,bytes:t};try{let m=partRead();m[qq.partialName]=t;partWrite(m)}catch(_){}let err=new Error((G&&G.message||"下载失败")+"，已保存已收到的部分，点重试会接着下");if(G&&G.name)err.name=G.name;throw err}throw G}try{typeof v=="function"&&v("下载连接停滞，正在从已收 "+t+" 字节续传（第"+att+"次）")}catch(_){}try{d(t,N)}catch(_){}await new Promise(r=>setTimeout(r,(o0.bk||15e2)*att))}}try{d(t,N)}catch(_){}if(globalThis.q)globalThis.q.partial=null;try{let m=partRead();let name=globalThis.q&&globalThis.q.partialName;if(name)delete m[name];partWrite(m)}catch(_){};if(o0.spilled)return {noHold:!0,streamed:!0,size:t};let total=0;for(let c of K)total+=c.byteLength;let u;try{let heapTight=(()=>{let h=globalThis.performance&&globalThis.performance.memory;return !!(h&&h.jsHeapSizeLimit&&h.usedJSHeapSize>h.jsHeapSizeLimit*0.7)})(),blindHold=!(globalThis.performance&&globalThis.performance.memory&&globalThis.performance.memory.jsHeapSizeLimit)&&total>(globalThis.q&&globalThis.q.holdMax||128*1024*1024);if(o0.forceNoHold||o0.forceParts||heapTight||blindHold)throw new RangeError("Array buffer allocation failed");u=new Uint8Array(total)}catch(err){if(!o0.forceNoHold&&!o0.forceParts&&!/allocation failed|Invalid array length|out of memory/i.test(String(err&&(err.message||err))))throw err;if(!o0.forceParts){try{let b=new Blob(K,{type:"video/mp4"});K.length=0;return {noHold:!0,size:total,blob:b}}catch(_){}}return {noHold:!0,size:total,parts:K}}let p=0;try{d(t,N,"正在整理已下载的数据，请勿重试")}catch(_){}for(let ci=0;ci<K.length;ci++){let c=K[ci];u.set(c,p);p+=c.byteLength;K[ci]=null;if((ci&15)===15)await new Promise(r=>setTimeout(r,0))}K.length=0;u.size=u.byteLength;return u}finally{o&&(clearInterval(o),o=null);if(o0.spill){let w=o0.spill;o0.spill=null;try{await w.close()}catch(_){}}}},R=async(e,{url:i,size:d},o,a)=>{e.classList.add("disabled");try{let ext=(new URL(i).pathname.toLowerCase().match(/\.[a-z0-9]+?$/)||[".mp4"])[0];ext==".m4s"&&(ext=".mp4");q.spillName=o+ext,q.partialName=bxPk(o+ext);o0.resumeFrom=q.partial&&q.partial.name===q.partialName?(q.partial.bytes||0):0;let r,asked=!1;for(;;){q.spillTo=q.dir&&q.dir.getFileHandle?async()=>{let h=await q.dir.getFileHandle(o+ext,{create:!0});let w=await h.createWritable(o0.resumeFrom>0?{keepExistingData:!0}:{});if(o0.resumeFrom>0&&w.seek)await w.seek(o0.resumeFrom);if(o0.resumeFrom>0&&w.truncate)await w.truncate(o0.resumeFrom);return w}:null;try{r=await o0(i,d,(t,n,phase)=>{if(phase){a.innerHTML=" "+phase;return}let g=n?Math.ceil(t/n*100):0;a.innerHTML=` 正在下载 - ${t}/${n||"?"}${n?" - "+g+"%":""}<span class="b-bar${n?"":" b-indet"}"><i style="width:${n?g:35}%"></i></span>`});break}catch(G){q.spillTo=null;let lostDir=G&&(G.name==="NotAllowedError"||G.name==="SecurityError");if(lostDir){q.dir=null;q.dirAsked=!1}if(asked||!(G&&(G.needDir||lostDir))||q.dir||typeof globalThis.showDirectoryPicker!="function")throw G;asked=!0;try{q.dir=await globalThis.showDirectoryPicker({mode:"readwrite"})}catch(_){q.dir=null}if(!q.dir)throw G}}q.spillTo=null;if(r&&r.streamed){q.dirNote="已写入所选文件夹";a.innerHTML=" 已边下边写入文件夹";return}if(r&&r.noHold&&r.parts){if(!q.dir||!q.dir.getFileHandle){q.dirAsked=!1;throw new Error("这一份页面里留不住一整块，请先选择文件夹再重试")}let rh=await q.dir.getFileHandle(o+((new URL(i).pathname.toLowerCase().match(/\.[a-z0-9]+?$/)||[".mp4"])[0]==".m4s"?".mp4":(new URL(i).pathname.toLowerCase().match(/\.[a-z0-9]+?$/)||[".mp4"])[0]),{create:!0}),rw=await rh.createWritable();for(let ri=0;ri<r.parts.length;ri++){await rw.write(r.parts[ri]);r.parts[ri]=null}await rw.close();q.dirNote="已写入所选文件夹";a.innerHTML=" 已按小块写入文件夹";return}if(r&&r.noHold)r=r.blob;a.innerHTML=" 已下载完成";let N=(new URL(i).pathname.toLowerCase().match(/\.[a-z0-9]+?$/)||[".mp4"])[0];N==".m4s"&&(N=".mp4"),a0(r,o+N,a,()=>{r=null})}finally{e.classList.remove("disabled")}},qM=(v,a)=>{try{qM.why="结构未识别";const room=n=>{try{let h=performance&&performance.memory;if(h&&h.jsHeapSizeLimit){if(h.usedJSHeapSize+n>h.jsHeapSizeLimit*0.7){qM.why="合成结果放不下";return!1}}else{let raw=q&&q.mergeHold!=null?q.mergeHold:q&&q.holdMax!=null?q.holdMax:null;if(raw==null?n>0:n>raw/32){qM.why="浏览器没报告剩余空间，不再整份合成";return!1}}}catch(_){}return!0};const r32=(b,o)=>((b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3])>>>0;const w32=(b,o,n)=>{n>>>=0;b[o]=n>>>24;b[o+1]=(n>>>16)&255;b[o+2]=(n>>>8)&255;b[o+3]=n&255};const r64=(b,o)=>r32(b,o)*4294967296+r32(b,o+4);const w64=(b,o,n)=>{let hi=Math.floor(n/4294967296);w32(b,o,hi);w32(b,o+4,n-hi*4294967296)};const typ=(b,o)=>String.fromCharCode(b[o+4],b[o+5],b[o+6],b[o+7]);function boxes(b,s,e){let out=[],o=s;while(o+8<=e){let size=r32(b,o),header=8;if(size===1){if(o+16>e)return null;size=r64(b,o+8);header=16}else if(size===0)size=e-o;if(size<header||o+size>e)return null;out.push({type:typ(b,o),start:o,size,header});o+=size}return out}const kids=(b,box)=>boxes(b,box.start+box.header,box.start+box.size);const nest=new Set(["moov","trak","mdia","minf","stbl","mvex","moof","traf"]);function all(b,box,type,acc){acc=acc||[];let cs=kids(b,box);if(!cs)return null;for(let c of cs){if(c.type===type)acc.push(c);if(nest.has(c.type)){if(all(b,c,type,acc)===null)return null}}return acc}function sl(b,box){return b.subarray(box.start,box.start+box.size)}function tkhdOff(b,box){return box.start+(b[box.start+8]===1?28:20)}function mapMdat(b,top){let md=top.filter(x=>x.type==="mdat");if(!md.length)return null;let parts=md.map(m=>({ps:m.start+m.header,pe:m.start+m.size,bytes:b.subarray(m.start+m.header,m.start+m.size)}));let total=parts.reduce((s,p)=>s+(p.pe-p.ps),0);return{total,parts,map(off){for(let p of parts)if(off>=p.ps&&off<p.pe)return off-p.ps;return null}}}function patchOff(buf,box,map,base){let sts=all(buf,box,"stco"),co=all(buf,box,"co64");if(!sts||!co)return false;for(let box2 of sts){let n=r32(buf,box2.start+12);for(let i=0;i<n;i++){let p=box2.start+16+i*4,rel=map(r32(buf,p));if(rel==null||base+rel>4294967295)return false;w32(buf,p,base+rel)}}for(let box2 of co){let n=r32(buf,box2.start+12);for(let i=0;i<n;i++){let p=box2.start+16+i*8,rel=map(r64(buf,p));if(rel==null)return false;w64(buf,p,base+rel)}}return true}function chunkCount(buf,box){let n=0,sts=all(buf,box,"stco"),co=all(buf,box,"co64");if(!sts||!co)return -1;for(let b of sts)n+=r32(buf,b.start+12);for(let b of co)n+=r32(buf,b.start+12);return n}const vb=boxes(v,0,v.length),ab=boxes(a,0,a.length);if(!vb||!ab)return null;const vft=vb.find(x=>x.type==="ftyp"),vmo=vb.find(x=>x.type==="moov"),amo=ab.find(x=>x.type==="moov");if(!vft||!vmo||!amo)return null;const mark=(b,box)=>{let s=sl(b,box),t=[[115,105,110,102],[101,110,99,97],[101,110,99,118],[115,99,104,109]];for(let i=0;i+8<=s.length;i++)for(let n of t)if(s[i+4]===n[0]&&s[i+5]===n[1]&&s[i+6]===n[2]&&s[i+7]===n[3])return!0;return!1};if(mark(v,vmo)||mark(a,amo)){qM.why=mark(v,vmo)?"视频已加密":"音频已加密";return null}const markHead=(b,box)=>{if(!box)return!1;let s=sl(b,box),n=Math.min(s.length,131080),t=[[115,105,110,102],[101,110,99,97],[101,110,99,118],[115,99,104,109]];for(let i=8;i+8<=n;i++){let sz=s[i]*16777216+s[i+1]*65536+s[i+2]*256+s[i+3];if(sz<8||i+sz>s.length)continue;for(let k of t)if(s[i+4]===k[0]&&s[i+5]===k[1]&&s[i+6]===k[2]&&s[i+7]===k[3])return!0}return!1};const vmd=vb.find(x=>x.type==="mdat"),amd=ab.find(x=>x.type==="mdat");if(markHead(v,vmd)||markHead(a,amd)){qM.why=markHead(v,vmd)?"视频已加密":"音频已加密";return null}const vFrag=vb.some(x=>x.type==="moof"),aFrag=ab.some(x=>x.type==="moof");if(vFrag!==aFrag){qM.why="音视频一个是分片一个不是";return null}const vKids=kids(v,vmo),aKids=kids(a,amo);if(!vKids||!aKids)return null;const vTr=vKids.filter(x=>x.type==="trak"),aTr=aKids.filter(x=>x.type==="trak");if(vTr.length!==1||aTr.length!==1){qM.why=vTr.length!==1?"视频不止一条轨道":"音频不止一条轨道";return null}const vTk=all(v,vTr[0],"tkhd"),aTk=all(a,aTr[0],"tkhd");if(!vTk||!aTk||!vTk[0]||!aTk[0])return null;const vId=r32(v,tkhdOff(v,vTk[0])),aId=r32(a,tkhdOff(a,aTk[0]));const newA=aId===vId?(vId===1?2:vId+1):aId;if(!vFrag){let vc=chunkCount(v,vTr[0]),ac=chunkCount(a,aTr[0]);if(vc<1||ac<1)return null;let vCopy=new Uint8Array(sl(v,vTr[0])),aCopy=new Uint8Array(sl(a,aTr[0]));let vBox={type:"trak",start:0,size:vCopy.length,header:8},aBox={type:"trak",start:0,size:aCopy.length,header:8};let aTk2=all(aCopy,aBox,"tkhd");if(!aTk2||!aTk2[0])return null;if(newA!==aId)w32(aCopy,tkhdOff(aCopy,aTk2[0]),newA);let mv=vKids.find(x=>x.type==="mvhd");if(!mv)return null;let mvb=new Uint8Array(sl(v,mv));let noff=mvb[8]===1?112:104;if(noff+4>mvb.length)return null;w32(mvb,noff,Math.max(vId,newA)+1);let moovLen=8+mvb.length+vCopy.length+aCopy.length;let mdatPos=sl(v,vft).length+moovLen;let vMap=mapMdat(v,vb),aMap=mapMdat(a,ab);if(!vMap||!aMap)return null;if(!patchOff(vCopy,vBox,(off)=>vMap.map(off),mdatPos+8))return null;if(!patchOff(aCopy,aBox,(off)=>aMap.map(off),mdatPos+8+vMap.total))return null;let moov=new Uint8Array(moovLen);w32(moov,0,moovLen);moov.set([109,111,111,118],4);let p=8;moov.set(mvb,p);p+=mvb.length;moov.set(vCopy,p);p+=vCopy.length;moov.set(aCopy,p);let payLen=vMap.total+aMap.total;if(payLen+8>4294967295)return null;let head=new Uint8Array(mdatPos+8);head.set(sl(v,vft),0);head.set(moov,sl(v,vft).length);w32(head,mdatPos,8+payLen);head.set([109,100,97,116],mdatPos+4);if(qM.wantParts){qM.why="";return {parts:[head].concat(vMap.parts.map(part=>part.bytes),aMap.parts.map(part=>part.bytes)),size:head.length+payLen,vCut:1+vMap.parts.length}}if(!room(payLen))return null;qM.why="";if(qM.deferBlob)return{parts:[head].concat(vMap.parts.map(part=>part.bytes),aMap.parts.map(part=>part.bytes)),size:head.length+payLen,hold:!0,vCut:1+vMap.parts.length};return new Blob([head].concat(vMap.parts.map(part=>part.bytes),aMap.parts.map(part=>part.bytes)),{type:"video/mp4"})}function pairs(b,top){let out=[];for(let i=0;i<top.length;i++){if(top[i].type!=="moof")continue;let j=i+1;while(j<top.length&&top[j].type!=="mdat"&&top[j].type!=="moof")j++;if(j>=top.length||top[j].type!=="mdat"){qM.why="分片后面没有数据";return null}out.push([top[i],top[j],top.slice(i+1,j)]);i=j}return out}let vp=pairs(v,vb),ap=pairs(a,ab);if(!vp||!ap||!vp.length||!ap.length)return null;let vCopy=new Uint8Array(sl(v,vTr[0])),aCopy=new Uint8Array(sl(a,aTr[0]));let aBox={type:"trak",start:0,size:aCopy.length,header:8};let aTk2=all(aCopy,aBox,"tkhd");if(!aTk2||!aTk2[0])return null;if(newA!==aId)w32(aCopy,tkhdOff(aCopy,aTk2[0]),newA);let mv=vKids.find(x=>x.type==="mvhd");if(!mv)return null;let mvb=new Uint8Array(sl(v,mv));let noff=mvb[8]===1?112:104;if(noff+4>mvb.length)return null;w32(mvb,noff,Math.max(vId,newA)+1);function trex(b,moovBox){let cs=kids(b,moovBox);if(!cs)return null;let mx=cs.find(x=>x.type==="mvex");if(!mx)return [];return kids(b,mx)}let vt=trex(v,vmo),at=trex(a,amo);if(!vt||!at)return null;vt=vt.filter(x=>x.type==="trex").map(x=>new Uint8Array(sl(v,x)));at=at.filter(x=>x.type==="trex").map(x=>new Uint8Array(sl(a,x)));if(!vt.length||!at.length)return null;for(let t of at){if(r32(t,12)===aId)w32(t,12,newA)}let trexBytes=[].concat(vt,at);let trexLen=trexBytes.reduce((s,t)=>s+t.length,0);let mvex=new Uint8Array(8+trexLen);w32(mvex,0,mvex.length);mvex.set([109,118,101,120],4);let p=8;for(let t of trexBytes){mvex.set(t,p);p+=t.length}let moovLen=8+mvb.length+vCopy.length+aCopy.length+mvex.length;let moov=new Uint8Array(moovLen);w32(moov,0,moovLen);moov.set([109,111,111,118],4);p=8;moov.set(mvb,p);p+=mvb.length;moov.set(vCopy,p);p+=vCopy.length;moov.set(aCopy,p);p+=aCopy.length;moov.set(mvex,p);function patchPair(src,moof,mdat,fileOff,fromId,toId,extras){extras=extras||[];let mf=new Uint8Array(sl(src,moof)),mid=extras.map(x=>sl(src,x)),md=sl(src,mdat);if(md.length>=8&&r32(md,0)===0){if(md.length>4294967295){qM.why="数据块太长";return null}md=new Uint8Array(md);w32(md,0,md.length)}let midLen=mid.reduce((s,x)=>s+x.length,0);let box={type:"moof",start:0,size:mf.length,header:8};let tfs=all(mf,box,"tfhd");if(!tfs)return null;for(let tf of tfs){let flags=r32(mf,tf.start+8)&16777215;let id=r32(mf,tf.start+12);if(fromId!=null&&id===fromId&&toId!==fromId)w32(mf,tf.start+12,toId);if(flags&1){let oldBase=r64(mf,tf.start+16),oldPay=mdat.start+mdat.header,neu=fileOff+mf.length+midLen+mdat.header+(oldBase-oldPay);if(oldBase<oldPay)return null;w64(mf,tf.start+16,neu)}else if(!(flags&131072)){let trs=all(mf,box,"trun");if(!trs||!trs.length){qM.why="分片没有可用的样本偏移";return null}let payS=mdat.start+mdat.header,payE=mdat.start+mdat.size;for(let tr of trs){let tf2=r32(mf,tr.start+8)&16777215;if(!(tf2&1)){qM.why="分片没有样本位置";return null}let raw=r32(mf,tr.start+16),sig=raw>2147483647?raw-4294967296:raw;let absIn=sig>=payS&&sig<payE,relPos=moof.start+sig,relIn=sig>=0&&relPos>=payS&&relPos<payE;let rel=absIn&&!relIn?sig-moof.start:relIn&&!absIn?sig:absIn&&relIn?sig-moof.start:null;if(rel==null||rel<0||rel>2147483647){qM.why="分片样本位置对不上";return null}w32(mf,tr.start+16,rel)}w32(mf,tf.start+8,r32(mf,tf.start+8)|131072)}}return [mf,...mid,md]}let pieces=[new Uint8Array(sl(v,vft)),moov],pos=pieces[0].length+moov.length;for(let pair of vp){let got=patchPair(v,pair[0],pair[1],pos,null,null,pair[2]);if(!got)return null;for(let g of got)pieces.push(g);pos+=got.reduce((s,x)=>s+x.length,0)}let vCut=pieces.length;for(let pair of ap){let got=patchPair(a,pair[0],pair[1],pos,aId,newA,pair[2]);if(!got)return null;for(let g of got)pieces.push(g);pos+=got.reduce((s,x)=>s+x.length,0)}let outN=pieces.reduce((s,x)=>s+(x.byteLength||x.length||0),0);if(qM.wantParts){qM.why="";return {parts:pieces,size:outN,vCut}}if(!room(outN))return null;qM.why="";if(qM.deferBlob)return{parts:pieces,size:outN,hold:!0,vCut};return new Blob(pieces,{type:"video/mp4"})}catch(e){if(/memory access out of bounds|out of memory|allocation failed|Invalid array length|Invalid typed array length|RuntimeError|Aborted\(/i.test(String(e&&(e.message||e))))qM.why="合并时页面放不下";else qM.why=qM.why||"结构未识别";return null}},t0=async(e=!0,i,d,o,a,idIn)=>{let id=idIn||Math.random().toString(36).slice(2);try{document.cookie="bhx"+id+"="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}try{let mergeWhyBox="";Object.defineProperty(q,"mergeWhy",{configurable:!0,get(){return mergeWhyBox},set(v){mergeWhyBox=v||"";try{if(mergeWhyBox&&i&&i.querySelector){let st=i.querySelector(".b-st");if(st)st.textContent=" "+mergeWhyBox}if(mergeWhyBox&&i&&i.classList&&i.classList.contains("b-cur")&&!i.querySelector(".b-st")){let st=document.createElement("span");st.className="b-st";st.textContent=" "+mergeWhyBox;i.appendChild(st)}let top=document.getElementById("batch-status");if(top&&mergeWhyBox){let cur=String(top.textContent||""),at=cur.indexOf(" ｜ "),base=at>=0?cur.slice(0,at):cur;if(base.indexOf(mergeWhyBox)<0)top.textContent=(base.trim()?base.trim()+" ｜ ":" ")+mergeWhyBox}}catch(_){}}})}catch(_){}q.opfsReady=null;if(!q.opfsFor){try{q.opfsFor=sessionStorage.getItem("bilibili_helper_opfs_for")||""}catch(_){}if(!q.opfsFor)try{q.opfsFor=localStorage.getItem("bilibili_helper_opfs_for")||""}catch(_){}if(!q.opfsFor)try{let m=String(document.cookie||"").match(/(?:^|; )bhopfsfor=([^;]*)/);q.opfsFor=m?decodeURIComponent(m[1]):""}catch(_){}if(!q.opfsFor)try{q.opfsFor=document.documentElement.getAttribute("data-bh-opfs-for")||""}catch(_){}}let opfsPick=null;try{let opfsRead=()=>{let raw="";try{raw=sessionStorage.getItem("bilibili_helper_opfs")||""}catch(_){}if(!raw)try{raw=localStorage.getItem("bilibili_helper_opfs")||""}catch(_){}if(!raw)try{let m=String(document.cookie||"").match(/(?:^|; )bhopfs=([^;]*)/);raw=m?decodeURIComponent(m[1]):""}catch(_){}if(!raw)try{raw=document.documentElement.getAttribute("data-bh-opfs")||""}catch(_){}try{return JSON.parse(raw||"null")}catch(_){return null}},opfsClear=()=>{try{sessionStorage.removeItem("bilibili_helper_opfs")}catch(_){}try{localStorage.removeItem("bilibili_helper_opfs")}catch(_){}try{document.cookie="bhopfs=;path=/;max-age=0"}catch(_){}try{document.documentElement.removeAttribute("data-bh-opfs")}catch(_){}try{q.opfsLeft=""}catch(_){}try{window.postMessage({source:"bilibili-helper-opfs",text:""},"*")}catch(_){}};let opfsDb=(mode,fn)=>new Promise(resolve=>{let done=!1,fin=v=>{if(done)return;done=!0;resolve(v)};setTimeout(()=>fin(null),1500);try{let req=indexedDB.open("bilibili_helper_opfs",1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains("n"))db.createObjectStore("n")};req.onerror=()=>fin(null);req.onsuccess=()=>{try{fn(req.result,fin)}catch(_){fin(null)}}}catch(_){fin(null)}});let rec=opfsRead();let opfsClearDb=()=>opfsDb("w",(db,fin)=>{try{let tx=db.transaction("n","readwrite");tx.objectStore("n").delete("opfs");tx.oncomplete=()=>fin(!0);tx.onerror=()=>fin(null)}catch(_){fin(null)}});opfsPick=async()=>{if(rec)return!1;try{rec=await opfsDb("r",(db,fin)=>{let q=db.transaction("n","readonly").objectStore("n").get("opfs");q.onsuccess=()=>{try{fin(JSON.parse(q.result||"null"))}catch(_){fin(null)}};q.onerror=()=>fin(null)})}catch(_){}if(!(rec&&rec.file&&String(rec.name||"")&&String(rec.name||"")===String(o||"")&&navigator.storage&&navigator.storage.getDirectory))return!1;let root=await navigator.storage.getDirectory(),fh=await root.getFileHandle(rec.file),file=null;try{file=await fh.getFile()}catch(_){opfsClear();await opfsClearDb();return!1}if(!(file&&file.size))return!1;opfsClear();await opfsClearDb();try{document.cookie="bhx"+id+"=;path=/;max-age=0"}catch(_){}q.opfsReady={file:file,root:root,name:rec.file};return!0};if(rec&&rec.file&&String(rec.name||"")&&String(rec.name||"")===String(o||"")&&navigator.storage&&navigator.storage.getDirectory){let root=await navigator.storage.getDirectory(),fh=await root.getFileHandle(rec.file),file=null;try{file=await fh.getFile()}catch(_){opfsClear();await opfsClearDb()}if(file&&file.size){opfsClear();await opfsClearDb();try{document.cookie="bhx"+id+"=;path=/;max-age=0"}catch(_){}q.opfsReady={file:file,root:root,name:rec.file}}}}catch(_){}let qDbRead=()=>new Promise(resolve=>{try{let req=indexedDB.open("bilibili_helper_notes",1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains("n"))db.createObjectStore("n")};req.onerror=()=>resolve([]);req.onsuccess=()=>{try{let db=req.result,g=db.transaction("n").objectStore("n").get("list");g.onerror=()=>{db.close();resolve([])};g.onsuccess=()=>{db.close();resolve(Array.isArray(g.result)?g.result:[])}}catch(_){resolve([])}}}catch(_){resolve([])}}),qDbWrite=list=>new Promise(resolve=>{try{let req=indexedDB.open("bilibili_helper_notes",1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains("n"))db.createObjectStore("n")};req.onerror=()=>resolve(!1);req.onsuccess=()=>{try{let db=req.result,p=db.transaction("n","readwrite").objectStore("n").put(list,"list");p.onerror=()=>{db.close();resolve(!1)};p.onsuccess=()=>{db.close();resolve(!0)}}catch(_){resolve(!1)}}}catch(_){resolve(!1)}}),qRead=()=>{let list=[],ck=String(document.cookie||"");for(let i=0;i<30;i++){let key=i?"bhnm"+i:"bhnm",mm=ck.match(new RegExp("(?:^|; )"+key+"=([^;]*)"));if(!mm)continue;try{list=list.concat(decodeURIComponent(mm[1]).split("\n").filter(Boolean))}catch(_){}}return list},qHash=s=>{let h=2166136261;s=String(s||"");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)},qPack=(list,cap)=>{cap=cap||8;let src=list.slice(),build=arr=>{let chunks=[],cur=[];for(let n of arr){let trial=cur.concat([n]);if(encodeURIComponent(trial.join("\n")).length>1800&&cur.length){chunks.push(cur);cur=[n]}else cur=trial}if(cur.length)chunks.push(cur);return chunks},chunks=build(src),guard=0,dropped=!1;while(chunks.length>cap&&src.length&&guard++<5000){let i=src.findIndex(x=>x&&x[0]!=="#");if(i<0){src.shift();dropped=!0}else src[i]="#"+qHash(src[i]);chunks=build(src)}for(let i=0;i<30;i++){let key=i?"bhnm"+i:"bhnm";if(i<cap&&chunks[i]&&chunks[i].length)document.cookie=key+"="+encodeURIComponent(chunks[i].join("\n"))+";path=/;max-age=2592000";else document.cookie=key+"=;path=/;max-age=0"}try{document.cookie=dropped?"bhnmfull=1;path=/;max-age=2592000":"bhnmfull=;path=/;max-age=0"}catch(_){}},qSave=async(st,key,map,name)=>{let keep=Object.assign({},map),bareName=String(name||"").replace(/^\d{3}_/,""),guard=0,saved=!1;for(;;){try{st.setItem(key,JSON.stringify(keep));saved=!0;return}catch(_){if(++guard>40)break;let drop=Object.keys(keep).find(k=>k!==name&&k!==bareName);if(!drop)break;delete keep[drop]}}if(!saved){try{st.removeItem(key);st.setItem(key,JSON.stringify(keep));return}catch(_){}}try{let list=qRead();try{for(let x of await qDbRead())if(x&&!list.includes(x))list.push(x)}catch(_){}let note=String(bareName||name||"").slice(0,80);list=list.filter(x=>x!==note&&x!=="#"+qHash(note));if(note)list.push(note);qPack(list,(await qDbWrite(list))?8:30)}catch(_){}};if(d.length===1)return q.mergeSaves=null,R(i,d[0],o,a);if(d.length>2)throw new Error("该视频分段过多，请在兼容模式下载");i.classList.add("disabled");let got=[],announced=0;for(let it of d)announced+=it&&it.size||0;let bare=String(o||"").replace(/^\d{3}_/,""),quick=!1;try{document.cookie="bhx"+id+"="+encodeURIComponent(String(bare||o||"").slice(0,80))+";path=/;max-age=2592000"}catch(_){}try{let raw=String(document.cookie||""),re=/(?:^|; )bhx([^=]*)=([^;]*)/g,xm;while(xm=re.exec(raw)){if(xm[1]===id)continue;let note="";try{note=decodeURIComponent(xm[2])}catch(_){}if(note&&(note===o||note===bare||note==="*")){quick=!0;if(note==="*")try{document.cookie="bhx"+xm[1]+"=;path=/;max-age=0"}catch(_){}}}}catch(_){}try{if(/(?:^|; )bhnmpend=\*/.test(String(document.cookie||""))){quick=!0;document.cookie="bhnmpend=;path=/;max-age=0"}}catch(_){}try{let mm=String(document.cookie||"").match(/(?:^|; )bhnmnow=([^;]*)/),note=mm?decodeURIComponent(mm[1]):"";if(note&&(note===o||note===bare))quick=!0}catch(_){}try{document.cookie="bhnmnow="+encodeURIComponent(String(bare||o||"").slice(0,80))+";path=/;max-age=2592000"}catch(_){}let opfsForget=async()=>{try{let b0=String(o||"").replace(/^\d{3}_/,""),k0="bilibili_helper_nomerge",m0={};try{m0=JSON.parse(sessionStorage.getItem(k0)||"{}")}catch(_){}delete m0[o];if(b0!==o)delete m0[b0];try{sessionStorage.setItem(k0,JSON.stringify(m0))}catch(_){}try{localStorage.setItem(k0,JSON.stringify(m0))}catch(_){}if(q.noMerge){delete q.noMerge[o];if(b0!==o)delete q.noMerge[b0]}let mm=String(document.cookie||"").match(/(?:^|; )bhnmnow=([^;]*)/),note=mm?decodeURIComponent(mm[1]):"";if(note&&(note===o||note===b0||note===bare))document.cookie="bhnmnow=;path=/;max-age=0";let stop=0,wrote=!1;await Promise.race([(async()=>{let list=qRead();try{for(let x of await qDbRead())if(x&&!list.includes(x))list.push(x)}catch(_){}if(stop)return;list=list.filter(x=>x&&x!==o&&x!==b0&&x!=="#"+qHash(o)&&x!=="#"+qHash(b0));qPack(list,(await qDbWrite(list))?8:30);wrote=!0})(),new Promise(r=>setTimeout(()=>{stop=1;r()},1500))]);let sk={};try{sk=JSON.parse(sessionStorage.getItem("bilibili_helper_nomerge_skip")||"{}")}catch(_){}try{sk=Object.assign(sk,JSON.parse(localStorage.getItem("bilibili_helper_nomerge_skip")||"{}"))}catch(_){}if(wrote){delete sk[o];if(b0!==o)delete sk[b0]}else{sk[o]=1;if(b0!==o)sk[b0]=1}try{sessionStorage.setItem("bilibili_helper_nomerge_skip",JSON.stringify(sk))}catch(_){}try{localStorage.setItem("bilibili_helper_nomerge_skip",JSON.stringify(sk))}catch(_){}try{if(wrote)document.cookie="bhnmskip=;path=/;max-age=0";else if(String(o||"").length<1500)document.cookie="bhnmskip="+encodeURIComponent(String(o||""))+";path=/;max-age=86400"}catch(_){}try{if(wrote){q.skipLeft="";window.postMessage({source:"bilibili-helper-nmskip",text:""},"*")}else{q.skipLeft=String(o||"");window.postMessage({source:"bilibili-helper-nmskip",text:q.skipLeft},"*")}}catch(_){}}catch(_){}};if(q.opfsReady||opfsPick&&await opfsPick()){let h=q.opfsReady;q.opfsReady=null;if(h&&h.file){await opfsForget();q.opfsKept="";q.opfsFor="";try{sessionStorage.removeItem("bilibili_helper_opfs_for")}catch(_){}try{localStorage.removeItem("bilibili_helper_opfs_for")}catch(_){}try{document.cookie="bhopfsfor=;path=/;max-age=0"}catch(_){}try{window.postMessage({source:"bilibili-helper-opfs-for",text:""},"*")}catch(_){}q.mergeNote="上次那份还在，已重新取出";a0(h.file,String(o||"video").endsWith(".mp4")?o:String(o||"video")+".mp4",a);setTimeout(()=>{try{let pr3=h.root&&h.root.removeEntry(h.name);pr3&&pr3.catch&&pr3.catch(()=>{})}catch(_){}},12e4);return}}let remembered=!!(quick||q.noMerge&&(q.noMerge[o]||bare!==o&&q.noMerge[bare]));if(!remembered){try{let m={};try{Object.assign(m,JSON.parse(sessionStorage.getItem("bilibili_helper_nomerge")||"{}"))}catch(_){}try{Object.assign(m,JSON.parse(localStorage.getItem("bilibili_helper_nomerge")||"{}"))}catch(_){}let hit=m[o]||bare!==o&&m[bare];if(!hit&&bare!==o){for(let k in m)if(m[k]&&String(k).replace(/^\d{3}_/,"")===bare){hit=!0;break}}if(hit){q.noMerge=q.noMerge||{};q.noMerge[o]=1;if(bare!==o)q.noMerge[bare]=1;remembered=!0}}catch(_){}}if(!remembered){try{if(qRead().some(x=>x&&(x===o||x===bare||x==="#"+qHash(o)||x==="#"+qHash(bare))))remembered=!0}catch(_){}}if(!remembered){try{let skip={};try{skip=JSON.parse(sessionStorage.getItem("bilibili_helper_nomerge_skip")||"{}")}catch(_){}try{if(!skip[o]&&!skip[bare])Object.assign(skip,JSON.parse(localStorage.getItem("bilibili_helper_nomerge_skip")||"{}"))}catch(_){}try{if(!skip[o]&&!skip[bare]){let m=String(document.cookie||"").match(/(?:^|; )bhnmskip=([^;]*)/),n=m?decodeURIComponent(m[1]):"";if(n&&(n===o||n===bare))skip[o]=1}}catch(_){}try{if(!skip[o]&&!skip[bare]){let n=document.documentElement.getAttribute("data-bh-nmskip")||"";if(n&&(n===o||n===bare))skip[o]=1}}catch(_){}if(!(skip[o]||skip[bare])&&(await qDbRead()).some(x=>x&&(x===o||x===bare||x==="#"+qHash(o)||x==="#"+qHash(bare))))remembered=!0}catch(_){}}if(!remembered){try{if(/(?:^|; )bhnmfull=1(?:;|$)/.test(String(document.cookie||""))){remembered=!0;if(!q.mergeWhy)q.mergeWhy="记住的名单已经满了，这次分开保存"}}catch(_){}}let sameKept=!!(q.opfsFor&&(q.opfsFor===o||q.opfsFor===bare));let streamOnly=announced>(q.jsMergeMax||1200*1024*1024)||remembered||sameKept;if(sameKept){q.opfsKept="";q.opfsFor="";try{sessionStorage.removeItem("bilibili_helper_opfs_for")}catch(_){}try{localStorage.removeItem("bilibili_helper_opfs_for")}catch(_){}try{document.cookie="bhopfsfor=;path=/;max-age=0"}catch(_){}try{window.postMessage({source:"bilibili-helper-opfs-for",text:""},"*")}catch(_){}if(!q.mergeWhy)q.mergeWhy="留下的文件已经不在，这次分开保存"}if(remembered&&!q.mergeWhy)q.mergeWhy="这一集上次在页面里放不下，这次分开保存";try{if(streamOnly&&q.mergeWhy&&i&&i.querySelector){let st=i.querySelector(".b-st");if(st)st.textContent=" "+q.mergeWhy}}catch(_){}if(!remembered){try{let k="bilibili_helper_nomerge",m=JSON.parse(sessionStorage.getItem(k)||"{}");m[o]=1;if(bare&&bare!==o)m[bare]=1;sessionStorage.setItem(k,JSON.stringify(m));await qSave(localStorage,k,m,o)}catch(_){}}q.mergeNote="";q.mergeSaves=null;try{for(let n=0;n<d.length;n++){if(n>0&&q.rel){let tight=!0;try{let m=performance&&performance.memory;if(m&&m.jsHeapSizeLimit)tight=m.usedJSHeapSize>m.jsHeapSizeLimit*0.5}catch(_){}if(tight){try{let st=document.getElementById("batch-status"),m=performance&&performance.memory;if(st){let msg=m&&m.jsHeapSizeLimit?"页面已经过半，先放开上一集的链接":"浏览器没报告剩余空间，先放开上一集的链接";try{if(q.mergeWhy&&msg.indexOf(q.mergeWhy)<0)msg+=" ｜ "+q.mergeWhy}catch(_){}st.textContent=" "+msg}}catch(_){}try{q.rel()}catch(_){}try{a.querySelectorAll('a[href^="blob:"]').forEach(el=>{el.removeAttribute("href");el.textContent="链接已放开，若没保存成功请再下一次"})}catch(_){}}}if(n>0&&!streamOnly){try{let k="bilibili_helper_nomerge",m=JSON.parse(sessionStorage.getItem(k)||"{}");m[o]=1;let b=String(o||"").replace(/^\d{3}_/,"");if(b&&b!==o)m[b]=1;sessionStorage.setItem(k,JSON.stringify(m));await qSave(localStorage,k,m,o)}catch(_){}}let heap=globalThis.performance&&globalThis.performance.memory,heldBytes=0;for(let hi=0;hi<got.length;hi++){let hg=got[hi];if(hg instanceof Uint8Array)heldBytes+=hg.byteLength;else if(typeof Blob=="function"&&hg instanceof Blob)heldBytes+=hg.size||0}let nextBytes=d[n]&&d[n].size||0,heapTight=!!(heap&&heap.jsHeapSizeLimit&&heap.usedJSHeapSize+(n>0?heldBytes+nextBytes*2:0)>heap.jsHeapSizeLimit*0.7),blind=!(heap&&heap.jsHeapSizeLimit)&&(heldBytes+nextBytes)*2>(q.holdMax||128*1024*1024);if(!streamOnly&&n>0&&got.length&&(heapTight||blind)){streamOnly=!0;if(!q.mergeWhy)q.mergeWhy=blind?(heldBytes>(q.holdMax||128*1024*1024)?"浏览器不报告剩余空间，这一份已经较大，先保存再下另一份":"浏览器不报告剩余空间，再留一份合并结果会放不下，先保存这一份再下另一份"):"页面已经比较满，先保存这一份再下另一份";for(let gi=0;gi<got.length;gi++){if(got[gi])await a0(got[gi],o+(gi===0?"_音频.m4a":"_视频.mp4"),a);got[gi]=null}got.length=0}let{url:N,size:t}=d[n],c=t,l=e?`${n===0?"音频":"视频"}`:`分段${n+1}`,p=document.createElement("li"),bT=document.createElement("span"),bR=document.createElement("span"),bRi=document.createElement("i");bR.className="b-bar",bR.appendChild(bRi),p.appendChild(bT),p.appendChild(bR),a.appendChild(p);q.spillName=o+(n===0?"_音频.m4a":"_视频.mp4"),q.partialName=bxPk(q.spillName);o0.resumeFrom=q.partial&&q.partial.name===q.partialName?(q.partial.bytes||0):0;let m,asked=!1;for(;;){q.spillTo=q.dir&&q.dir.getFileHandle?async()=>{let sn=q.spillName||q.partialName;let h=await q.dir.getFileHandle(sn,{create:!0});let w=await h.createWritable(o0.resumeFrom>0?{keepExistingData:!0}:{});if(o0.resumeFrom>0&&w.seek)await w.seek(o0.resumeFrom);if(o0.resumeFrom>0&&w.truncate)await w.truncate(o0.resumeFrom);return w}:null;try{m=await o0(N,t,(s,b,phase)=>{try{if(streamOnly&&q.mergeWhy&&i&&i.querySelector){let st=i.querySelector(".b-st");if(st)st.textContent=" "+q.mergeWhy}}catch(_){}if(phase){bT.textContent=`${l} ${phase}`;return}let g=b?Math.ceil(s/b*100):0;bT.textContent=`${l} (${C(c||t)}) ${streamOnly?(q.mergeWhy?q.mergeWhy+" - ":"这次分开保存 - "):"正在下载 - "}${s}/${b||"?"}${b?" - "+g+"%":""}`,bR.classList.toggle("b-indet",!b),bRi.style.width=(b?g:0)+"%",c=b});break}catch(G){q.spillTo=null;let lostDir=G&&(G.name==="NotAllowedError"||G.name==="SecurityError");if(lostDir){q.dir=null;q.dirAsked=!1}if(asked||!(G&&(G.needDir||lostDir))||q.dir||typeof globalThis.showDirectoryPicker!="function")throw G;asked=!0;try{q.dir=await globalThis.showDirectoryPicker({mode:"readwrite"})}catch(_){q.dir=null}if(!q.dir)throw G}}q.spillTo=null;bR.classList.remove("b-indet"),bRi.style.width="100%";if(m&&m.streamed){streamOnly=!0;if(!q.mergeWhy)q.mergeWhy="这一份超过页面能放下的大小，已边下边写入文件夹";q.dirNote="已写入所选文件夹";bT.textContent=`${l} 已边下边写入文件夹`;continue}if(m&&m.noHold&&m.parts){if(!q.dir||!q.dir.getFileHandle){q.dirAsked=!1;throw new Error("这一份页面里留不住一整块，请先选择文件夹再重试")}streamOnly=!0;if(!q.mergeWhy)q.mergeWhy="这一份太大，已按小块写入文件夹";if(got.length){for(let gi=0;gi<got.length;gi++){if(got[gi])await a0(got[gi],o+(gi===0?"_音频.m4a":"_视频.mp4"),a);got[gi]=null}got.length=0}let ph=await q.dir.getFileHandle(o+(n===0?"_音频.m4a":"_视频.mp4"),{create:!0}),pw=await ph.createWritable();for(let pi=0;pi<m.parts.length;pi++){await pw.write(m.parts[pi]);m.parts[pi]=null}await pw.close();q.dirNote="已写入所选文件夹";bT.textContent=`${l} 已按小块写入文件夹`;continue}if(m&&m.noHold){streamOnly=!0;if(!q.mergeWhy)q.mergeWhy="这一份太大，页面里留不住一整块，已直接保存";if(got.length){for(let gi=0;gi<got.length;gi++){if(got[gi])await a0(got[gi],o+(gi===0?"_音频.m4a":"_视频.mp4"),a);got[gi]=null}got.length=0}bT.textContent=`${l} 已分开保存`;await a0(m.blob,o+(n===0?"_音频.m4a":"_视频.mp4"),a);continue}let cap=q.jsMergeMax||1200*1024*1024,bytes=m.byteLength||m.size||0,rest=0,knownRest=n<d.length-1;for(let j=n+1;j<d.length;j++){let sz=d[j]&&d[j].size||0;if(!sz)knownRest=!1;rest+=sz}if(!streamOnly&&knownRest&&bytes+rest>cap){streamOnly=!0;q.mergeWhy="两份加起来太大，不能同时放在页面里"}if(!streamOnly&&!knownRest&&bytes>cap/2){streamOnly=!0;q.mergeWhy="这一份已经很大且下一份体积未知，不能再同时放下另一份"}if(streamOnly&&got.length){for(let gi=0;gi<got.length;gi++){if(got[gi])await a0(got[gi],o+(gi===0?"_音频.m4a":"_视频.mp4"),a);got[gi]=null}got.length=0}if(streamOnly){bT.textContent=`${l} 已分开保存`;await a0(m,o+(n===0?"_音频.m4a":"_视频.mp4"),a);continue}bT.textContent=`${l} (${C(c)}) ${n<d.length-1?"已下载完成，正在下另一份":((q.dir&&q.dir.getFileHandle)||(navigator.storage&&navigator.storage.getDirectory)?"已下载完成，正在写入，不再整份放在页面里":"已下载完成，正在合并，若页面卡住请点重试，重试会分开保存")}`,got.push(m)}if(streamOnly){if(!q.mergeWhy)q.mergeWhy="两份加起来太大，不能同时放在页面里";q.mergeNote="已分开保存音视频";if(q.mergeWhy)q.mergeNote+="（"+q.mergeWhy+"）";try{q.mergeSaves=[...a.querySelectorAll("a[download]")].map(el=>({href:el.getAttribute("href"),name:el.getAttribute("download")}))}catch(_){q.mergeSaves=[]}try{typeof v=="function"&&v(q.mergeWhy||"两份加起来太大，下完一份就保存，不再同时放在页面里")}catch(_){}return}let[N,t]=got;q.mergeWhy="";let split=async msg=>{q.noMerge=q.noMerge||{};q.noMerge[o]=1;try{let k="bilibili_helper_nomerge",m=JSON.parse(sessionStorage.getItem(k)||"{}");m[o]=1;let b=String(o||"").replace(/^\d{3}_/,"");if(b&&b!==o)m[b]=1;sessionStorage.setItem(k,JSON.stringify(m));await qSave(localStorage,k,m,o)}catch(_){}a.innerHTML=esc(msg);await a0(t,o+"_视频.mp4",a);await new Promise(x=>setTimeout(x,q.splitGap==null?800:q.splitGap));await a0(N,o+"_音频.m4a",a);q.mergeNote="已分开保存音视频";if(q.mergeWhy)q.mergeNote+="（"+q.mergeWhy+"）";try{q.mergeSaves=[...a.querySelectorAll("a[download]")].map(el=>({href:el.getAttribute("href"),name:el.getAttribute("download")}))}catch(_){q.mergeSaves=[]}try{typeof v=="function"&&v(msg)}catch(_){}};try{let sum=(N&&N.size||0)+(t&&t.size||0);let triedQm=!1;let heap2=globalThis.performance&&globalThis.performance.memory,heldNow=(N&&(N.byteLength||(typeof Blob=="function"&&N instanceof Blob&&N.size)||0))+(t&&(t.byteLength||(typeof Blob=="function"&&t instanceof Blob&&t.size)||0)),reserve=heldNow*4,heapTight=!!(heap2&&heap2.jsHeapSizeLimit&&heap2.usedJSHeapSize+reserve>heap2.jsHeapSizeLimit*0.7),blind2=!(heap2&&heap2.jsHeapSizeLimit)&&reserve>(q.holdMax||128*1024*1024);if((heapTight||blind2)&&N&&t){if(!q.mergeWhy)q.mergeWhy=blind2?"浏览器不报告剩余空间，两份加起来已经较大，改为分开保存":"页面已经比较满，改为分开保存，不再把两份放在一起";await split(q.mergeWhy);return}if(sum<=(q.jsMergeMax||1200*1024*1024)&&t&&N&&(t instanceof Uint8Array||t.arrayBuffer)&&(N instanceof Uint8Array||N.arrayBuffer)){triedQm=!0;let videoU=null,audioU=null,heavy=sum>(q.wasmSkip||400*1024*1024);try{let k0="bilibili_helper_nomerge",m0=JSON.parse(sessionStorage.getItem(k0)||"{}");m0[o]=1;let b0=String(o||"").replace(/^\d{3}_/,"");if(b0&&b0!==o)m0[b0]=1;try{let sk=JSON.parse(sessionStorage.getItem("bilibili_helper_nomerge_skip")||"{}");try{sk=Object.assign(sk,JSON.parse(localStorage.getItem("bilibili_helper_nomerge_skip")||"{}"))}catch(_){}delete sk[o];if(b0!==o)delete sk[b0];try{sessionStorage.setItem("bilibili_helper_nomerge_skip",JSON.stringify(sk))}catch(_){}try{localStorage.setItem("bilibili_helper_nomerge_skip",JSON.stringify(sk))}catch(_){}try{document.cookie="bhnmskip=;path=/;max-age=0"}catch(_){}try{q.skipLeft="";window.postMessage({source:"bilibili-helper-nmskip",text:""},"*")}catch(_){}}catch(_){}sessionStorage.setItem(k0,JSON.stringify(m0));await qSave(localStorage,k0,m0,o)}catch(_){}try{videoU=t instanceof Uint8Array?t:new Uint8Array(await t.arrayBuffer()),audioU=N instanceof Uint8Array?N:new Uint8Array(await N.arrayBuffer());t=null,N=null;qM.wantParts=!!(q.dir&&q.dir.getFileHandle)||!!(navigator.storage&&navigator.storage.getDirectory);qM.deferBlob=!qM.wantParts;let jm=qM(videoU,audioU);qM.wantParts=!1;qM.deferBlob=!1;let say=t=>{try{if(a){let ep=a.querySelector&&a.querySelector(".b-ep");if(ep){let line=a.querySelector(".b-st");if(!line){line=document.createElement("span");line.className="b-st";a.appendChild(line)}line.textContent=" "+t}else a.textContent=t}}catch(_){if(a)a.textContent=t}try{if(typeof bx0!="undefined"&&bx0&&bx0.cancel)return;let st=document.getElementById("batch-status");if(st){let msg=String(t||"");try{if(q.mergeWhy&&msg.indexOf(q.mergeWhy)<0&&msg.indexOf(" ｜ ")<0)msg=(msg.trim()?msg.trim()+" ｜ ":"")+q.mergeWhy}catch(_){}st.textContent=" "+msg;if(typeof bx0!="undefined"&&bx0)bx0.lastStatus=st.textContent}}catch(_){}};if(jm&&jm.hold){say("正在挪开原件，若卡住请点重试，重试会分开保存");let cut=jm.vCut||jm.parts.length,take=(from,to)=>{let out=[],plan=[];for(let i=from;i<to;i++){let p=jm.parts[i];if(!(p&&p.buffer&&typeof p.buffer.transfer==="function")){out.push(p&&p.slice?p.slice():new Uint8Array(p));continue}let slot=null;for(let g of plan)if(g.buf===p.buffer)slot=g;if(!slot){slot={buf:p.buffer,at:[]};plan.push(slot)}slot.at.push({n:out.length,off:p.byteOffset,len:p.byteLength});out.push(null)}for(let slot of plan){let moved;try{moved=slot.buf.transfer()}catch(_){moved=null}for(let rec of slot.at)if(moved)out[rec.n]=new Uint8Array(moved,rec.off,rec.len);else{let p=jm.parts[from+rec.n];out[rec.n]=p.slice?p.slice():new Uint8Array(p)}}return out};let owned=take(0,cut);videoU=null;await new Promise(r=>setTimeout(r,0));owned=owned.concat(take(cut,jm.parts.length));jm=null;audioU=null;say("原件已放开，正在逐段做成文件，若卡住请点重试，重试会分开保存");await new Promise(r=>setTimeout(r,0));try{if(typeof ReadableStream==="function"&&typeof Response==="function"){let made=0,kept=[],i=0,sent=0,stream=new ReadableStream({async pull(c){if(i>=owned.length){c.close();return}made=i;let p=owned[i],n=p&&(p.byteLength||p.size)||0,m=performance&&performance.memory,stop=()=>{say("页面已经较满，这一段停下，点重试会分开保存");throw new Error("out of memory")};if(i&&i%8===0)await new Promise(r=>setTimeout(r,0));if(m&&m.jsHeapSizeLimit){if(i===0&&m.usedJSHeapSize>m.jsHeapSizeLimit*0.65)stop();if(m.usedJSHeapSize>m.jsHeapSizeLimit*0.6&&i>0)stop();if(m.usedJSHeapSize+n>m.jsHeapSizeLimit*0.7)stop()}else{let raw=q&&q.mergeHold!=null?q.mergeHold:q&&q.holdMax!=null?q.holdMax:null,cap=raw==null?8*1024*1024:raw/16;if(sent+n>cap)stop();if(raw==null&&sent+n>4*1024*1024)stop()}say("正在逐段做成文件 "+(i+1)+"/"+owned.length+"，若卡住请点重试，重试会分开保存");if(i>=cut)kept.push(p);if(i>=cut){let m2=performance&&performance.memory;if(m2&&m2.jsHeapSizeLimit&&m2.usedJSHeapSize>m2.jsHeapSizeLimit*0.5){kept.length=0;let shared=!1;for(let j=i+1;j<owned.length;j++)if(owned[j]&&p&&owned[j].buffer===p.buffer)shared=!0;if(!shared)try{if(p&&p.buffer&&typeof p.buffer.transfer==="function"){let off=p.byteOffset||0,len=p.byteLength||p.length,nb=p.buffer.transfer();p=new Uint8Array(nb,off,len)}}catch(_){}}}sent+=n;owned[i]=null;i++;if(i===cut)say("视频段已放开，正在送音频");c.enqueue(p)}});let disk=null;try{if(navigator.storage&&navigator.storage.getDirectory){let root=await navigator.storage.getDirectory();try{if(root&&typeof root.values==="function"){let it=root.values(),rs=await it.next();for(;!rs.done;rs=await it.next()){let hh=rs.value;if(hh&&hh.name&&/^bh[0-9a-z]+\.mp4$/.test(hh.name))try{let ff=await hh.getFile();if(Date.now()-(ff.lastModified||0)>6e5){let pr=root.removeEntry(hh.name);if(pr&&pr.catch)pr.catch(()=>{})}}catch(_){}}}}catch(_){}let nm="bh"+Math.random().toString(36).slice(2)+".mp4",fh=await root.getFileHandle(nm,{create:!0}),w=await fh.createWritable();if(w&&typeof w.getWriter!=="function"&&typeof w.write==="function"&&typeof WritableStream==="function"){let raw=w;w=new WritableStream({write(ch){return raw.write(ch)},close(){return raw.close&&raw.close()}})}if(w&&typeof w.getWriter==="function"){try{await stream.pipeTo(w);say("原件已放开，正在取回文件");disk=await fh.getFile()}finally{setTimeout(()=>{try{let pr=root.removeEntry(nm);pr&&pr.catch&&pr.catch(()=>{})}catch(_){}},12e4)}}else if(w&&w.close)await w.close()}}catch(_){disk=null}if(!disk){let left=0;for(let oi=0;oi<owned.length;oi++){let oz=owned[oi];left+=oz&&(oz.byteLength||oz.size)||0}let m4=performance&&performance.memory;if((m4&&m4.jsHeapSizeLimit&&m4.usedJSHeapSize>m4.jsHeapSizeLimit*0.5)||left>4*1024*1024)throw new Error("out of memory")}jm=disk||await new Response(stream,{headers:{"Content-Type":"video/mp4"}}).blob();kept=null}else if((()=>{let left=0;for(let oi=0;oi<owned.length;oi++){let oz=owned[oi];left+=oz&&(oz.byteLength||oz.size)||0}let m5=performance&&performance.memory;return!!((m5&&m5.jsHeapSizeLimit&&m5.usedJSHeapSize>m5.jsHeapSizeLimit*0.5)||left>4*1024*1024)})())throw new Error("out of memory");else jm=new Blob(owned,{type:"video/mp4"})}catch(e){let oom=/memory access out of bounds|out of memory|allocation failed|Invalid array length|Invalid typed array length|RuntimeError|Aborted\(/i.test(String(e&&(e.message||e)));if(oom&&owned){let rest=[];if(made<=cut){for(let k=cut;k<owned.length;k++)if(owned[k])rest.push(owned[k])}else{for(let k=0;k<kept.length;k++)if(kept[k])rest.push(kept[k]);for(let k=made;k<owned.length;k++)if(owned[k])rest.push(owned[k])}kept=null;owned=null;if(rest.length){say("这一份没做成，正在把音频单独保存");try{await a0(new Blob(rest,{type:"audio/mp4"}),o+"_音频.m4a",a);q.mergeSaves=[...a.querySelectorAll("a[download]")].map(el=>({href:el.getAttribute("href"),name:el.getAttribute("download")}))}catch(_){}throw new Error("只留下了音频，点重试会再下一次")}}if(oom)qM.why="合并时页面放不下";else qM.why=qM.why||"结构未识别";jm=null;owned=null;if(oom)throw e}owned=null}else if(jm&&jm.parts){if(q.dir&&q.dir.getFileHandle){let fh=await q.dir.getFileHandle(o+".mp4",{create:!0}),w=await fh.createWritable(),cut=jm.vCut||jm.parts.length;for(let i=0;i<jm.parts.length;i++){let p=jm.parts[i];say("正在写入文件夹 "+(i+1)+"/"+jm.parts.length);await w.write(p);jm.parts[i]=null;if(i+1===cut){videoU=null;await new Promise(r=>setTimeout(r,0))}}await w.close();audioU=null;q.dirNote="已写入所选文件夹";jm={size:jm.size||1,streamed:!0}}else{try{let root=await navigator.storage.getDirectory(),nm="bh"+(Math.random().toString(36).slice(2))+".mp4",fh=await root.getFileHandle(nm,{create:!0}),w=await fh.createWritable(),cut=jm.vCut||jm.parts.length;for(let i=0;i<jm.parts.length;i++){let p=jm.parts[i];say("正在写入浏览器文件夹 "+(i+1)+"/"+jm.parts.length);await w.write(p);jm.parts[i]=null;if(i+1===cut){videoU=null;await new Promise(r=>setTimeout(r,0))}}await w.close();audioU=null;await new Promise(r=>setTimeout(r,0));say("原件已放开，正在取回文件");jm=await fh.getFile().catch(()=>null);if(!jm){await new Promise(r=>setTimeout(r,0));try{jm=await fh.getFile()}catch(_){jm=null}}if(!jm){try{q.rel()}catch(_){}say("旧链接已放开，再取一次文件");await new Promise(r=>setTimeout(r,0));try{jm=await fh.getFile()}catch(_){jm=null}}if(!jm){let op=JSON.stringify({file:nm,name:String(o||"")});q.opfsLeft=op;try{window.postMessage({source:"bilibili-helper-opfs",text:op},"*")}catch(_){}try{sessionStorage.setItem("bilibili_helper_opfs",JSON.stringify({file:nm,name:String(o||"")}));q.opfsKept=1;q.opfsFor=String(o||"");try{sessionStorage.setItem("bilibili_helper_opfs_for",q.opfsFor)}catch(_){}try{localStorage.setItem("bilibili_helper_opfs_for",q.opfsFor)}catch(_){}try{if(q.opfsFor.length<1500)document.cookie="bhopfsfor="+encodeURIComponent(q.opfsFor)+";path=/;max-age=86400"}catch(_){}try{window.postMessage({source:"bilibili-helper-opfs-for",text:q.opfsFor},"*")}catch(_){}}catch(_){try{localStorage.setItem("bilibili_helper_opfs",op);q.opfsKept=1;q.opfsFor=String(o||"");try{sessionStorage.setItem("bilibili_helper_opfs_for",q.opfsFor)}catch(_){}try{localStorage.setItem("bilibili_helper_opfs_for",q.opfsFor)}catch(_){}try{if(q.opfsFor.length<1500)document.cookie="bhopfsfor="+encodeURIComponent(q.opfsFor)+";path=/;max-age=86400"}catch(_){}try{window.postMessage({source:"bilibili-helper-opfs-for",text:q.opfsFor},"*")}catch(_){}}catch(_){}}try{localStorage.setItem("bilibili_helper_opfs",op);q.opfsKept=1;q.opfsFor=String(o||"");try{sessionStorage.setItem("bilibili_helper_opfs_for",q.opfsFor)}catch(_){}try{localStorage.setItem("bilibili_helper_opfs_for",q.opfsFor)}catch(_){}try{if(q.opfsFor.length<1500)document.cookie="bhopfsfor="+encodeURIComponent(q.opfsFor)+";path=/;max-age=86400"}catch(_){}try{window.postMessage({source:"bilibili-helper-opfs-for",text:q.opfsFor},"*")}catch(_){}}catch(_){}try{if(op.length<3500)document.cookie="bhopfs="+encodeURIComponent(op)+";path=/;max-age=86400"}catch(_){}try{await new Promise(resolve=>{let done=!1,fin=()=>{if(done)return;done=!0;resolve()};setTimeout(fin,1500);try{let req=indexedDB.open("bilibili_helper_opfs",1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains("n"))db.createObjectStore("n")};req.onerror=fin;req.onsuccess=()=>{try{let tx=req.result.transaction("n","readwrite");tx.objectStore("n").put(op,"opfs");tx.oncomplete=()=>{q.opfsKept=1;q.opfsFor=String(o||"");try{sessionStorage.setItem("bilibili_helper_opfs_for",q.opfsFor)}catch(_){}try{localStorage.setItem("bilibili_helper_opfs_for",q.opfsFor)}catch(_){}try{if(q.opfsFor.length<1500)document.cookie="bhopfsfor="+encodeURIComponent(q.opfsFor)+";path=/;max-age=86400"}catch(_){}try{window.postMessage({source:"bilibili-helper-opfs-for",text:q.opfsFor},"*")}catch(_){};fin()};tx.onerror=fin}catch(_){fin()}}}catch(_){fin()}})}catch(_){}}if(!jm)throw new Error("out of memory");await new Promise(r=>setTimeout(r,0));setTimeout(()=>{try{let pr4=root.removeEntry(nm);pr4&&pr4.catch&&pr4.catch(()=>{})}catch(_){}},12e4)}catch(e0){if(String(e0&&(e0.message||e0))==="out of memory")throw e0;let parts=jm.parts,cut=jm.vCut||parts.length,i=0,sent=0;jm=null;try{if(!parts.some(p=>p&&((p.byteLength||0)>0||(p.size||0)>0)))throw new Error("out of memory");if(typeof ReadableStream!=="function"||typeof Response!=="function")throw new Error("no stream");let stream=new ReadableStream({async pull(c){if(i>=parts.length){c.close();return}let p=parts[i],n=p&&(p.byteLength||p.size)||0,m=performance&&performance.memory,stop=()=>{say("页面已经较满，这一段停下，点重试会分开保存");throw new Error("out of memory")};if(i&&i%8===0)await new Promise(r=>setTimeout(r,0));if(m&&m.jsHeapSizeLimit){if(i===0&&m.usedJSHeapSize>m.jsHeapSizeLimit*0.65)stop();if(m.usedJSHeapSize>m.jsHeapSizeLimit*0.6&&i>0)stop();if(m.usedJSHeapSize+n>m.jsHeapSizeLimit*0.7)stop()}else{let raw=q&&q.mergeHold!=null?q.mergeHold:q&&q.holdMax!=null?q.holdMax:null,cap=raw==null?8*1024*1024:raw/16;if(sent+n>cap)stop();if(raw==null&&sent+n>4*1024*1024)stop()}say("正在逐段做成文件 "+(i+1)+"/"+parts.length+"，若卡住请点重试，重试会分开保存");sent+=n;parts[i]=null;i++;if(i===cut){videoU=null;await new Promise(r=>setTimeout(r,0))}c.enqueue(p)}});let disk2=null,used2=!1;try{if(navigator.storage&&navigator.storage.getDirectory){let root2=await navigator.storage.getDirectory(),nm2="bh"+Math.random().toString(36).slice(2)+".mp4",fh2=await root2.getFileHandle(nm2,{create:!0}),w2=await fh2.createWritable();if(w2&&typeof w2.getWriter!=="function"&&typeof w2.write==="function"&&typeof WritableStream==="function"){let raw2=w2;w2=new WritableStream({write(ch){return raw2.write(ch)},close(){return raw2.close&&raw2.close()}})}if(w2&&typeof w2.getWriter==="function"){used2=!0;try{await stream.pipeTo(w2);disk2=await fh2.getFile()}finally{setTimeout(()=>{try{let pr2=root2.removeEntry(nm2);pr2&&pr2.catch&&pr2.catch(()=>{})}catch(_){}},12e4)}}else if(w2&&w2.close)await w2.close()}}catch(_){if(used2)throw new Error("out of memory");disk2=null}if(!disk2){let left=0;for(let pi=0;pi<parts.length;pi++){let pz=parts[pi];left+=pz&&(pz.byteLength||pz.size)||0}let m3=performance&&performance.memory;if((m3&&m3.jsHeapSizeLimit&&m3.usedJSHeapSize>m3.jsHeapSizeLimit*0.5)||left>4*1024*1024)throw new Error("out of memory")}jm=disk2||await new Response(stream,{headers:{"Content-Type":"video/mp4"}}).blob();audioU=null}catch(e){let oom=/memory access out of bounds|out of memory|allocation failed|Invalid array length|Invalid typed array length|RuntimeError|Aborted\(/i.test(String(e&&(e.message||e)));if(oom){qM.why="合并时页面放不下";throw e}if(String(e&&e.message)==="no stream")jm=new Blob(parts,{type:"video/mp4"});else jm=null}}}}if(jm&&(jm.size||jm.length)){a.innerHTML="已完成";if(!jm.streamed){videoU=null;audioU=null;await new Promise(r=>setTimeout(r,0));await a0(jm,o+".mp4",a);try{q.mergeSaves=[...a.querySelectorAll("a[download]")].map(el=>({href:el.getAttribute("href"),name:el.getAttribute("download")}))}catch(_){}}try{let k0="bilibili_helper_nomerge",m0=JSON.parse(sessionStorage.getItem(k0)||"{}");delete m0[o];let b0=String(o||"").replace(/^\d{3}_/,"");if(b0!==o){delete m0[b0];for(let k in m0)if(String(k).replace(/^\d{3}_/,"")===b0)delete m0[k]}sessionStorage.setItem(k0,JSON.stringify(m0));try{localStorage.setItem(k0,JSON.stringify(m0))}catch(_){}if(q.noMerge){delete q.noMerge[o];if(b0!==o)delete q.noMerge[b0]}}catch(_){}try{let list=qRead();try{for(let x of await qDbRead())if(x&&!list.includes(x))list.push(x)}catch(_){}list=list.filter(x=>x&&x!==o&&x!==bare&&x!=="#"+qHash(o)&&x!=="#"+qHash(bare));qPack(list,(await qDbWrite(list))?8:30);try{let mm=String(document.cookie||"").match(/(?:^|; )bhnmnow=([^;]*)/),note=mm?decodeURIComponent(mm[1]):"";if(note&&(note===o||note===bare))document.cookie="bhnmnow=;path=/;max-age=0";let raw=String(document.cookie||""),re=/(?:^|; )(bhx[^=]*)=([^;]*)/g,xm;while(xm=re.exec(raw)){let xn="";try{xn=decodeURIComponent(xm[2])}catch(_){}if(xn===o||xn===bare)document.cookie=xm[1]+"=;path=/;max-age=0"}}catch(_){}}catch(_){}try{typeof v=="function"&&v("已在页面内合并音视频，未使用 ffmpeg")}catch(_){}return}t=videoU,N=audioU;if(heavy){await split("这一集页面内合并不了（"+(qM.why||"结构未识别")+"），改为分开保存，不再进 ffmpeg…");return}try{qM.why&&typeof v=="function"&&v("页面内合并跳过："+qM.why)}catch(_){}}catch(e){qM.wantParts=!1;if(videoU)t=videoU;if(audioU)N=audioU;let oom=/allocation failed|Invalid array length|Invalid typed array length|out of memory|memory access out of bounds|RuntimeError|Aborted\(/i.test(String(e&&e.message||e)),live=b=>!!(b&&(b.byteLength>0||b.size>0));if(oom&&live(N)&&live(t)){q.mergeWhy="合并时页面放不下，改为分开保存";await split(q.mergeWhy);return}if(oom&&(live(N)||live(t))){let which=live(N)&&!live(t)?"音频":"视频";say("这一份没做成，正在把"+which+"单独保存");try{await a0(which==="音频"?N:t,o+(which==="音频"?"_音频.m4a":"_视频.mp4"),a);q.mergeSaves=[...a.querySelectorAll("a[download]")].map(el=>({href:el.getAttribute("href"),name:el.getAttribute("download")}))}catch(_){}throw new Error("只留下了"+which+"，点重试会再下一次")}if(oom&&q.opfsKept){let err=new Error("合并时没放进页面，点重试会再取刚才留下的那份");err.opfsKept=1;throw err}if(oom)throw new Error("合并时页面放不下，点重试会分开保存");if(heavy){if(live(N)&&live(t)){await split("页面内合并未完成，改为分开保存，不再进 ffmpeg…");return}}try{typeof v=="function"&&v("页面内合并未使用，改走原流程")}catch(_){}}}if(sum>(q.mergeMax||700*1024*1024)){await split("这一集 "+C(sum)+" 超过浏览器合并上限（700MB），改为分开保存音视频…");return}if(sum>(q.wasmSkip||400*1024*1024)){if(N&&t){await split("这一集超过 400MB，不再进 ffmpeg，改为分开保存音视频…");return}a.innerHTML=" ✘ 这一集太大，页面里留不住";throw new Error("这一集太大，页面里留不住")}if(typeof bx0!="undefined"&&bx0&&bx0.running&&bx0.cancel)throw new Error("已取消");if(q.noWasm){if(N&&t){await split("上次这里把浏览器撑住了，这次分开保存，不再进 ffmpeg…");return}throw new Error("上次合并失败，这次没有拿到音视频")}if(!q.useWasm){if(N&&t){q.mergeWhy=triedQm&&typeof qM!="undefined"?(qM.why||""):"";await split("这一集不进 ffmpeg，改为分开保存音视频"+(q.mergeWhy?"（"+q.mergeWhy+"）":"")+"…");return}a.innerHTML=" ✘ 没有可保存的音视频";throw new Error("没有可保存的音视频")}a.innerHTML="合并中，所需时间取决于视频大小...<span class=\"b-bar b-indet\"><i></i></span>";q.mergeEl=a;let{baseUrl:n}=F(),[c,l]=await _0(n,N,t);a.innerHTML="已完成",await a0(c,o+".mp4",a);try{q.mergeSaves=[...a.querySelectorAll("a[download]")].map(el=>({href:el.getAttribute("href"),name:el.getAttribute("download")}))}catch(_){}l(),c=null}catch(G){let Gm=String(G&&(G.message||G));if(/memory access out of bounds|out of memory|RuntimeError|Aborted\(|allocation failed|Invalid array length|Invalid typed array length/.test(Gm)){if(N&&t){q.mergeWhy="合并内存不足，不再继续";await split(q.mergeWhy);return}throw new Error("合并内存不足，点重试会分开保存，不再进 ffmpeg")}if(N&&t){await split("合并失败（"+Gm.slice(0,80)+"）改为分开保存音视频…");return}a.innerHTML=" ✘ "+esc(Gm);throw Object.assign(G,{message:Gm})}finally{N=null,t=null}}catch(G){if(q.mergeNote)return;let Gm=String(G.message||G);a.innerHTML=" ✘ "+esc(Gm);throw G}finally{q.mergeEl=null,i.classList.remove("disabled")}};window.addEventListener("beforeunload",async()=>{await Promise.all([...Array.from(q.ffmpegUsedFiles).map(e=>(q.ffmpegInstance?q.ffmpegInstance.deleteFile(e):Promise.resolve()).catch(i=>(f(i),Promise.resolve()))),...Array.from(q.blobUrls).map(e=>{try{URL.revokeObjectURL(e)}catch(i){f(i)}return Promise.resolve()}),new Promise(e=>{try{q.ffmpegInstance.terminate()}catch(i){f(i)}e()})])},!0);var r0=(e,i,d)=>{let o={current:!1};setTimeout(()=>{o.current||d()},3e3),window.XMLHttpRequest=class extends i{constructor(){super(),this.addEventListener("load",()=>{if(this.responseURL.includes("/playurl")){let r=new URLSearchParams(this.responseURL),N=r.get("avid"),t=r.get("cid"),n=r.get("bvid"),c=r.get("ep_id"),l={};try{l=JSON.parse(this.responseText)}catch(__){}let p=l&&(l.result?l.result.video_info||l.result:l.data);if(!p)return;p.avid=+N,p.cid=+t,p.bvid=n?+n:void 0,p.ep_id=c?+c:void 0,f("视频信息:",p),e(p),o.current=!0}},{capture:!0,passive:!0})}}};var N0=`p,
-a,
-div,
-span,
-li,
-i,
-b,
-strong,
-input,
-button,
-label {
-  font-size: inherit;
-}
-li {
-  margin-bottom: 5px;
-}
-p {
-  margin: 0;
-  line-height: 1.5;
-}
-h1 {
-  font-size: 20px;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
-h3 {
-  font-size: 16px;
-  margin: 1em 0;
-}
-#title {
-  font-size: 16px;
-  font-weight: normal;
-}
-#content {
-  display: flex;
-  width: 100%;
-  font-size: 14px;
-  position: relative;
-}
-a {
-  color: #00a1d6 !important;
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
-}
-a.disabled {
-  color: #666 !important;
-}
-a.disabled:hover {
-  text-decoration: none;
-  cursor: not-allowed;
-}
-#side-bar {
-  flex: 3;
-  padding: 20px;
-  border-right: 1px solid #ccc;
-  margin-right: -1px;
-}
-#main {
-  flex: 1;
-  padding: 20px;
-  border-left: 1px solid #ccc;
+(() => {
+'use strict';
+// bilibili哔哩哔哩下载助手 v4.0.0 — Generated by scripts/build.mjs (source in src/)
+const __APP_VERSION__ = "4.0.0";
+const __BH_TEST_PROBE__ = false;
+const __modules = Object.create(null);
+const __cache = Object.create(null);
+function __define(id, factory) { __modules[id] = factory; }
+function __require(id) {
+  if (__cache[id]) return __cache[id].exports;
+  const factory = __modules[id];
+  if (!factory) throw new Error("Missing bundled module: " + id);
+  const mod = { exports: {} };
+  __cache[id] = mod;
+  factory(mod.exports, __require, mod);
+  return mod.exports;
 }
 
-.donate {
-  border-top: 1px solid #ccc;
-  padding-top: 10px;
-}
-.setting-item {
-  margin-bottom: 8px;
-}
-.setting-item .label {
-  font-weight: bold;
-  width: 6em;
-  display: inline-block;
-  text-align: right;
-}
-.desc {
-  padding-left: 6em;
-}
-#actions {
-  position: absolute;
-  right: 0;
-  top: 0;
-}
-.btn-large {
-  border: 0 none;
-  background: #f45a8d;
-  border-radius: 6px;
-  color: #fff;
-  padding: 10px 20px;
-}
-#toggle {
-  border-radius: 0 0 0 6px;
-  outline: none;
-  cursor: pointer;
-}
-.hide #side-bar {
-  display: none;
-}
-.hide #main {
-  display: none;
-}
-.hide #toggle {
-  border-radius: 6px 0 0 0;
-}
-.hide #actions {
-  position: static;
-}
+// --- module: shared/constants.js ---
+__define("shared/constants.js", (exports, __require, module) => {
+// 核心共享常量（seed、content-script、popup 共用单一真源）
 
-a.btn {
-  border: 0 none;
-  background: #f45a8d;
-  text-decoration: none !important;
-  color: #fff !important;
-  border-radius: 3px;
-  padding: 5px 10px;
-  display: inline-block;
-}
-.settings {
-  border-left: 5px solid #ccc;
-  background: #eee;
-  padding: 16px 16px 8px 0;
-}
-.size {
-  margin: 0 5px;
-}
-#bilibliHelperLogs {
-  margin-top: 10px;
-  max-width: 600px;
-  max-height: 400px;
-  overflow: auto;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  padding: 10px;
-  line-height: 1.2;
-  background: rgb(50, 50, 50);
-  color: rgb(154, 180, 90);
-  white-space: normal;
-  word-break: break-all;
-  word-wrap: break-word;
-  font-size: 12px;
-}
-:focus-visible{outline: 2px solid #00a1d6;outline-offset: 2px}
-#content{transition: opacity .22s ease, transform .22s ease}
-.hide #content{opacity: 0;pointer-events: none}
-#durls{max-height: 220px;overflow: auto;margin-top: 4px}
-#batch-progress{max-height: 280px;overflow-y: auto;margin-top: 4px;padding-left: 18px}
-#batch-progress li.b-fail{background: #fdf0f0}
-#batch-progress li.b-ok{background: #f2fbf6}
-#batch-progress li.b-cur{background: #eef6ff;outline: 2px solid #7cc4e8;outline-offset: -2px;animation: b-cur 1.6s ease-in-out infinite}
-@keyframes b-cur{0%,100%{background:#eef6ff}50%{background:#e2efff}}
-#batch-status{display: block;font-size: 13px;padding: 4px 8px;background: #f7f9fa;border-radius: 4px;margin-top: 4px;min-height: 1em}
-#up-integrity{margin-top: 4px;font-size: 12px}
-#up-integrity>span{display: inline-block;background: #f0f6fa;padding: 3px 8px;border-radius: 4px;color: #33404c}
-.hide #toggle{font-size: 11px;padding: 4px 8px;border-radius: 6px 0 0 6px}
-#durls li, #batch-progress li{transition: background .15s ease;border-radius: 4px;padding: 2px 4px;animation: b-fade .25s ease}
-#durls li:hover, #batch-progress li:hover{background: #f7f9fa}
-@keyframes b-fade{from{opacity: 0;transform: translateY(2px)}to{opacity: 1;transform: none}}
-.progress{font-size: 12px;color: #5b6b7b}
-.b-ep{display: inline-block;max-width: 58ch;vertical-align: bottom;overflow: hidden;text-overflow: ellipsis;white-space: nowrap}
-.b-idx{display: inline-block;min-width: 7ch;text-align: right;color: #8a939b;font-variant-numeric: tabular-nums;margin-right: 6px;vertical-align: bottom}
-.b-st{display: inline-block;margin-left: 8px;font-size: 12px}
-.b-ok{color: #2ba471}
-.b-fail{color: #e35d5d}
-.b-skip{color: #b58500}
-.b-bar{position: relative;display: block;height: 4px;background: #e8e8ea;border-radius: 2px;overflow: hidden;margin-top: 3px;min-width: 160px}
-.b-bar>i{position: absolute;left: 0;top: 0;bottom: 0;width: 0;background: #f45a8d;transition: width .3s ease;border-radius: 2px}
-.b-bar.b-indet>i{width: 35%!important;animation: b-indet 1.1s ease-in-out infinite}
-@keyframes b-indet{0%{left: -40%}100%{left: 105%}}
-.b-running{opacity: .75;cursor: progress;pointer-events: none}
-.b-celebrate{animation: b-pulse .7s ease;color: #2ba471}
-@keyframes b-pulse{0%{transform: scale(1.08)}100%{transform: scale(1)}}
-@media (prefers-reduced-motion: reduce){#batch-progress li.b-cur,.b-celebrate{animation: none}#durls li,#batch-progress li{animation: none;transition: none}.b-bar>i{transition: none}.b-bar.b-indet>i{animation: none}}
-a.btn, .btn-large, .btn-ghost{transition: filter .15s ease, border-color .15s ease, color .15s ease}
-.btn-large:hover{filter: brightness(1.1)}
-.btn-large:active{filter: brightness(.95)}
-.btn-ghost{background: #fff;border: 1px solid #ccc;color: #5b6b7b;border-radius: 3px;padding: 6px 12px;cursor: pointer}
-.btn-ghost:hover{border-color: #f45a8d;color: #f45a8d}
-.beg{margin-top: 14px;font-size: 12px;color: #8a939b}
-#title{word-break: break-all}
-@media (max-width: 900px){#side-bar{display: none}#main{flex: 1;border-left: 0;margin-left: 0;padding: 14px 16px}}
-.b-copy{margin-left: 8px;font-size: 12px;cursor: pointer}
-`;var n0=`<h1 style="margin-top: 0;">B站下载助手</h1>
-<div class="settings">
-  <div class="setting-item">
-    <span class="label">清晰度：</span>
-    <span>请在页面中B站自己的播放器内切换清晰度</span>
-  </div>
-  <div class="setting-item">
-    <span class="label">下载模式：</span>
-    <label><input id="setting-download-mode-advanced" checked name="setting-download-mode" type="radio" /> 高级</label>
-    <label><input id="setting-download-mode-normal" name="setting-download-mode" type="radio" /> 兼容</label>
-    <p class="desc">高级模式支持自动重命名和合并下载，但会占用较大的系统运行内存<br />兼容模式直接使用浏览器的默认下载，资源占用很小，但不支持自动重命名和合并下载</p>
-  </div>
-  <div class="setting-item" id="setting-advanced">
-    <span class="label">合并下载：</span>
-    <label><input id="setting-merge-on" checked name="setting-merge" type="radio"> 开</label>
-    <label><input id="setting-merge-off" name="setting-merge" type="radio"> 关</label>
-    <p class="desc">高级模式下载过程中请<strong style="color: red;">不要</strong>刷新或关闭页面，也<strong
-        style="color: red;">不要</strong>切换分集和清晰度</p>
-  </div>
-</div>`;var l0=({title:e,code:i,message:d,quality:o,dash:a,durl:r})=>{if(i!==E.OK)return`<strong>${esc(d)}</strong>`;let N=o?`[${esc(o)}] `:"";return a||r?`${N}<strong>${esc(e)}</strong> 的下载地址：`:`<strong>出错了:( ${esc(d||"无可用下载链接（可能该视频无音视频流或接口未返回 dash/durl），请尝试切换清晰度或稍候重试")}</strong>`},L=({title:e,code:i,dash:d,durl:o})=>{if(i!==E.OK)return"";let a=!!d,r=[];if(a?r=[{url:d.audio.base_url,size:d.audio.size},{url:d.video.base_url,size:d.video.size}]:r=o||[],!M())return r.map((N,t)=>{let n=a?`${e}_${t===0?"音频":"视频"}`:`${e}_分段${t+1}`,c=a?`${t===0?"音频":"视频"}`:`分段${t+1}`;return`
-          <li>
-            <a title="${esc(n)}" download="${esc(n)}${bxExt(N.url)}" href="${/^https?:\/\//i.test(String(N.url||""))?esc(N.url):"#nogo"}">${esc(c)}（请点右键选择链接另存为，直接点击无法下载）</a>
-            <span class="size">(${C(N.size)})</span>
-          </li>
-        `}).join("");if(M()&&(!k()||!a))return r.map((N,t)=>{let n=encodeURIComponent(JSON.stringify(N)),c=a?`${e}_${t===0?"音频":"视频"}`:`${e}_分段${t+1}`,l=a?`${t===0?"音频":"视频"}`:`分段${t+1}`;return`
-          <li>
-            <a role="button" title="${esc(c)}" mode="advanced" merge="off" href="#nogo" durl="${n}">${esc(l)}</a>
-            <span class="size">(${C(N.size)})</span>
-            <span durl="${n}" class="progress"></span>
-          </li>
-        `}).join("");if(M()&&a&&k()){let N=encodeURIComponent(JSON.stringify(r)),t=0;return r.forEach(n=>t+=n.size),`
-      <li>
-        <a role="button" title="${esc(e)}" durls="${N}" mode="advanced" type="${a?"a+v":"v"}" merge="on" href="#nogo">合并下载</a>
-        <span class="size">(共${C(t)})</span>
-        <ul style="margin-top: 8px;" durls="${N}" class="progress"></ul>
-      </li>
-    `}},J0=e=>{let i=e.getElementById("notice-frame");if(!i)return;i.onload=()=>{i.contentWindow.postMessage({action:"getHeight"},"https://csser.top");let d=F();i.contentWindow.postMessage({action:"setVersion",version:{name:d.version,code:parseInt(d.version.replace(/\./g,""),10)}},"https://csser.top"),i.contentWindow.postMessage({action:"setTheme",theme:"null"},"https://csser.top")},window.addEventListener("message",d=>{if(d.origin==="https://csser.top"&&d.data&&d.data.action==="reportHeight"&&(i.style.height=d.data.height+10+"px"),d.origin==="https://csser.top"&&d.data&&d.data.action===("show"+"BilibilihelperindooorsmanNoticeDialog")){let o=d.data.notices;o&&o.length>0&&o.forEach(a=>{})}}),i.src=`https://csser.top/bilibili/notice.html?t=${Date.now()}`,window.addEventListener("resize",()=>{i.contentWindow.postMessage({action:"getHeight"},"https://csser.top")})},Z0=e=>{let i=e.getElementById("setting-download-mode-advanced"),d=e.getElementById("setting-download-mode-normal"),o=e.getElementById("setting-merge-on"),a=e.getElementById("setting-merge-off"),r=e.getElementById("setting-advanced"),N=e.getElementById("durls"),t=e.getElementById("toggle"),n=e.getElementById("actions"),c=e.getElementById("content"),l=document.getElementById(B),p=()=>{i.disabled=!0,d.disabled=!0,o.disabled=!0,a.disabled=!0},m=()=>{i.disabled=!1,d.disabled=!1,o.disabled=!1,a.disabled=!1};M()?(i.checked=!0,d.checked=!1,r.style.display="block"):(i.checked=!1,d.checked=!0,r.style.display="none"),k()?(o.checked=!0,a.checked=!1):(o.checked=!1,a.checked=!0);let s=()=>{e.buildDownloadLinks()};i.addEventListener("change",()=>{i.checked?(setLS("bilibili_helper_download_mode","advanced"),r.style.display="block"):(setLS("bilibili_helper_download_mode","normal"),r.style.display="none"),s()}),d.addEventListener("change",()=>{d.checked?(setLS("bilibili_helper_download_mode","normal"),r.style.display="none"):(setLS("bilibili_helper_download_mode","advanced"),r.style.display="block"),s()}),o.addEventListener("change",()=>{setLS("bilibili_helper_merge_mode",o.checked?"on":"off"),s()}),a.addEventListener("change",()=>{setLS("bilibili_helper_merge_mode",a.checked?"off":"on"),s()}),N.addEventListener("pointerdown",b=>{if(b.button)return;let g=b.target;while(g&&g!==N&&!(g.getAttribute&&g.getAttribute("mode")==="advanced"))g=g.parentElement;if(!(g&&g.getAttribute&&g.getAttribute("mode")==="advanced")||g.classList&&g.classList.contains("disabled")||q.oneId)return;let id=Math.random().toString(36).slice(2);try{document.cookie="bhx"+id+"="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}q.oneId=id;q.oneHeld=id});N.addEventListener("pointerup",b=>{let g=b.target;while(g&&g!==N&&!(g.getAttribute&&g.getAttribute("mode")==="advanced"))g=g.parentElement;if(g&&g.getAttribute&&g.getAttribute("mode")==="advanced")return;if(!q.oneHeld)return;try{document.cookie="bhx"+q.oneHeld+"=;path=/;max-age=0"}catch(_){}q.oneId="";q.oneHeld=""});N.addEventListener("pointercancel",()=>{if(!q.oneHeld)return;try{document.cookie="bhx"+q.oneHeld+"=;path=/;max-age=0"}catch(_){}q.oneId="";q.oneHeld=""});N.addEventListener("click",b=>{let g=b.target;if(g.tagName.toLowerCase()==="a"&&g.getAttribute("mode")==="advanced"){if(b.preventDefault(),b.stopPropagation(),g.classList.contains("disabled"))return;try{document.cookie="bhnmpend="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}let _=null,K=g.getAttribute("title"),fail=err=>{m();try{let msg=String(err&&err.message||err||""),wasm=/memory access out of bounds|out of memory|RuntimeError|Aborted\(|allocation failed|Invalid array length|Invalid typed array length|合并时页面放不下/.test(msg);if(_){let li=document.createElement("li");li.textContent=wasm?"合并内存不足，再点一次会分开保存，不再进 ffmpeg":msg;_.appendChild(li)}}catch(ex){}};if(typeof bx0!="undefined"&&bx0&&bx0.running){alert("批量下载进行中，请等这一轮结束后再单独下载");return}q.partialOwner="",q.saveAs=bx1(K||"单集")||"单集";g.getAttribute("merge")==="on"?(_=e.querySelector(`ul[durls="${g.getAttribute("durls")}"]`),p(),t0(!0,g,(bxPJ(g.getAttribute("durls"))||[]),K,_,(()=>{let id=q.oneId||Math.random().toString(36).slice(2);q.oneId="";q.oneHeld="";try{document.cookie="bhx"+id+"="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}try{document.cookie="bhnmpend=;path=/;max-age=0"}catch(_){}return id})()).then(()=>{q.saveAs="";m()},err=>{q.saveAs="";fail(err)})):(_=e.querySelector(`span[durl="${g.getAttribute("durl")}"]`),p(),(()=>{try{document.cookie="bhnmpend=;path=/;max-age=0"}catch(_){}})(),R(g,(bxPJ(g.getAttribute("durl"))||{}),K,_).then(()=>{q.saveAs="";m()},err=>{q.saveAs="";fail(err)}))}}),t.addEventListener("click",()=>{h()?(setLS("bilibili_helper_show","show"),c.classList.remove("hide"),t.innerHTML="收起",l.classList.remove("hide"),n.style.top="0"):(setLS("bilibili_helper_show","hide"),c.classList.add("hide"),l.classList.add("hide"),t.innerHTML="打开B站下载助手",n.style.top="0"),t.setAttribute("aria-expanded",!h())}),l.addEventListener("scroll",()=>{n.style.top=l.scrollTop+"px"})},T=({code:e,title:i,dash:d,quality:o,message:a,loading:r,durl:N})=>{let t=document.getElementById(B),n=null,c=' <svg aria-hidden="true" focusable="false" style="vertical-align: middle" width="50px" height="50px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid" class="lds-pacman"><g ng-attr-style="display:{{config.showBean}}" style="display:block"><circle cx="62.0973" cy="50" r="4" ng-attr-fill="{{config.c2}}" fill="#00a1d6"><animate attributeName="cx" calcMode="linear" values="95;35" keyTimes="0;1" dur="1" begin="-0.67s" repeatCount="indefinite"></animate><animate attributeName="fill-opacity" calcMode="linear" values="0;1;1" keyTimes="0;0.2;1" dur="1" begin="-0.67s" repeatCount="indefinite"></animate></circle><circle cx="82.4973" cy="50" r="4" ng-attr-fill="{{config.c2}}" fill="#00a1d6"><animate attributeName="cx" calcMode="linear" values="95;35" keyTimes="0;1" dur="1" begin="-0.33s" repeatCount="indefinite"></animate><animate attributeName="fill-opacity" calcMode="linear" values="0;1;1" keyTimes="0;0.2;1" dur="1" begin="-0.33s" repeatCount="indefinite"></animate></circle><circle cx="42.2973" cy="50" r="4" ng-attr-fill="{{config.c2}}" fill="#00a1d6"><animate attributeName="cx" calcMode="linear" values="95;35" keyTimes="0;1" dur="1" begin="0s" repeatCount="indefinite"></animate><animate attributeName="fill-opacity" calcMode="linear" values="0;1;1" keyTimes="0;0.2;1" dur="1" begin="0s" repeatCount="indefinite"></animate></circle></g><g ng-attr-transform="translate({{config.showBeanOffset}} 0)" transform="translate(-15 0)"><path d="M50 50L20 50A30 30 0 0 0 80 50Z" ng-attr-fill="{{config.c1}}" fill="#f45a8d" transform="rotate(10.946 50 50)"><animateTransform attributeName="transform" type="rotate" calcMode="linear" values="0 50 50;45 50 50;0 50 50" keyTimes="0;0.5;1" dur="1s" begin="0s" repeatCount="indefinite"></animateTransform></path><path d="M50 50L20 50A30 30 0 0 1 80 50Z" ng-attr-fill="{{config.c1}}" fill="#f45a8d" transform="rotate(-10.946 50 50)"><animateTransform attributeName="transform" type="rotate" calcMode="linear" values="0 50 50;-45 50 50;0 50 50" keyTimes="0;0.5;1" dur="1s" begin="0s" repeatCount="indefinite"></animateTransform></path></g></svg>';t?(n=t.shadowRoot,n.getElementById("title").innerHTML=r?"加载中"+c:l0({title:i,code:e,message:a,quality:o,dash:d,durl:N}),n.getElementById("durls").innerHTML=r?"":L({title:i,code:e,dash:d,durl:N}),n.getElementById("batchBox")&&W0(n),n.getElementById("d-style").textContent=!d&&N?"#setting-advanced{display:none!important}":""):(t=document.createElement(B),t.id=B,t.style.cssText=`display:block;overflow:auto;position:fixed;z-index:${Number.MAX_SAFE_INTEGER};bottom:0;left:0;right:0;max-height:50%;width:100%;background: #fff;border-top: 1px solid #ccc;box-shadow: rgba(0, 0, 0, 0.2) 0 -5px 10px;`,h()?t.classList.add("hide"):t.classList.remove("hide"),t.innerHTML=`<style>
-      #${B}.hide{
-        width:auto!important;
-        left:auto!important;
-        background:transparent!important;
-        border:0 none!important;
-        border-radius: 6px 0 0 0;
-        box-shadow: rgba(0, 0, 0, 0.2) -5px -5px 10px!important;
-      }
-      .player-fullscreen-fix #${B} {
-        z-index: 9!important;
-      }
-    </style>`,document.body.appendChild(t),n=t.attachShadow({mode:"open"}),n.innerHTML=`
-      <style>${N0}</style>
-      <div id="content" ${h()?'class="hide"':""}>
+const HOST_ID = 'bilibili-helper-host';
+const SCRIPT_ID = 'bilibili-helper-ext-content-script';
+const ADAPTER_SCRIPT_ID = 'bilibili-helper-page-adapter';
+const BRIDGE_CHANNEL = 'bh-bridge-v1';
+const PORT_INIT_CHANNEL = 'bh-port-init-v1';
 
-        <div id="main">
-          <style id="d-style">${!d&&N?"#setting-advanced{display:none!important}":""}</style>
-          ${n0}
-          <h3 id="title">${r?"加载中"+c:l0({title:i,code:e,message:a,quality:o,dash:d,durl:N})}</h3>
-          <ul id="durls">
-            ${r?"":L({title:i,code:e,dash:d,durl:N})}
-          </ul>
-          <div id="batchBox" style="display:none;">
-            <div class="setting-item" id="batch-season-row" style="border-top:1px solid #ccc;padding-top:10px;">
-              <span class="label">合集/分P：</span>
-              <button id="batch-btn" class="btn-large" style="padding:6px 14px;">批量下载合集</button>
-              <button id="batch-cancel" class="btn-ghost" style="display:none;" aria-label="取消批量下载">取消</button>
-              <span id="batch-status" role="status" aria-live="polite"></span>
-            </div>
-            <div class="setting-item" style="margin-top:6px;">
-              <label>清晰度：<select id="batch-qn" aria-label="批量下载清晰度" style="margin-left:4px;padding:2px 6px;border:1px solid #ccc;border-radius:3px;background:#fff;">
-                <option value="">跟随播放器</option>
-                <option value="16">360P 流畅</option>
-                <option value="32">480P 标清</option>
-                <option value="64">720P 准高清</option>
-                <option value="80">1080P 高清</option>
-                <option value="112">1080P 高码率</option>
-                <option value="120">4K 超高清</option>
-                <option value="125">HDR 真彩</option>
-              </select></label>
-              <label style="margin-left:14px;">速度：<select id="batch-speed" aria-label="批量下载速度" style="padding:2px 6px;border:1px solid #ccc;border-radius:3px;background:#fff;">
-                <option value="1">快速（每集约1秒）</option>
-                <option value="3">标准（每集约3秒）</option>
-                <option value="6">保守（每集约6秒）</option>
-                <option value="12">最稳（每集约12秒）</option>
-                <option value="18">超稳（列表也慢，适合被限流时）</option>
-              </select></label>
-            </div>
-            <div class="setting-item" style="margin-top:6px;">
-              <span class="label">UP主页：</span>
-              <button id="up-btn" class="btn-ghost" style="padding:6px 12px;">批量下载该UP主全部视频</button>
-              <label style="margin-left:10px;font-size:12px;">关键词 <input id="up-kw" type="search" placeholder="可选，筛UP主视频" style="width:120px;padding:2px 6px;border:1px solid #ccc;border-radius:3px;"></label>
-              <div id="up-integrity" style="margin-top:4px;font-size:12px;color:#555;" aria-live="polite"></div>
-            </div>
-            <div class="setting-item" id="batch-resume" style="display:none;">
-              <label><input id="batch-skip" type="checkbox"> 跳过上次已下载的集数</label>
-              <button id="batch-clear" class="btn-ghost" style="padding:3px 8px;font-size:12px;margin-left:8px;">清空记录</button>
-            </div>
-            <p class="desc" style="margin-top:6px;">固定使用高级模式：逐集自动重命名并合并音视频（兼容模式的浏览器直接下载不适用于批量，会被浏览器多文件下载拦截且无重命名/合并）；清晰度由上方选择，默认跟随播放器；速度档控制每集之间的随机间隔，越慢越不易触发风控。过程中请勿刷新/关闭页面或切换分集</p>
-            <ul id="batch-progress" style="margin:8px 0 0 2em;max-height:220px;overflow:auto;"></ul>
-          </div>
-          <div id="bilibliHelperLogs">
-            <h4>解析日志：</h4>
-          </div>
+const PLAYURL_API = '//api.bilibili.com/x/player/playurl';
+const BANGUMI_PLAYURL_API = '//api.bilibili.com/pgc/player/web/playurl';
+const PAGELIST_API = 'https://api.bilibili.com/x/player/pagelist';
+const UP_ARCHIVE_API = '//api.bilibili.com/x/space/arc/search';
+const PLAYER_V2_API = '//api.bilibili.com/x/player/v2';
+const DANMAKU_XML_BASE = 'https://comment.bilibili.com';
 
-        </div>
-        <div id="actions">
-          <button id="toggle" class="btn-large" aria-controls="content" aria-expanded="${h()?"false":"true"}">${h()?"打开B站下载助手":"收起"}</button>
-        </div>
-      </div>
-    `,Z0(n),W0(n)),n.buildDownloadLinks=()=>{n.getElementById("durls").innerHTML=L({title:i,code:e,dash:d,durl:N})}},s0=async()=>{let e=await W(),i=await z();if(e.code)return T({code:e.code,quality:x[i],message:e.message});let d=e.data.videoData,o=d.aid,a=d.bvid,r=d.cid;v("av:",o,"bvid:",a,"cid:",r);let N,t;if(d.pages.length>1){let m=location.search.match(/p=(\d+)/),s=d.pages[0];m&&m[1]&&(s=d.pages.find(b=>""+b.page==""+m[1])),N=s.page,t=s.part,r=s.cid}let{code:n,dash:c,qualityDescription:l,message:p,durl:dl}=await d0(o,a,r,i);if(n===E.OK){let m=`${d.title}`;N&&t&&(m=`${d.title}_P${N}_${t}`),T({code:n,title:m,quality:l,dash:c,durl:dl,message:p})}else T({code:n,message:p})},c0=async e=>{let i=e?"next":"next2025",d=i==="next2025",o=await W(i),a=o,r=await z();if(o.code)return T({code:o.code,quality:x[r],message:o.message});let N=d?[]:o.data.seasonInfo.mediaInfo.episodes,t=d?a.data.result.supplement.ogv_episode_info.episode_id:e.ep_id,n=d?{}:N.find(g=>t===g.ep_id),c=d?a.data.result.supplement.ogv_episode_info:void 0;v("ep id:",t,"quality:",x[r]);let{code:l,dash:p,qualityDescription:m,message:s,durl:b}=await i0(r,d?{...a.data.result.video_info,dash:a.data.result.video_info.dash,avid:a.data.result.arc.aid,cid:a.data.result.arc.cid}:e);if(p||b){let g=d?`${document.title.split("-")?.[0]}_${c.index_title}_${c.long_title}`:`${o.data.seasonInfo.mediaInfo.title}_${n.titleFormat||n.title||""}_${n.long_title||""}`;T({code:l,title:g,dash:p,message:s,quality:m,durl:b})}else T({code:l,message:s})},p0=(e,i)=>{let d=""+window.location.href,o=!1;(async()=>{let a=await A(".bpx-player-ctrl-quality-result");if(a){let r=a.textContent;new MutationObserver(t=>{if(t[0]?.type==="childList"){let n=t[0]?.addedNodes?.[0]?.textContent??r;r!==n&&(r=n,I(),o=!0,e())}}).observe(a,{childList:!0})}})(),i.interval=window.setInterval(()=>{let a=window.location.href;d!==a?(d=a,I(),o=!0,e()):o||(o=!0,e())},1e3)};var esc=e=>String(e==null?"":e).replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[t]??t));
-var setLS=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(_){}},bxExt=e=>{try{let i=(new URL(String(e)).pathname.toLowerCase().match(/\.[a-z0-9]+?$/)||[".mp4"])[0];return i==".m4s"?".mp4":i}catch(_){return".mp4"}},bxPk=e=>((q&&q.partialOwner?q.partialOwner+"|":"")+e),bxPJ=s=>{try{return JSON.parse(decodeURIComponent(String(s)))}catch(_){return null}};var bxPn=(t,e,i)=>{let d="_P"+e+"_"+i,o=80-d.length;return((o>=8?String(t||"").slice(0,o):"")+d).slice(0,80)};
-var bxPgs=(e,i,d,o)=>{let a=[],r=new Set();(e||[]).forEach(p=>{let t=p&&(p.cid||p.id);if(!t||r.has(t))return;r.add(t);let n=p.page||p.p||0,c=(p.part||p.title||"").trim()||("P"+n);a.push({aid:i,bvid:d,cid:t,title:(o?bxPn(o,n,c):c).slice(0,80)})});return a};
-var bxSp=(e,i,d)=>{if(i&&e.aid&&i.aid&&e.aid===i.aid&&Array.isArray(i.pages)&&i.pages.length>1)return i.pages;if(Array.isArray(e.pages)&&e.pages.length>1)return e.pages;let t=(d||[]).find(p=>p&&((e.aid&&p.aid&&p.aid===e.aid)||(e.bvid&&p.bvid&&p.bvid===e.bvid))&&Array.isArray(p.list)&&p.list.length>1);return t?t.list:null};
-var bxSn=e=>{let i=e&&e.videoData&&e.videoData.ugc_season,d=0;i&&i.sections&&i.sections.forEach(o=>{d+=(o.episodes||[]).length});return d};
-var bxB=(vd,i)=>{let d=vd&&vd.videos>1&&Array.isArray(vd.pages)&&vd.pages.length>1?vd.pages:null;if(d)return bxPgs(d,vd.aid,vd.bvid,"");let o=(i||[]).find(p=>p&&p.bvid===vd.bvid&&Array.isArray(p.list)&&p.list.length>1);return o?bxPgs(o.list,vd.aid,vd.bvid,""):[]};
-var Bx=()=>{let e=window.__INITIAL_STATE__;if(!e)return[];let vd=e.videoData||{},av=Array.isArray(e.availableVideoList)?e.availableVideoList:[],u=vd.ugc_season;
-  if(u&&u.sections&&u.sections.length){let d=[],seen=new Set();u.sections.forEach(s=>(s.episodes||[]).forEach(a=>{let t=(a.arc&&a.arc.title)||a.title||("av"+a.aid),c=bxSp(a,vd,av),l=c?bxPgs(c,a.aid,a.bvid,t):[{aid:a.aid,bvid:a.bvid,cid:a.cid,title:String(t),chk:1}];l.forEach(x=>{let k=(x.bvid||x.aid||"")+":"+(x.cid||"");if(k!==":"){if(seen.has(k))return;seen.add(k)}d.push(x)})})),d.seasonEps=bxSn(e);if(d.length)return d}
-  return bxB(vd,av)};
-var bx0={running:!1,cancel:!1,lastStatus:"",failLog:[],failItems:[],lastUplist:null};
-var bxCut=(s,n)=>{let o="",b=0;for(const c of Array.from(String(s==null?"":s))){let w=new TextEncoder().encode(c).length;if(b+w>(n||200))break;o+=c,b+=w}return o},bx1=e=>bxCut(String(e==null?"":e).replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g,"_").replace(/[. ]+$/,""),200);
-var bx2=e=>new Promise(i=>setTimeout(i,e));
-var bx2c=(e,cb)=>new Promise(i=>{let r=e,t=setInterval(()=>{if(bx0.cancel||r<=0){clearInterval(t);i();return}r-=500;cb&&cb(r)},500)});
-var bx5=e=>{try{let t=JSON.parse(localStorage.getItem("bilibili_helper_batch_done")||"{}");return t[e]&&t[e].cids||[]}catch{return[]}};
-var bx6=(e,t)=>{try{let i=JSON.parse(localStorage.getItem("bilibili_helper_batch_done")||"{}"),d=i[e]||{cids:[]};d.cids.includes(t)||d.cids.push(t),i[e]=d,localStorage.setItem("bilibili_helper_batch_done",JSON.stringify(i))}catch{}};
-var bx7=(e,t)=>{try{let i=JSON.parse(localStorage.getItem("bilibili_helper_batch_done")||"{}");i[e]&&(i[e].cids=i[e].cids.filter(d=>d!==t),i[e].cids.length||delete i[e],localStorage.setItem("bilibili_helper_batch_done",JSON.stringify(i)))}catch{}};
-var bx5k=e=>{let k=[e];try{let s=window.__INITIAL_STATE__,v=s&&s.videoData,u=v&&v.ugc_season;u&&u.id&&k.push(u.id),v&&v.owner&&v.owner.mid&&k.push("up"+v.owner.mid),v&&v.videos>1&&!(u&&u.sections)&&k.push("mp-"+v.bvid)}catch(_){}return k},bx5o=()=>{try{return JSON.parse(localStorage.getItem("bilibili_helper_batch_done")||"{}")||{}}catch(_){return{}}},bx5u=(e,t)=>{let o=bx5o(),k=bx5k(e);return k.some(x=>{let d=o[x]&&o[x].cids;return!!(Array.isArray(d)&&d.includes(t))})},bx5c=e=>{let o=bx5o(),s=new Set();return bx5k(e).forEach(k=>{let d=o[k]&&o[k].cids;Array.isArray(d)&&d.forEach(c=>s.add(c))}),s.size},bx7u=(e,t)=>bx7(e,t),W0=e=>{let t=e.getElementById("batchBox");if(!t)return;let i=e.getElementById("batch-btn"),d=e.getElementById("batch-cancel"),o=e.getElementById("batch-status");let held="",arm=ev=>{if(ev&&ev.button)return;if(bx0.running||q.bh0)return;try{document.cookie="bhnmpend="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}let bh0=Math.random().toString(36).slice(2);try{document.cookie="bhx"+bh0+"="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}try{document.cookie="bhnmpend=;path=/;max-age=0"}catch(_){}q.bh0=bh0;held=bh0;let st=e.getElementById("batch-status");if(st){st.textContent=" 已记下，若这次卡住，下次会分开保存";bx0.lastStatus=st.textContent}},drop=ev=>{if(bx0.running)return;if(ev&&ev.type==="pointerup"&&ev.target&&(ev.target===i||i.contains&&i.contains(ev.target)))return;if(!held||q.bh0!==held)return;try{document.cookie="bhnmpend=;path=/;max-age=0"}catch(_){}try{document.cookie="bhx"+held+"=;path=/;max-age=0"}catch(_){}q.bh0="";let st=e.getElementById("batch-status");if(st&&String(st.textContent||"").includes("已记下")){st.textContent="";bx0.lastStatus=""}held=""};i&&!i.dataset.bound&&(i.dataset.bound="1",i.addEventListener("pointerdown",arm),i.addEventListener("pointerup",drop),i.addEventListener("pointercancel",drop),i.addEventListener("click",()=>{arm();held="";Dx(e)}),d.addEventListener("click",()=>{let msg="已请求取消，当前集完成后停止";try{if(q.mergeWhy&&msg.indexOf(q.mergeWhy)<0)msg+=" ｜ "+q.mergeWhy}catch(_){}bx0.cancel=!0,d.disabled=!0,o.textContent=" "+msg,bx0.lastStatus=o.textContent}),(()=>{let bc=e.getElementById("batch-clear");if(!bc||bc.dataset.bound)return;bc.dataset.bound="1";bc.addEventListener("click",()=>{if(!window.confirm("清空本页的已下载记录？下次批量会重新下载这些集（同时清掉“上次没合并完”的分开保存标记）。"))return;let n=window.__INITIAL_STATE__,d3=n&&n.videoData,k1=d3&&d3.ugc_season&&d3.ugc_season.id,k2=d3&&d3.owner&&"up"+d3.owner.mid,k3=d3&&d3.videos>1&&!(d3.ugc_season&&d3.ugc_season.sections)&&"mp-"+d3.bvid;try{let u=JSON.parse(localStorage.getItem("bilibili_helper_batch_done")||"{}"),del=0;k1&&u[k1]&&(delete u[k1],del=1),k2&&u[k2]&&(delete u[k2],del=1),k3&&u[k3]&&(delete u[k3],del=1),del&&localStorage.setItem("bilibili_helper_batch_done",JSON.stringify(u))}catch(a){a}try{sessionStorage.removeItem("bilibili_helper_nomerge"),localStorage.removeItem("bilibili_helper_nomerge"),q.noMerge={},document.cookie="bhnmnow=;path=/;max-age=0"}catch(_){}W0(e)})})(),(()=>{let s=e.getElementById("batch-qn");if(!s)return;try{s.value=localStorage.getItem("bilibili_helper_batch_qn")||""}catch(_){s.value=""}s.addEventListener("change",()=>{setLS("bilibili_helper_batch_qn",s.value)})})());let n=Bx().length,r=window.__INITIAL_STATE__,u=r&&r.videoData&&r.videoData.ugc_season,d2=r&&r.videoData&&r.videoData.owner,mpk=r&&r.videoData&&r.videoData.videos>1&&!(u&&u.sections)&&"mp-"+r.videoData.bvid,c=[...new Set((u&&u.id?bx5(u.id):[]).concat(d2&&d2.mid?bx5("up"+d2.mid):[]).concat(mpk?bx5(mpk):[]))],a=e.getElementById("batch-resume"),s2=e.getElementById("batch-season-row");a.style.display=c.length?"block":"none";let sl=e.getElementById("batch-skip");sl&&!sl.dataset.init&&c.length&&(sl.dataset.init="1",sl.checked=!0);sl&&sl.parentElement&&sl.parentElement.childNodes.length>1&&(sl.parentElement.childNodes[1].nodeValue=` 跳过上次已下载的集数（已有${c.length}集）`);let vd2=r&&r.videoData,isp=vd2&&vd2.videos>1&&!(vd2.ugc_season&&vd2.ugc_season.sections),ne=bxSn(r),f=isp?`批量下载本视频全部P（共${n}P）`:ne&&n>ne?`批量下载合集（${ne}集/共${n}个分P）`:`批量下载合集（共${n}集）`;i.textContent=bx0.running?`批量下载中…（${bx0.lastStatus.trim()||"进行中"}）`:f,t.style.display="block",s2&&(s2.style.display=n?"block":"none"),bx0.running?(i.disabled=!0,i.classList.add("b-running"),d.style.display=""):(i.disabled=!1,i.classList.remove("b-running"),d.style.display="none"),o.textContent=bx0.running||bx0.lastStatus?bx0.lastStatus:"",(()=>{let bq=e.getElementById("batch-speed");if(!bq||bq.dataset.bound)return;bq.dataset.bound="1",bq.value=(()=>{try{return localStorage.getItem("bilibili_helper_batch_delay")||"3"}catch(_){return"3"}})(),bq.addEventListener("change",()=>{setLS("bilibili_helper_batch_delay",bq.value)})})(),(()=>{let bv=e.getElementById("up-btn");bv&&(bv.dataset.bound!=="1"&&(bv.dataset.bound="1",bv.addEventListener("click",()=>Dv(e))),bx0.running?(bv.disabled=!0,bv.classList.add("b-running")):(bv.disabled=!1,bv.classList.remove("b-running")),bx0.lastUplist&&bx8(e,bx0.lastUplist))})()};
-var bxD=async(e,t,P,only)=>{
-  if(bx0.running){try{let st=document.getElementById("batch-status");if(st){let msg="还在下载，这一轮结束后才能再试";try{if(q.mergeWhy&&msg.indexOf(q.mergeWhy)<0)msg+=" ｜ "+q.mergeWhy}catch(_){}st.textContent=" "+msg}else{let b=[...document.querySelectorAll("a.btn-ghost")].find(el=>/重试失败|分开保存失败/.test(el.textContent||""));if(b){if(b.textContent!=="还在下载，结束后才能再试")b.dataset.was=b.textContent;b.textContent="还在下载，结束后才能再试"}}}catch(_){}return}
-  if(!q.hideRetry){q.hideRetry=1;try{addEventListener("pagehide",()=>{try{if(q.opfsLeft)window.postMessage({source:"bilibili-helper-opfs",text:q.opfsLeft},"*")}catch(_){}try{if(q.skipLeft)window.postMessage({source:"bilibili-helper-nmskip",text:q.skipLeft},"*")}catch(_){}try{if(q.opfsFor)window.postMessage({source:"bilibili-helper-opfs-for",text:q.opfsFor},"*")}catch(_){}let text=q.retryLine;if(!text)return;try{localStorage.setItem("bilibili_helper_retry_note",text)}catch(_){}try{sessionStorage.setItem("bilibili_helper_retry_note",text)}catch(_){}try{document.cookie="bhretry="+encodeURIComponent(text)+";path=/;max-age=86400"}catch(_){}try{window.name="bhretry:"+text}catch(_){}try{history.replaceState(Object.assign({},history.state,{bhretry:text}),"")}catch(_){}try{document.documentElement.setAttribute("data-bh-retry",text)}catch(_){}try{window.postMessage({source:"bilibili-helper-retry",text:text},"*")}catch(_){}});addEventListener("pageshow",ev=>{if(!ev.persisted||!bx0.running)return;bx0.running=!1;try{let b=document.getElementById("batch-btn");if(b){b.disabled=!1;b.classList.remove("b-running")}let u=document.getElementById("up-btn");if(u){u.disabled=!1;u.classList.remove("b-running")}let c=document.getElementById("batch-cancel");if(c)c.style.display="none";document.querySelectorAll("a.btn-ghost").forEach(el=>{if(el.textContent==="还在下载，结束后才能再试"&&el.dataset&&el.dataset.was){el.textContent=el.dataset.was;delete el.dataset.was}});let st=document.getElementById("batch-status");if(st){let msg="这一轮被浏览器收起，按钮已放开，可以再下";try{if(q.mergeWhy&&msg.indexOf(q.mergeWhy)<0)msg+=" ｜ "+q.mergeWhy}catch(_){}st.textContent=" "+msg}}catch(_){}});}catch(_){}}
-  let qRel=()=>{let qq=globalThis.q;if(!qq||!qq.epBlobs||!qq.epBlobs.length)return 0;let n=0;for(let V of qq.epBlobs){try{document.querySelectorAll("a[download]").forEach(el=>{if(el.getAttribute("href")===V){el.removeAttribute("href");el.textContent="链接已放开，若没保存成功请再下一次"}})}catch(_){}try{URL.revokeObjectURL(V)}catch(_){}qq.blobUrls&&qq.blobUrls.delete(V);qq.epNames&&delete qq.epNames[V];qq.epSizes&&delete qq.epSizes[V];n++}qq.epBlobs.length=0;return n};q.rel=qRel;let bxShown=e=>{let m=String(e&&e.message||e||""),name=String(e&&e.name||"");let wasm=/memory access out of bounds|out of memory|RuntimeError|Aborted\(|allocation failed|Invalid array length|Invalid typed array length|合并时页面放不下/.test(m),lost=/页面里留不住/.test(m),needFolder=/请先选择文件夹/.test(m),deadDir=name==="NotAllowedError"||name==="SecurityError",kept=/只留下了音频|只留下了视频/.test(m);return{oom:wasm||lost||kept,shown:deadDir?"文件夹权限失效，点重试会重新选择":needFolder?"这一份页面里留不住，点重试会先请你选择文件夹":kept?m:lost&&!wasm?"这一集页面里留不住，点重试会重新下载后再分开保存":wasm?"合并内存不足，点重试会分开保存，不再进 ffmpeg":m}};
-  bx0.running=!0,bx0.cancel=!1,bx0.failLog=[],bx0.failItems=[];let bh0=q.bh0||"";q.bh0="";if(!bh0){bh0=Math.random().toString(36).slice(2);try{document.cookie="bhx"+bh0+"="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}}if(!q.dir&&!q.dirAsked&&typeof showDirectoryPicker=="function"){q.dirAsked=!0;try{q.dir=await showDirectoryPicker({mode:"readwrite"})}catch(_){q.dir=null}}
-  let i=e.getElementById("batch-btn"),d=e.getElementById("batch-cancel"),o=e.getElementById("batch-status"),r=e.getElementById("batch-progress"),u=e.getElementById("batch-skip"),Q0=0,Q1=0,Q2=0,Qs=0,Q1v=0,Q1x=0,th=0,st0=Date.now();
-  o.textContent="",o.classList.remove("b-celebrate"),i.disabled=!0,i.classList.add("b-running"),d.style.display="",r.innerHTML="";if(only&&only.length){let tight=!0;try{let m=performance&&performance.memory;if(m&&m.jsHeapSizeLimit)tight=m.usedJSHeapSize>m.jsHeapSizeLimit*0.5}catch(_){}if(tight){try{q.rel()}catch(_){}if(o)o.textContent=" 页面较满，重试前先放开上一轮的链接"}}let full=!1,blind=!0;try{let m=performance&&performance.memory;if(m&&m.jsHeapSizeLimit){blind=!1;full=m.usedJSHeapSize>m.jsHeapSizeLimit*0.5}}catch(_){}let blindSum=0;if(blind&&q.epBlobs&&q.epSizes){for(let href of q.epBlobs){if(q.epNames&&q.epNames[href])continue;blindSum+=q.epSizes[href]||0}}let blindFull=blind&&blindSum>(q.holdMax||128*1024*1024);if(q.epBlobs){for(let ix=q.epBlobs.length-1;ix>=0;ix--){let href=q.epBlobs[ix];if(q.epNames&&q.epNames[href])continue;let els=[];try{document.querySelectorAll("a[href]").forEach(el=>{if(el.getAttribute("href")===href)els.push(el)})}catch(_){continue}if(els.length&&!full&&!blindFull&&!blind)continue;for(let el of els){el.removeAttribute("href");el.textContent=blindFull?"浏览器没报告剩余空间，没记下名字的大链接已放开":blind?"浏览器没报告剩余空间，没记下名字的旧链接已放开":"页面较满，没记下名字的链接已放开"}try{URL.revokeObjectURL(href)}catch(_){}q.blobUrls&&q.blobUrls.delete(href);q.epSizes&&delete q.epSizes[href];q.epBlobs.splice(ix,1);if(o&&!o.textContent)o.textContent=els.length?(blindFull?" 浏览器没报告剩余空间，没记下名字的大链接已放开":blind?" 浏览器没报告剩余空间，没记下名字的旧链接已放开":" 页面较满，没记下名字的链接已放开"):" 没有名字也点不了的旧链接已放开"}}
-  try{let note="";try{note=localStorage.getItem("bilibili_helper_retry_note")||""}catch(__){}if(!note)try{note=sessionStorage.getItem("bilibili_helper_retry_note")||""}catch(__){}if(!note)try{let m=document.cookie.match(/(?:^|; )bhretry=([^;]*)/);note=m?decodeURIComponent(m[1]):""}catch(__){}if(!note&&String(window.name||"").indexOf("bhretry:")===0)note=String(window.name).slice(8);if(!note)try{note=history.state&&history.state.bhretry||""}catch(__){}if(!note)try{note=await new Promise(r=>{let done=0,fin=v=>{if(done)return;done=1;r(v||"")};setTimeout(()=>fin(""),1500);try{let req=indexedDB.open("bilibili_helper_retry",1);req.onupgradeneeded=()=>{try{if(!req.result.objectStoreNames.contains("n"))req.result.createObjectStore("n")}catch(_){}};req.onsuccess=()=>{try{let g=req.result.transaction("n").objectStore("n").get("retry");g.onsuccess=()=>fin(g.result||"");g.onerror=()=>fin("")}catch(_){fin("")}};req.onerror=()=>fin("")}catch(_){fin("")}})}catch(__){}if(!note)try{note=document.documentElement.getAttribute("data-bh-retry")||""}catch(__){}if(q.retryLine)note=note?note+"；"+q.retryLine:q.retryLine;let drop=()=>{try{localStorage.removeItem("bilibili_helper_retry_note")}catch(__){}try{sessionStorage.removeItem("bilibili_helper_retry_note")}catch(__){}try{document.cookie="bhretry=;path=/;max-age=0"}catch(__){}if(String(window.name||"").indexOf("bhretry:")===0)try{window.name=""}catch(__){}if(history.state&&history.state.bhretry)try{let st=Object.assign({},history.state);delete st.bhretry;history.replaceState(st,"")}catch(__){}try{let req=indexedDB.open("bilibili_helper_retry",1);req.onsuccess=()=>{try{req.result.transaction("n","readwrite").objectStore("n").delete("retry")}catch(_){}}}catch(__){}try{document.documentElement.removeAttribute("data-bh-retry")}catch(__){}try{window.postMessage({source:"bilibili-helper-retry",text:""},"*")}catch(__){}q.retryLine=""};if(note&&o){o.textContent=(o.textContent||"")+((o.textContent||"").trim()?"；":" ")+note;drop()}else if(note){try{let n=document.getElementById("bh-retry-note")||document.createElement("div");n.id="bh-retry-note";n.textContent=note;n.style.cssText="position:fixed;top:0;left:0;z-index:2147483647;background:#f45a8d;color:#fff;padding:6px 10px";(document.body||document.documentElement).appendChild(n);drop()}catch(__){try{if(!q.wasTitle)q.wasTitle=document.title;document.title=note;drop()}catch(___){}}}}catch(_){}
-  let F0=only&&only.length?only:t,dnSeen=new Set();only&&only.length&&F0.forEach(x=>{let k=t.indexOf(x);if(k<0)try{k=t.findIndex(y=>y&&x&&y.cid===x.cid&&y.bvid===x.bvid)}catch(_){}k>=0&&(x.idx=k+1)});
-  let n=120;try{n=(await z())||120}catch(_){}let qnO=null;try{qnO=localStorage.getItem("bilibili_helper_batch_qn")}catch(_){}qnO&&(n=+qnO);
-  let dv=3;try{dv=+(localStorage.getItem("bilibili_helper_batch_delay")||3)||3}catch(_){}dv=dv||3;let F1=0;
-  v("开始批量下载合集，共",t.length,"集，目标画质",x[n]||n,"集间间隔约",dv,"秒"+(F0!==t?"（本轮为失败重试，仅"+F0.length+"集）":"预计集间等待约"+Math.max(1,Math.round(F0.length*dv*1.25/60))+"分钟（不含下载/合并耗时）"));
-  let s=new Set(q.blobUrls);
-  for(let a=0;a<F0.length;a++){
-    if(bx0.cancel)break;
-    let bh=a?Math.random().toString(36).slice(2):bh0;try{document.cookie="bhx"+bh+"="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}
-    (q.epBlobs||[]).length>6&&qRel();try{r.querySelectorAll('a[href^="blob:"]').forEach(el=>{el.removeAttribute("href");el.textContent="链接已放开，若没保存成功请再下一次"})}catch(_){}
-    q.dirNote="";q.mergeWhy="";let h=F0[a],ix=h.idx||a+1,m=bx1(h.title),p=document.createElement("li");
-    try{
-      if(!h.cid||h.chk){
-        let pg=null;try{pg=await(await window.fetch("https://api.bilibili.com/x/player/pagelist?bvid="+h.bvid,V)).json()}catch(_){pg=null}
-        if(!pg||pg.code!==E.OK||!pg.data||!pg.data.length){if(!h.cid)throw new Error(pg&&pg.code!=null?"分P列表获取失败："+(pg.message||"")+"("+pg.code+")":"分P列表获取失败（接口无响应或非JSON）");h.chk=0,v("分P列表获取失败，按单P继续",h.bvid)}else{let ps=pg.data,bt=h.title;h.chk=0,h.cid||(h.cid=ps[0].cid);
-        if(ps.length>1){h.title=bxPn(bt,ps[0].page,(ps[0].part||"").trim()),m=bx1(h.title);let fd=x=>((h.bvid||h.aid||"")+":"+(x.cid||"")),ad=ps.slice(1).map(x=>({aid:h.aid,bvid:h.bvid,cid:x.cid,title:bxPn(bt,x.page,(x.part||"").trim())})).filter(x=>{let k=fd(x);return k!==":"&&!dnSeen.has(k)&&!F0.some(y=>y&&((y.bvid||y.aid||"")+":"+(y.cid||""))===k)});F0.splice(a+1,0,...ad),v("多P展开",h.bvid,"共",ps.length,"个分P")}
-      }}
-      let dnk=(h.bvid||h.aid||"")+":"+(h.cid||"");if(dnk!==":"&&dnSeen.has(dnk)){Q2++,p.classList.add("b-skip"),p.innerHTML=`<span class="b-idx">${a+1}/${F0.length}</span><span class="b-ep" title="${esc(m)}">${esc(m)}</span><span class="b-st">↷ 本次已下过同一集，跳过</span>`,r.appendChild(p),o.textContent=` 正在处理 ${a+1}/${F0.length}（成功${Q0} 跳过${Q2} 失败${Q1}）`,bx0.lastStatus=o.textContent;continue}dnk!==":"&&dnSeen.add(dnk);q.partialOwner=(h.bvid||h.aid||"")+"-"+h.cid;
-      p.classList.add("b-cur"),p.innerHTML=`<span class="b-idx">${a+1}/${F0.length}</span><span class="b-ep" title="${esc(m)}">${esc(m)}</span><span class="b-st">等待</span>`,r.appendChild(p);
-      r.scrollTop+r.clientHeight>=r.scrollHeight-60&&(r.scrollTop=r.scrollHeight);
-      if(u&&u.checked&&bx5u(P,h.cid)){Q2++,p.classList.add("b-skip"),p.innerHTML=`<span class="b-idx">${a+1}/${F0.length}</span><span class="b-ep" title="${esc(m)}">${esc(m)}</span><span class="b-st">↷ 上次已下载，跳过</span>`,o.textContent=` 正在处理 ${a+1}/${F0.length}（成功${Q0}${Qs?" 分开"+Qs:""} 跳过${Q2} 失败${Q1}）剩约${Math.max(1,Math.round((F0.length-a-1)*dv*1.25/60))}分`,bx0.lastStatus=o.textContent;continue}
-      let earlyWhy=h.noWasm?"这次分开保存，不再合成":(only?"正在重试":"");if(!earlyWhy){try{let name=`${String(ix).padStart(3,"0")}_${m}`,bare=String(m||""),hit=!!(q.noMerge&&(q.noMerge[name]||bare&&q.noMerge[bare]));if(!hit){let map={};try{Object.assign(map,JSON.parse(sessionStorage.getItem("bilibili_helper_nomerge")||"{}"))}catch(_){}try{Object.assign(map,JSON.parse(localStorage.getItem("bilibili_helper_nomerge")||"{}"))}catch(_){}hit=!!(map[name]||bare&&map[bare]);if(!hit&&bare){for(let k in map)if(map[k]&&String(k).replace(/^\d{3}_/,"")===bare){hit=!0;break}}}if(hit)earlyWhy="这一集上次在页面里放不下，这次分开保存";if(!earlyWhy&&q.opfsFor&&(q.opfsFor===name||q.opfsFor===bare))earlyWhy="留下的文件已经不在，这次分开保存";if(!earlyWhy){try{let n=document.documentElement.getAttribute("data-bh-opfs-for")||"";if(n&&(n===name||n===bare))earlyWhy="留下的文件已经不在，这次分开保存"}catch(_){}}if(!earlyWhy){try{let n=document.documentElement.getAttribute("data-bh-nmskip")||"";if(n&&(n===name||n===bare))earlyWhy="这一集上次在页面里放不下，这次分开保存"}catch(_){}}if(!earlyWhy){try{let m=String(document.cookie||"").match(/(?:^|; )bhnmskip=([^;]*)/),n=m?decodeURIComponent(m[1]):"";if(n&&(n===name||n===bare))earlyWhy="这一集上次在页面里放不下，这次分开保存"}catch(_){}}if(!earlyWhy&&/(?:^|; )bhnmfull=1(?:;|$)/.test(String(document.cookie||"")))earlyWhy="记住的名单已经满了，这次分开保存";if(!earlyWhy&&/(?:^|; )bhnmpend=\*/.test(String(document.cookie||"")))earlyWhy="这一集上次在页面里放不下，这次分开保存";if(!earlyWhy){let mm=String(document.cookie||"").match(/(?:^|; )bhnmnow=([^;]*)/),note=mm?decodeURIComponent(mm[1]):"";if(note&&(note===name||note===bare||note==="*"))earlyWhy="这一集上次在页面里放不下，这次分开保存"}if(!earlyWhy){let raw=String(document.cookie||""),re=/(?:^|; )bhx([^=]*)=([^;]*)/g,xm;while(xm=re.exec(raw)){let note2="";try{note2=decodeURIComponent(xm[2])}catch(_){}if(note2&&(note2===name||note2===bare||note2==="*"&&xm[1]!==bh)){earlyWhy="这一集上次在页面里放不下，这次分开保存";break}}}if(!earlyWhy&&qRead().some(x=>x&&(x===name||x===bare||x==="#"+qHash(name)||x==="#"+qHash(bare))))earlyWhy="这一集上次在页面里放不下，这次分开保存";if(!earlyWhy){try{let want=name,bare0=bare,seq=a,row=p;qDbRead().then(rows=>{try{if(!rows||!rows.some(x=>x&&(x===want||x===bare0||x==="#"+qHash(want)||x==="#"+qHash(bare0))))return;let why="这一集上次在页面里放不下，这次分开保存";try{if(row&&row.querySelector){let line=row.querySelector(".b-st");if(!line&&row.classList&&row.classList.contains("b-cur")&&row.appendChild){line=document.createElement("span");line.className="b-st";row.appendChild(line)}if(line){let t=String(line.textContent||"").trim();if(!t||t==="等待"||t==="正在重试"||t==="这次分开保存，不再合成")line.textContent=" "+why;else if(t.charAt(0)==="✘"&&t.indexOf(why)<0)line.textContent=" "+t+" ｜ "+why}}}catch(_){}let st=document.getElementById("batch-status");if(!st)return;let cur=String(st.textContent||"");let onThis=row&&row.classList&&row.classList.contains("b-cur"),other=document.querySelector(".b-cur");if(!onThis&&other&&other!==row)return;if(/正在处理 \d+\//.test(cur)&&cur.indexOf("正在处理 "+(seq+1)+"/")<0)return;let at=cur.indexOf(" ｜ "),tail=at>=0?cur.slice(at+3).trim():"";if(tail&&tail!=="正在重试"){if(tail.indexOf(why)<0){st.textContent=cur.trim()+" ｜ "+why;if(typeof bx0!="undefined"&&bx0)bx0.lastStatus=st.textContent}return}let base=at>=0?cur.slice(0,at):cur;st.textContent=(base.trim()?base.trim()+" ｜ ":" ")+"这一集上次在页面里放不下，这次分开保存";if(typeof bx0!="undefined"&&bx0)bx0.lastStatus=st.textContent}catch(_){}}).catch(()=>{})}catch(_){}}}catch(_){}}
-      o.textContent=` 正在处理 ${a+1}/${F0.length}（成功${Q0}${Qs?" 分开"+Qs:""} 跳过${Q2} 失败${Q1}）剩约${Math.max(1,Math.round((F0.length-a-1)*dv*1.25/60))}分`+(earlyWhy?" ｜ "+earlyWhy:""),bx0.lastStatus=o.textContent;
-      let N=await d0(h.aid,h.bvid,h.cid,n);
-      if(N.code!==E.OK){let w=N.code===E.VIP_ONLY?"（该集为充电/大会员专属，请确认已登录并已充电）":"";throw new Error((N.message||"获取下载地址失败")+w)}
-      if(N.dash){
-        let S=[{url:N.dash.audio.base_url,size:N.dash.audio.size},{url:N.dash.video.base_url,size:N.dash.video.size}],_=document.createElement("ul");
-        _.className="progress",p.appendChild(_);
-        let w=new Set(q.ffmpegUsedFiles);
-        if(only){try{let named=`${String(ix).padStart(3,"0")}_${m}`,list=p.querySelectorAll?p.querySelectorAll("a[href]"):[];if((!list||!list.length)&&document.querySelectorAll)list=[...document.querySelectorAll("a[href]")].filter(el=>{let name=String(el.getAttribute&&el.getAttribute("download")||"");return name.indexOf(named)>=0||(!!m&&(name===String(m)||name.slice(-String(m).length-1)==="_"+m))||(!!m&&((stem,raw)=>stem.length>=4&&(String(m).indexOf(stem)===0||String(m).slice(-stem.length)===stem)||stem.length>=2&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0&&(String(m).indexOf(stem)===0||String(m).slice(-stem.length)===stem)||stem.length>=6&&String(m).indexOf(stem)>=0||stem.length>=4&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0&&String(m).indexOf(stem)>=0||stem.length>=1&&String(m)===stem||(stem.length>=4||stem.length>=1&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0)&&String(m).split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0||stem.length>=1&&stem.length<4&&String(m).split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0&&!(t||[]).some(it=>{let tt=String(bx1(it&&it.title||""));return tt&&tt!==String(m)&&tt.split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0}))(String(name).replace(/\.[A-Za-z0-9]{1,5}$/,"").replace(/^\d{3}_/,""),name))});list.forEach(el=>{let href=el.getAttribute&&el.getAttribute("href");if(!href)return;if(href.indexOf("blob:")===0){try{URL.revokeObjectURL(href)}catch(_){}q.blobUrls&&q.blobUrls.delete(href);if(q.epBlobs){let ix=q.epBlobs.indexOf(href);if(ix>=0)q.epBlobs.splice(ix,1);q.epSizes&&delete q.epSizes[href]}}el.removeAttribute("href");el.textContent="这一集重试前已放开，若没保存成功请再下一次"});if(q.epNames){for(let href of Object.keys(q.epNames)){let nm=String(q.epNames[href]);if(nm.indexOf(named)<0&&!(m&&(nm===String(m)||nm.slice(-String(m).length-1)==="_"+m))&&!((stem,raw)=>stem.length>=4&&(String(m).indexOf(stem)===0||String(m).slice(-stem.length)===stem)||stem.length>=2&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0&&(String(m).indexOf(stem)===0||String(m).slice(-stem.length)===stem)||stem.length>=6&&String(m).indexOf(stem)>=0||stem.length>=4&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0&&String(m).indexOf(stem)>=0||stem.length>=1&&String(m)===stem||(stem.length>=4||stem.length>=1&&String(raw||"").indexOf(String(ix).padStart(3,"0")+"_")>=0)&&String(m).split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0||stem.length>=1&&stem.length<4&&String(m).split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0&&!(t||[]).some(it=>{let tt=String(bx1(it&&it.title||""));return tt&&tt!==String(m)&&tt.split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0}))(String(nm).replace(/\.[A-Za-z0-9]{1,5}$/,"").replace(/^\d{3}_/,""),nm))continue;try{URL.revokeObjectURL(href)}catch(_){}q.blobUrls&&q.blobUrls.delete(href);if(q.epBlobs){let ix=q.epBlobs.indexOf(href);if(ix>=0)q.epBlobs.splice(ix,1)}delete q.epNames[href];q.epSizes&&delete q.epSizes[href]}}try{let shared=0,alone=0,other=0,long=0,like=0,same=0;document.querySelectorAll("a[download]").forEach(el=>{if(!el.getAttribute("href"))return;let raw=String(el.getAttribute("download")||""),stem=raw.replace(/\.[A-Za-z0-9]{1,5}$/,"").replace(/^\d{3}_/,"");if(stem.length<1)return;if(stem.length>=4){if(String(el.getAttribute("href")||"").indexOf("blob:")!==0)return;let exact=0,part=0;(t||[]).forEach(it=>{let tt=String(bx1(it&&it.title||""));if(!tt)return;if(tt===stem)exact++;else if(tt.indexOf(stem)===0||tt.slice(-stem.length)===stem||tt.split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0)part++});if(!exact&&!part)long++;else if(!exact&&part)like++;else if(exact)same++;return;}let owners=0,exactShort=0;(t||[]).forEach(it=>{let tt=String(bx1(it&&it.title||""));if(!tt)return;if(tt===stem)exactShort++;if(tt.split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0)owners++});let mine=exactShort&&String(el.getAttribute("href")||"").indexOf("blob:")===0;if(mine)same++;if(owners>=2)shared++;else if(!mine&&owners===1)alone++;else if(!mine&&String(el.getAttribute("href")||"").indexOf("blob:")===0)other++});q.sharedShort=(shared?"有"+shared+"个短名字别的集也在用，整页没放开，请到对应那一行保存":"")+(alone?(shared?"；":"")+"有"+alone+"个短链接只属于一集但仍留在页面上，请到对应那一行保存":"")+(other?((shared||alone)?"；":"")+"有"+other+"个短链接对不上任何一集，请先点保存":"")+(long?((shared||alone||other)?"；":"")+"有"+long+"个较长链接对不上任何一集，请先点保存":"")+(like?((shared||alone||other||long)?"；":"")+"有"+like+"个链接只像某一集的一部分，请先点保存":"")+(same?((shared||alone||other||long||like)?"；":"")+"有"+same+"个链接和某一集的完整名字一样，请先点保存":"");if(o){let cur=String(o.textContent||"").replace(/[； ]*有\d+个短名字别的集也在用，整页没放开，请到对应那一行保存/g,"").replace(/[； ]*有\d+个短链接只属于一集但仍留在页面上，请到对应那一行保存/g,"").replace(/[； ]*有\d+个短链接对不上任何一集，请先点保存/g,"").replace(/[； ]*有\d+个较长链接对不上任何一集，请先点保存/g,"").replace(/[； ]*有\d+个链接只像某一集的一部分，请先点保存/g,"").replace(/[； ]*有\d+个链接和某一集的完整名字一样，请先点保存/g,"");o.textContent=q.sharedShort?(cur+(String(cur).trim()?"；":" ")+q.sharedShort):cur}}catch(__){}}catch(_){}}if(h.noWasm||only){try{let st=p.querySelector&&p.querySelector(".b-st");if(!st&&p.appendChild){st=document.createElement("span");st.className="b-st";p.appendChild(st)}if(st)st.textContent=h.noWasm?" 这次分开保存，不再合成":" 正在重试";else if(o)o.textContent=h.noWasm?" 这次分开保存，不再合成":" 正在重试";else if(document.getElementById(B))v(h.noWasm?"这次分开保存，不再合成":"正在重试");else{if(!q.wasTitle)q.wasTitle=document.title;document.title=h.noWasm?"这次分开保存，不再合成":"正在重试"}}catch(_){try{if(o)o.textContent=h.noWasm?" 这次分开保存，不再合成":" 正在重试";else if(document.getElementById(B))v(h.noWasm?"这次分开保存，不再合成":"正在重试");else{if(!q.wasTitle)q.wasTitle=document.title;document.title=h.noWasm?"这次分开保存，不再合成":"正在重试"}}catch(__){try{if(!q.wasTitle)q.wasTitle=document.title;document.title=h.noWasm?"这次分开保存，不再合成":"正在重试"}catch(___){try{let n=document.getElementById("bh-retry-note")||document.createElement("div");n.id="bh-retry-note";n.textContent=h.noWasm?"这次分开保存，不再合成":"正在重试";n.style.cssText="position:fixed;top:0;left:0;z-index:2147483647;background:#f45a8d;color:#fff;padding:6px 10px";(document.body||document.documentElement).appendChild(n)}catch(____){try{localStorage.setItem("bilibili_helper_retry_note",h.noWasm?"这次分开保存，不再合成":"正在重试")}catch(_____){try{sessionStorage.setItem("bilibili_helper_retry_note",h.noWasm?"这次分开保存，不再合成":"正在重试")}catch(______){try{document.cookie="bhretry="+encodeURIComponent(h.noWasm?"这次分开保存，不再合成":"正在重试")+";path=/;max-age=86400"}catch(_______){try{window.name="bhretry:"+(h.noWasm?"这次分开保存，不再合成":"正在重试")}catch(________){try{let text=h.noWasm?"这次分开保存，不再合成":"正在重试";history.replaceState(Object.assign({},history.state,{bhretry:text}),"")}catch(_________){try{let text=h.noWasm?"这次分开保存，不再合成":"正在重试";let req=indexedDB.open("bilibili_helper_retry",1);req.onupgradeneeded=()=>{try{if(!req.result.objectStoreNames.contains("n"))req.result.createObjectStore("n")}catch(_){}};req.onsuccess=()=>{try{req.result.transaction("n","readwrite").objectStore("n").put(text,"retry")}catch(_){}}}catch(__________){try{document.documentElement.setAttribute("data-bh-retry",h.noWasm?"这次分开保存，不再合成":"正在重试")}catch(___________){try{window.postMessage({source:"bilibili-helper-retry",text:h.noWasm?"这次分开保存，不再合成":"正在重试"},"*")}catch(____________){try{alert(h.noWasm?"这次分开保存，不再合成":"正在重试")}catch(_____________){try{q.retryLine=h.noWasm?"这次分开保存，不再合成":"正在重试"}catch(_){}}}}}}}}}}}}}}}q.noWasm=!!h.noWasm;q.saveAs=`${String(ix).padStart(3,"0")}_${m}`;try{await t0(!0,p,S,q.saveAs,_,bh)}finally{q.noWasm=!1;q.saveAs=""}Q0++,F1=0,p.classList.remove("b-cur");p.classList.add("b-ok");if(p.querySelector&&p.querySelector(".b-ep")){let st=p.querySelector(".b-st");if(!st){st=document.createElement("span");st.className="b-st";p.appendChild(st)}st.textContent="✔ "+(q.mergeNote||"已保存")+(q.retryLine?"；"+q.retryLine:"");if(q.dirNote){let dn=document.createElement("span");dn.className="b-st";dn.textContent=q.dirNote;p.appendChild(dn)}if(!p.querySelector("a[download]"))(q.mergeSaves||[]).forEach(s=>{let el=document.createElement("a");el.href=s.href,el.download=s.name,el.textContent="保存 "+s.name+"（请尽早点保存，链接大约十分钟后失效）",el.style.marginLeft="8px",p.appendChild(el)})}else{let links=[];try{if(p.querySelectorAll)links=[...p.querySelectorAll("a")]}catch(_){}p.innerHTML=`<span class="b-idx">${a+1}/${F0.length}</span><span class="b-ep" title="${esc(m)}">${esc(m)}</span><span class="b-st">✔ ${esc(q.mergeNote||"已保存")}${q.retryLine?"；"+esc(q.retryLine):""}</span>${q.dirNote?`<span class="b-st">${esc(q.dirNote)}</span>`:""}`;try{links.forEach(el=>{try{p.appendChild(el)}catch(_){}})}catch(_){}if(!(p.querySelector&&p.querySelector("a[download]")))(q.mergeSaves||[]).forEach(s=>{let el=document.createElement("a");el.href=s.href,el.download=s.name,el.textContent="保存 "+s.name+"（请尽早点保存，链接大约十分钟后失效）",el.style.marginLeft="8px",p.appendChild(el)})}q.retryLine="";q.mergeSaves=null;q.mergeNote&&Qs++;q.mergeNote="";bx6(P,h.cid);
-        let K=[...q.ffmpegUsedFiles].find(V=>!w.has(V));
-        K&&(q.ffmpegUsedFiles.delete(K),q.ffmpegInstance.deleteFile(K).catch(()=>{})),[...q.blobUrls].filter(V=>!s.has(V)).forEach(V=>{if(!q.pokeBlobs){q.pokeBlobs=()=>{let now=Date.now();try{Object.keys(q.blobAt||{}).forEach(href=>{let t=q.blobAt[href];if(!t)return;let age=now-t;if(age>=6e5){try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===href){el.removeAttribute("href");el.textContent="（链接已失效，若没保存成功请再下一次）"}})}catch(_){}try{URL.revokeObjectURL(href)}catch(_){}q.blobUrls&&q.blobUrls.delete(href);delete q.blobAt[href]}else if(age>=48e4){try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===href&&String(el.textContent||"").indexOf("请先保存")<0)el.textContent=el.textContent+"（约两分钟后失效，请先保存）"})}catch(_){}}else if(age>=6e4){try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===href&&String(el.textContent||"").indexOf("十分钟后失效")<0)el.textContent=el.textContent+"（请尽早点保存，链接大约十分钟后失效）"})}catch(_){}}})}catch(_){}};try{addEventListener("visibilitychange",()=>{if(document.hidden)return;q.pokeBlobs()})}catch(_){}}(q.blobAt||(q.blobAt={}))[V]=Date.now();try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===V&&String(el.textContent||"").indexOf("十分钟后失效")<0)el.textContent=el.textContent+"（请尽早点保存，链接大约十分钟后失效）"})}catch(_){}setTimeout(()=>{try{document.querySelectorAll("a[download]").forEach(el=>{if(el.getAttribute("href")===V&&String(el.textContent||"").indexOf("十分钟后失效")<0)el.textContent=el.textContent+"（请尽早点保存，链接大约十分钟后失效）"})}catch(_){}},6e4);setTimeout(()=>{try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===V&&String(el.textContent||"").indexOf("十分钟后失效")<0)el.textContent=el.textContent+"（请尽早点保存，链接大约十分钟后失效）"})}catch(_){}},6e4);setTimeout(()=>{try{document.querySelectorAll("a[download]").forEach(el=>{if(el.getAttribute("href")===V&&String(el.textContent||"").indexOf("请先保存")<0)el.textContent=el.textContent+"（约两分钟后失效，请先保存）"})}catch(_){}},48e4);setTimeout(()=>{try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===V&&String(el.textContent||"").indexOf("请先保存")<0)el.textContent=el.textContent+"（约两分钟后失效，请先保存）"})}catch(_){}},48e4);setTimeout(()=>{try{document.querySelectorAll("a[download]").forEach(el=>{if(el.getAttribute("href")===V){el.removeAttribute("href"),el.textContent="链接已放开，若没保存成功请再下一次"}})}catch(_){}try{document.querySelectorAll('a[href^="blob:"]').forEach(el=>{if(el.getAttribute("href")===V){el.removeAttribute("href"),el.textContent="链接已放开，若没保存成功请再下一次"}})}catch(_){}try{URL.revokeObjectURL(V)}catch(G1){G1}try{delete (q.blobAt||{})[V]}catch(_){}q.blobUrls.delete(V)},6e5),s.add(V)})
-      }else if(N.durl&&N.durl.length){let X1=document.createElement("ul");X1.className="progress",p.appendChild(X1);let sd=`${String(ix).padStart(3,"0")}_${m}`;for(let si=0;si<N.durl.length;si++){si&&(X1=document.createElement("ul"),X1.className="progress",p.appendChild(X1));await R(p,{url:N.durl[si].url,size:N.durl[si].size},N.durl.length===1?sd:`${sd}_分段${si+1}`,X1)}q.retryLine="",q.mergeSaves=null,bx6(P,h.cid),Q0++,F1=0,p.classList.remove("b-cur"),p.classList.add("b-ok");let links=[];try{if(p.querySelectorAll)links=[...p.querySelectorAll("a")]}catch(_){}p.innerHTML=`<span class="b-idx">${a+1}/${F0.length}</span><span class="b-ep" title="${esc(m)}">${esc(m)}</span><span class="b-st">✔ 已保存</span>`;try{links.forEach(el=>{try{p.appendChild(el)}catch(_){}})}catch(_){}}
-      else throw new Error("未返回DASH地址，已跳过")
-    }catch(N){
-      if(bx0.cancel&&/已取消/.test(String(N&&N.message||""))){try{p.classList.remove("b-cur");let st=p.querySelector(".b-st");if(!st){st=document.createElement("span"),st.className="b-st",p.appendChild(st)}st.textContent=" 已取消"}catch(_){}break}
-      Q1++;let vip=N.code===E.VIP_ONLY||/大会员|充电|登录/.test(N.message||"");vip?Q1v++:Q1x++,F1++;
-      let thr=N.code!==E.INVALID_RESPONSE&&(N.code===-799||/频繁|限制|412|风控/.test(N.message||""));thr?th++:th=0;
-      let sh=bxShown(N);if(sh.oom)h.noWasm=!0;let shown=sh.shown;if(q.retryLine)shown+="；"+q.retryLine;try{bx0.failLog.push(`${h.idx||a+1}. ${h.title} — ${shown}`);q.retryLine=""}catch(_){}p.parentNode||r.appendChild(p),p.classList.remove("b-cur"),p.classList.add("b-fail");let keep=!1;try{keep=!!p.querySelector('a[download]')}catch(_){}if(keep){let st=p.querySelector(".b-st");if(!st){st=document.createElement("span");st.className="b-st";p.appendChild(st)}st.textContent="✘ "+shown}else{if(p.querySelector&&p.querySelector(".b-ep")){let st=p.querySelector(".b-st");if(!st){st=document.createElement("span");st.className="b-st";p.appendChild(st)}st.textContent="✘ "+shown;if(!p.querySelector("a[download]"))try{(q.mergeSaves||[]).forEach(s=>{let el=document.createElement("a");el.href=s.href,el.download=s.name,el.textContent="保存 "+s.name+"（请尽早点保存，链接大约十分钟后失效）",el.style.marginLeft="8px",p.appendChild(el)})}catch(_){}}else{let links=[];try{if(p.querySelectorAll)links=[...p.querySelectorAll("a")]}catch(_){}p.innerHTML=`<span class="b-idx">${a+1}/${F0.length}</span><span class="b-ep" title="${esc(m)}">${esc(m)}</span><span class="b-st">✘ ${esc(shown)}</span>`;try{links.forEach(el=>{try{p.appendChild(el)}catch(_){}})}catch(_){}if(!(p.querySelector&&p.querySelector("a[download]")))try{(q.mergeSaves||[]).forEach(s=>{let el=document.createElement("a");el.href=s.href,el.download=s.name,el.textContent="保存 "+s.name+"（请尽早点保存，链接大约十分钟后失效）",el.style.marginLeft="8px",p.appendChild(el)})}catch(_){}}}q.mergeSaves=null,bx0.failItems.push(h),bx7u(P,h.cid)
-    }
-    if(th>=3){try{localStorage.setItem("bilibili_helper_batch_cool_"+P,String(Date.now()))}catch(_){}o.textContent=` 连续受限${th}次，原地冷却约5分钟继续（已抓不丢，可点取消）…`+(q.mergeWhy?" ｜ "+q.mergeWhy:""),bx0.lastStatus=o.textContent,v("下载腿连续受限",th,"次，原地冷却5分钟");let cr=300e3;while(cr>0&&!bx0.cancel){o.textContent=` 连续受限冷却中…剩${Math.floor(cr/6e4)}分${Math.floor(cr%6e4/1e3)}秒（可点取消）`+(q.mergeWhy?" ｜ "+q.mergeWhy:""),bx0.lastStatus=o.textContent;let st=Math.min(cr,1e4);await bx2(st);cr-=st}th=0}
-    if(bx0.cancel)break;
-    let wt=dv*1e3+Math.random()*dv*500;th>0&&(wt=Math.max(wt,dv*(1+th*2)*1e3));F1>=2&&(wt=Math.max(wt,dv*3e3),v("连续失败",F1,"次，已自动延长间隔后继续"));
-    wt>0&&a+1<F0.length&&(o.textContent=` 正在处理 ${a+1}/${F0.length}（成功${Q0}${Qs?" 分开"+Qs:""} 跳过${Q2} 失败${Q1}）等待${Math.round(wt/1e3)}s后下一集…剩约${Math.max(1,Math.round((F0.length-a-1)*dv*1.25/60))}分`+(q.mergeWhy?" ｜ "+q.mergeWhy:"")+(q.sharedShort?" ｜ "+q.sharedShort:""),bx0.lastStatus=o.textContent);
-    await bx2c(wt)
-  }
-  let et=Math.round((Date.now()-st0)/1e3),es=`用时${Math.floor(et/60)}分${et%60}秒`;try{let shared=0,alone=0,other=0,long=0,like=0,same=0;document.querySelectorAll("a[download]").forEach(el=>{if(!el.getAttribute("href"))return;let stem=String(el.getAttribute("download")||"").replace(/\.[A-Za-z0-9]{1,5}$/,"").replace(/^\d{3}_/,"");if(stem.length<1)return;if(stem.length>=4){if(String(el.getAttribute("href")||"").indexOf("blob:")!==0)return;let exact=0,part=0;(t||[]).forEach(it=>{let tt=String(bx1(it&&it.title||""));if(!tt)return;if(tt===stem)exact++;else if(tt.indexOf(stem)===0||tt.slice(-stem.length)===stem||tt.split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0)part++});if(!exact&&!part)long++;else if(!exact&&part)like++;else if(exact)same++;return;}let owners=0,exactShort=0;(t||[]).forEach(it=>{let tt=String(bx1(it&&it.title||""));if(!tt)return;if(tt===stem)exactShort++;if(tt.split(/[^\p{L}\p{N}]+/u).indexOf(stem)>=0)owners++});let mine=exactShort&&String(el.getAttribute("href")||"").indexOf("blob:")===0;if(mine)same++;if(owners>=2)shared++;else if(!mine&&owners===1)alone++;else if(!mine&&String(el.getAttribute("href")||"").indexOf("blob:")===0)other++});q.sharedShort=(shared?"有"+shared+"个短名字别的集也在用，整页没放开，请到对应那一行保存":"")+(alone?(shared?"；":"")+"有"+alone+"个短链接只属于一集但仍留在页面上，请到对应那一行保存":"")+(other?((shared||alone)?"；":"")+"有"+other+"个短链接对不上任何一集，请先点保存":"")+(long?((shared||alone||other)?"；":"")+"有"+long+"个较长链接对不上任何一集，请先点保存":"")+(like?((shared||alone||other||long)?"；":"")+"有"+like+"个链接只像某一集的一部分，请先点保存":"")+(same?((shared||alone||other||long||like)?"；":"")+"有"+same+"个链接和某一集的完整名字一样，请先点保存":"")}catch(_){}
-  if(bx0.cancel)o.textContent=` 已取消（成功${Q0}${Qs?" 分开"+Qs:""} 跳过${Q2} 失败${Q1}，${es}）`+(q.sharedShort?" ｜ "+q.sharedShort:"");
-  else if(Q1===0)o.textContent=` 🎉 全部完成：成功${Q0}${Qs?" 分开"+Qs:""} 跳过${Q2} 失败0（${es}）`+(Qs?"，其中分开保存的是视频和音频两个文件":"")+(q.sharedShort?" ｜ "+q.sharedShort:""),o.classList.add("b-celebrate"),setTimeout(()=>o.classList.remove("b-celebrate"),900);
-  else o.textContent=` 全部完成：成功${Q0}${Qs?" 分开"+Qs:""} 跳过${Q2} 失败${Q1}（需会员/登录${Q1v}，其他${Q1x}，${es}）`+(Qs?"，其中分开保存的是视频和音频两个文件":"")+(q.sharedShort?" ｜ "+q.sharedShort:"");
-  bx0.lastStatus=o.textContent;
-  if(bx0.failLog.length){let K=document.createElement("a");K.href="#nogo",K.className="btn-ghost b-copy",K.textContent="复制失败清单",K.addEventListener("click",V=>{V.preventDefault();let G1=bx0.failLog.join("\n");(navigator.clipboard?navigator.clipboard.writeText(G1):Promise.reject(new Error("no clipboard"))).then(()=>{K.textContent="已复制"},()=>{window.prompt("复制失败清单（Ctrl+C）",G1)})}),o.appendChild(K);if(bx0.failItems.length){let R2=document.createElement("a");R2.href="#nogo",R2.className="btn-ghost",R2.style.cssText="margin-left:8px",R2.textContent=(bx0.failItems.filter(h=>h.noWasm).length===bx0.failItems.length?`分开保存失败${bx0.failItems.length}集`:bx0.failItems.some(h=>h.noWasm)?`重试失败${bx0.failItems.length}集，其中${bx0.failItems.filter(h=>h.noWasm).length}集分开保存`:`重试失败${bx0.failItems.length}集`),R2.addEventListener("click",V=>{V.preventDefault();let Fr=bx0.failItems.slice();bxD(e,t,P,Fr)}),o.appendChild(R2)}}
-  i.disabled=!1,i.classList.remove("b-running"),d.style.display="none",d.disabled=!1,bx0.running=!1,bx0.cancel=!1;try{document.querySelectorAll("a.btn-ghost").forEach(el=>{if(el.textContent==="还在下载，结束后才能再试"&&el.dataset&&el.dataset.was){el.textContent=el.dataset.was;delete el.dataset.was}})}catch(_){}try{if(q.wasTitle){document.title=q.wasTitle;q.wasTitle=""}}catch(_){}try{let n=document.getElementById("bh-retry-note");n&&n.remove()}catch(_){}try{if(q.retryLine){let wrote=0;try{if(o){o.textContent=(o.textContent||"")+"；"+q.retryLine;wrote=1}}catch(_){}if(!wrote)try{let n=document.createElement("div");n.id="bh-retry-note";n.textContent=q.retryLine;n.style.cssText="position:fixed;top:0;left:0;z-index:2147483647;background:#f45a8d;color:#fff;padding:6px 10px";(document.body||document.documentElement).appendChild(n);wrote=1}catch(_){}if(!wrote)try{i.textContent=q.retryLine;wrote=1}catch(_){}if(!wrote)try{document.title=q.retryLine;wrote=1}catch(_){}if(wrote)q.retryLine=""}}catch(_){}
-  try{let ub=e.getElementById("up-btn");ub&&(ub.disabled=!1,ub.classList.remove("b-running"))}catch(_){}
-  try{let rs=e.getElementById("batch-resume");rs&&(rs.style.display=bx5c(P)?"block":"none")}catch(_){}
+const FFMPEG_FILES = {
+  worker: 'ffmpeg.worker.js',
+  core: 'ffmpeg-core.js',
+  wasm: 'ffmpeg-core.wasm',
+  coreWorker: 'ffmpeg-core.worker.js',
 };
-var Dx=async e=>{if(bx0.running){let st=e.getElementById("batch-status");st&&(st.textContent=" 还在下载，这一轮结束后才能再试");return}let bh0=q.bh0||"";if(!bh0){bh0=Math.random().toString(36).slice(2);try{document.cookie="bhx"+bh0+"="+encodeURIComponent("*")+";path=/;max-age=2592000"}catch(_){}q.bh0=bh0}let o=e.getElementById("batch-status");if(o&&!String(o.textContent||"").includes("已记下")){o.textContent=" 已记下，若这次卡住，下次会分开保存";bx0.lastStatus=o.textContent}let t=Bx();if(!t.length){q.bh0="";try{document.cookie="bhx"+bh0+"=;path=/;max-age=0"}catch(_){}o&&(o.textContent=" 未找到可批量下载的合集或分P"),bx0.lastStatus=o?o.textContent:"";return v("未找到合集信息")}let i=window.__INITIAL_STATE__,r=i&&i.videoData&&i.videoData.ugc_season,vd=i&&i.videoData;return bxD(e,t,(r&&r.id)||(vd&&vd.videos>1&&"mp-"+vd.bvid)||"unknown")};
-var bx8=(e,t)=>{try{let g=e.getElementById("up-integrity");if(!g)return;let got=t.length||0,ex2=t.expected||got,st=t.cool?"冷却中":t.cached?"缓存":t.partial?"部分":"完整",ct=t.cacheTs?new Date(t.cacheTs).toLocaleString():"—";g.innerHTML="";let s=document.createElement("span");s.textContent=` 完整性：预期${ex2} / 实际${got} / 缺${Math.max(0,ex2-got)} / ${st} / 缓存${ct}`;g.appendChild(s);if(t.partial||t.cached){let b=document.createElement("button");b.className="btn-ghost";b.style.cssText="padding:2px 8px;font-size:12px;margin-left:8px;";b.textContent="重抓完整列表";b.addEventListener("click",()=>Dv(e)),g.appendChild(b)}}catch(_){}};
-var Dv=async e=>{if(bx0.running){let st=e.getElementById("batch-status");st&&(st.textContent=" 还在下载，这一轮结束后才能再试");return}let i=window.__INITIAL_STATE__,d=i&&i.videoData&&i.videoData.owner;if(!d||!d.mid)return v("未找到UP主信息");let o=e.getElementById("batch-status"),u=e.getElementById("batch-progress"),b=e.getElementById("up-btn"),kw2=(e.getElementById("up-kw")||{value:""}).value.trim();bx0.running=!0,bx0.cancel=!1,b&&(b.disabled=!0,b.classList.add("b-running")),o.textContent=" 正在获取UP主视频列表"+(kw2?`（筛:${kw2}）`:"")+"…",u.innerHTML="";try{let t=await U1(d.mid,n=>o.textContent=n,kw2);bx0.lastUplist={length:t.length,expected:t.expected||0,cached:!!t.cached,partial:!!t.partial,cool:!!t.cool,cacheTs:t.cacheTs||0},bx8(e,t);if(t.cool){let cw=t.coolWait||900;o.textContent=" 请求过于频繁，已进入冷却（剩"+Math.floor(cw/60)+"分"+(cw%60)+"秒），期间不再请求，稍候再试或用缓存继续…",bx0.running=!1,b&&(b.disabled=!1,b.classList.remove("b-running"));return}if(!t.length){o.textContent=" 未获取到视频列表（网络或风控拦截，稍候可再试）",bx0.running=!1,b&&(b.disabled=!1,b.classList.remove("b-running"));return}o.textContent=` 共${t.length}个视频${t.cached?"（"+Math.max(1,Math.round((Date.now()-(t.cacheTs||Date.now()))/36e5))+"小时前缓存列表，可能不是最新，稍候可刷新）":t.partial?"（部分列表，完整列表被风控拦截，稍候可再试）":""}，开始批量下载…`;if((t.cached||t.partial)&&t.length){let ex3=t.expected||t.length,miss=Math.max(0,ex3-t.length),ct2=t.cacheTs?new Date(t.cacheTs).toLocaleString():"—",st2=t.cached?"缓存":"部分";if(!window.confirm(`当前为${st2}列表：预期${ex3} / 实际${t.length} / 缺${miss} / 缓存${ct2}。继续将只下载这${t.length}个，缺${miss}个不会自动补。\n确定继续吗？（取消=停手，可稍候点「重抓完整列表」）`)){o.textContent=` 已取消：当前为${st2}列表（预期${ex3}/实际${t.length}/缺${miss}），未开始下载，稍候可点「重抓完整列表」后再试`,bx0.running=!1,b&&(b.disabled=!1,b.classList.remove("b-running"));return}}await bxD(e,t,"up"+d.mid)}catch(n){o.textContent=" ✘ "+esc(String(n.message||n)),v("UP主批量下载失败：",n),bx0.running=!1,b&&(b.disabled=!1,b.classList.remove("b-running"))}};
-var U1=async(e,n,kw)=>{let o=[],t=1,r=30,l=1/0,q=!1,rt=0,ex=0,seen=new Set;const CK="bilibili_helper_uplist_"+e+(kw?"_kw":"")+(kw||""),CD="bilibili_helper_uplist_cool_"+e+(kw?"_kw":"")+(kw||"");const rd=(k,d)=>{try{let x=localStorage.getItem(k);return x?JSON.parse(x):d}catch(_){return d}};const wr=(k,v)=>{try{let js=JSON.stringify(v);if(String(k).indexOf("bilibili_helper_uplist_")==0&&String(k).indexOf("_cool_")<0){let ks=[];try{for(let i2=0;i2<localStorage.length;i2++){let kk=localStorage.key(i2);kk&&kk.indexOf("bilibili_helper_uplist_")==0&&kk.indexOf("_cool_")<0&&ks.push(kk)}}catch(_){}if(ks.length>8){let arr=ks.map(kk=>{let ts=0;try{ts=(JSON.parse(localStorage.getItem(kk)||"{}")||{}).ts||0}catch(_){}return[kk,ts]});arr.sort((a,b)=>a[1]-b[1]),arr.slice(0,ks.length-8).forEach(r2=>{try{localStorage.removeItem(r2[0])}catch(_){}})}}localStorage.setItem(k,js)}catch(_){}};let dv=3;try{dv=+(localStorage.getItem("bilibili_helper_batch_delay")||3)||3}catch(_){}let base=dv>=18?8500:dv>=12?7000:dv>=6?5500:4500;let cd0=rd(CD,0);if(cd0&&Date.now()-cd0<9e5){let w0=Math.ceil((9e5-(Date.now()-cd0))/1e3),cc0=rd(CK,null);if(cc0&&cc0.v&&cc0.v.length){o=cc0.v.map(i=>({aid:i[0],bvid:i[1],title:i[2],cid:0}));o.partial=!0;o.cached=!0;o.expected=cc0.count||o.length;o.cacheTs=cc0.ts||0;n&&n(` 风控冷却中(剩${Math.floor(w0/60)}分${w0%60}秒)，暂不请求，用${Math.max(1,Math.round((Date.now()-cc0.ts)/36e5))}小时前缓存${o.length}个继续…`);return o}let m0=[];m0.cool=!0;m0.coolWait=w0;m0.expected=0;m0.cacheTs=0;n&&n(` 请求过于频繁，冷却中(剩${Math.floor(w0/60)}分${w0%60}秒)，暂不发起请求，稍候再试…`);return m0}await bx2(2000+Math.floor(Math.random()*1000));for(;;){if(bx0.cancel){if(o.length)q=!0;break}let cdN=rd(CD,0);if(cdN&&Date.now()-cdN<9e5&&t>1){q=!0;break}let u=null;try{u=await(await window.fetch("//api.bilibili.com/x/space/arc/search?mid="+e+"&pn="+t+"&ps="+r+"&tid=0&keyword="+encodeURIComponent(kw||"")+"&order=pubdate&jsonp=jsonp",V)).json()}catch(_){u=null}if(!u||u.code!==E.OK){let c=u&&u.code;if(c===-799||!u){if(!o.length&&t===1){if(rt<1){rt++,n&&n(` 请求受限，休息约12秒后重试…`),await bx2(10000+Math.floor(Math.random()*3000));continue}wr(CD,Date.now());let cc=rd(CK,null);if(cc&&cc.v&&cc.v.length){o=cc.v.map(i=>({aid:i[0],bvid:i[1],title:i[2],cid:0}));o.partial=!0;o.cached=!0;o.expected=cc.count||o.length;o.cacheTs=cc.ts||0;n&&n(` 实时列表被拦截，改用缓存${o.length}个继续…`);return o}let m=[];m.cool=!0;m.coolWait=900;m.expected=0;m.cacheTs=0;n&&n(` 请求过于频繁，已进入15分钟冷却(期间不再请求)，稍候再试…`);return m}ex=Math.min(6000,ex+2000);if(rt<4){rt++,n&&n(` 请求受限，休息${14+rt*6}秒后继续…(第${rt}次，已自动放慢)`),await bx2(14000+rt*6000+Math.floor(Math.random()*3000));continue}wr(CD,Date.now());if(o.length){q=!0;n&&n(` 已抓${o.length}/${l}个后持续受限，进入15分钟冷却(增量已缓存)，稍候可再试…`);break}q=!0;break}if(o.length){q=!0;break}q=!0;break}rt=0;let c=u.data&&u.data.list&&u.data.list.vlist||[];if(!c.length)break;let nd=0;c.forEach(i=>{if(i&&i.bvid&&!seen.has(i.bvid)){seen.add(i.bvid),o.push({aid:i.aid,bvid:i.bvid,title:i.title,cid:0}),nd++}}),l=(u.data&&u.data.page&&(u.data.page.count||u.data.page.total))||o.length;try{wr(CK,{ts:Date.now(),count:l,v:o.map(i=>[i.aid,i.bvid,i.title])})}catch(_){}n&&n(` 已获取${o.length}/${l}个…`);if(o.length>=l||t>=40)break;if(!nd)break;t++,await bx2(base+ex+Math.floor(Math.random()*1500))}if(!q){try{localStorage.removeItem(CD)}catch(_){}}o.expected=(l===1/0?o.length:l);o.cacheTs=Date.now();o.partial=q;return o};
-var Z={videoInfo:null,interval:0},y0=async e=>{let i=XMLHttpRequest;H(e);let d=async()=>{if(Z.interval&&e.clearInterval(Z.interval),!w()||!j()&&!y())return;p0(async()=>{if(!w())return;try{T({loading:!0}),j()&&(v("这是一个投稿视频"),await s0()),y()&&(v("这是一个番剧"),await c0(Z.videoInfo))}catch(e1){v("面板渲染失败：",e1),T({code:E.INVALID_RESPONSE,message:"解析失败："+(e1&&e1.message||e1)+"，请刷新页面后重试"})}},Z)};y()?r0(o=>{Z.videoInfo=o,X(d)},i,()=>{X(d)}):X(d)};globalThis.q=q;y0(window);
+
+const FETCH_CRED_OPTS = { credentials: 'include' };
+
+const ERROR_CODES = {
+  OK: 0,
+  FAILED_TO_FETCH: -1,
+  INVALID_RESPONSE: -2,
+  RATE_LIMITED: -799,
+  RISK_BLOCKED: 412,
+  VIP_ONLY: -10403,
+  UNKNOWN: -99999,
+};
+
+const QUALITY_MAP = {
+  16: '360P 流畅',
+  32: '480P 标清',
+  64: '720P 准高清',
+  74: '720P60 高帧率',
+  80: '1080P 高清',
+  112: '1080P+ 高码率',
+  116: '1080P60 高帧率',
+  120: '4K 超高清',
+  125: 'HDR 真彩',
+  126: '杜比视界',
+  127: '8K 超高清',
+};
+
+const CODEC_MAP = {
+  7: { key: 'avc', label: 'H.264 / AVC', short: 'AVC', rank: 1 },
+  12: { key: 'hevc', label: 'H.265 / HEVC', short: 'HEVC', rank: 2 },
+  13: { key: 'av1', label: 'AV1', short: 'AV1', rank: 3 },
+};
+
+const AUDIO_MAP = {
+  30216: '64K AAC',
+  30232: '132K AAC',
+  30280: '192K AAC',
+  30250: '杜比全景声',
+  30251: 'Hi-Res 无损 FLAC',
+};
+
+const STORAGE_KEYS = {
+  DOWNLOAD_MODE: 'bilibili_helper_download_mode',
+  MERGE_MODE: 'bilibili_helper_merge_mode',
+  PANEL_SHOW: 'bilibili_helper_show',
+  BATCH_QN: 'bilibili_helper_batch_qn',
+  BATCH_DELAY: 'bilibili_helper_batch_delay',
+  BATCH_DONE: 'bilibili_helper_batch_done',
+  PARTIAL: 'bilibili_helper_partial',
+  NOMERGE: 'bilibili_helper_nomerge',
+  UPLIST_PREFIX: 'bilibili_helper_uplist_',
+  UPLIST_COOL_PREFIX: 'bilibili_helper_uplist_cool_',
+  BATCH_COOL_PREFIX: 'bilibili_helper_batch_cool_',
+  PREF_CODEC: 'bilibili_helper_pref_codec',
+  PREF_AUDIO: 'bilibili_helper_pref_audio',
+  PREF_THEME: 'bilibili_helper_theme',
+  PREF_TEMPLATE: 'bilibili_helper_filename_tpl',
+  HISTORY_V2: 'bilibili_helper_history_v2',
+  TAB_LOCK: 'bilibili_helper_tab_lock',
+  LEGACY_COOKIE_SWEPT: 'bilibili_helper_legacy_cookie_swept_v310',
+};
+
+const LIMITS = {
+  JS_MERGE_MAX: 1200 * 1024 * 1024,
+  WASM_SKIP: 400 * 1024 * 1024,
+  MERGE_MAX: 700 * 1024 * 1024,
+  WASM_RETRY_MAX: 80 * 1024 * 1024,
+  HOLD_MAX: 128 * 1024 * 1024,
+  STALL_MS: 20_000,
+  UP_LIST_CACHE_MAX: 8,
+  UP_COOL_MS: 900_000, // 15 分钟
+  BATCH_COOL_MS: 300_000, // 5 分钟
+  BLOB_TTL_MS: 600_000, // 10 分钟
+  BLOB_WARN_EARLY_MS: 60_000,
+  BLOB_WARN_FINAL_MS: 480_000,
+  BLOB_KEEP_RECENT: 6,
+  OPFS_STALE_MS: 600_000,
+  PARTIAL_TTL_MS: 7 * 24 * 3600 * 1000,
+  LEDGER_MAX_BUCKETS: 120,
+  LEDGER_MAX_CIDS_PER_BUCKET: 5000,
+  HISTORY_MAX_ITEMS: 5000,
+  LOG_RING_MAX: 400,
+};
+
+const DOCS_URLS = {
+  HOME: 'https://smith-106.github.io/bilibili-helper/',
+  GETTING_STARTED: 'https://smith-106.github.io/bilibili-helper/getting-started.html',
+  CHANGELOG: 'https://github.com/Smith-106/bilibili-helper/blob/master/CHANGELOG.md',
+  RELEASES: 'https://github.com/Smith-106/bilibili-helper/releases',
+};
+
+exports.HOST_ID = HOST_ID;
+exports.SCRIPT_ID = SCRIPT_ID;
+exports.ADAPTER_SCRIPT_ID = ADAPTER_SCRIPT_ID;
+exports.BRIDGE_CHANNEL = BRIDGE_CHANNEL;
+exports.PORT_INIT_CHANNEL = PORT_INIT_CHANNEL;
+exports.PLAYURL_API = PLAYURL_API;
+exports.BANGUMI_PLAYURL_API = BANGUMI_PLAYURL_API;
+exports.PAGELIST_API = PAGELIST_API;
+exports.UP_ARCHIVE_API = UP_ARCHIVE_API;
+exports.PLAYER_V2_API = PLAYER_V2_API;
+exports.DANMAKU_XML_BASE = DANMAKU_XML_BASE;
+exports.FFMPEG_FILES = FFMPEG_FILES;
+exports.FETCH_CRED_OPTS = FETCH_CRED_OPTS;
+exports.ERROR_CODES = ERROR_CODES;
+exports.QUALITY_MAP = QUALITY_MAP;
+exports.CODEC_MAP = CODEC_MAP;
+exports.AUDIO_MAP = AUDIO_MAP;
+exports.STORAGE_KEYS = STORAGE_KEYS;
+exports.LIMITS = LIMITS;
+exports.DOCS_URLS = DOCS_URLS;
+});
+
+// --- module: shared/utils.js ---
+__define("shared/utils.js", (exports, __require, module) => {
+// 通用纯函数工具集（转义、格式化、URL 校验与脱敏、节流）
+
+const ESC_MAP = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ESC_MAP[ch] ?? ch);
+}
+
+function formatBytes(bytes) {
+  if (!bytes || !Number.isFinite(bytes) || bytes < 0) return '未知大小';
+  const GB = 1024 * 1024 * 1024;
+  const MB = 1024 * 1024;
+  const KB = 1024;
+  if (bytes >= GB) return `${(bytes / GB).toFixed(2)}GB`;
+  if (bytes >= MB) return `${(bytes / MB).toFixed(2)}MB`;
+  if (bytes >= KB) return `${(bytes / KB).toFixed(2)}KB`;
+  return `${Math.round(bytes)}B`;
+}
+
+function formatSpeed(bytesPerSec) {
+  if (!bytesPerSec || !Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return '0 B/s';
+  const MB = 1024 * 1024;
+  const KB = 1024;
+  if (bytesPerSec >= MB) return `${(bytesPerSec / MB).toFixed(2)} MB/s`;
+  if (bytesPerSec >= KB) return `${(bytesPerSec / KB).toFixed(1)} KB/s`;
+  return `${Math.round(bytesPerSec)} B/s`;
+}
+
+function formatDuration(seconds) {
+  const s = Math.max(0, Math.round(Number(seconds) || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (h > 0) return `${h}时${m}分${rem}秒`;
+  if (m > 0) return `${m}分${rem}秒`;
+  return `${rem}秒`;
+}
+
+function safeJsonParse(raw, fallback = null) {
+  if (typeof raw !== 'string' || !raw) return fallback;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function decodeJsonParam(raw, fallback = null) {
+  try {
+    return JSON.parse(decodeURIComponent(String(raw)));
+  } catch {
+    return fallback;
+  }
+}
+
+function isHttpUrl(url) {
+  return /^https?:\/\//i.test(String(url || '').trim());
+}
+
+function normalizeHttpsUrl(url) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  if (s.startsWith('//')) return 'https:' + s;
+  if (s.startsWith('http://')) return 'https://' + s.slice(7);
+  return s;
+}
+
+const SENSITIVE_QUERY_KEYS = new Set([
+  'auth_key',
+  'sign',
+  'sig',
+  'signature',
+  'token',
+  'os',
+  'deadline',
+  'e',
+  'uipk',
+  'mid',
+  'oid',
+  'access_key',
+  'access_token',
+  'refresh_token',
+  'csrf',
+  'bili_jct',
+  'sessdata',
+  'dedeuserid',
+  'dedeuserid__ckmd5',
+  'buvid3',
+  'buvid4',
+  'b_nut',
+  'sid',
+  'cookie',
+  'set-cookie',
+  'authorization',
+  'x-csrf-token',
+  'key',
+  'secret',
+  'ticket',
+  'password',
+  'passwd',
+  'session',
+  'session_id',
+  'sessionid',
+]);
+
+const SENSITIVE_KEY_ALT =
+  'SESSDATA|bili_jct|DedeUserID__ckMd5|DedeUserID|buvid3|buvid4|b_nut|access_key|access_token|refresh_token|auth_key|x-csrf-token|csrf|authorization|set-cookie|cookie|signature|sign|sig|token|secret|password|passwd|ticket|session_id|sessionid';
+
+const EMBEDDED_URL_RE = /https?:\/\/[^\s"'<>\]\)\}]+/gi;
+const AUTH_HEADER_RE = /\b(authorization)\s*([:=])\s*(?:(?:bearer|basic|digest|token)\s+)?([^\s,;'"}}\]\r\n]+)/gi;
+const COOKIE_JSON_RE = /(["']?)((?:set-)?cookie)\1\s*:\s*(["'])([^"'\r\n]*)\3/gi;
+const COOKIE_LINE_RE = /\b((?:set-)?cookie)\s*([:=])\s*([^\r\n}]+)/gi;
+const JSON_SECRET_RE = new RegExp(`(["']?)(${SENSITIVE_KEY_ALT})\\1\\s*:\\s*(["'])([^"'\\r\\n]*)\\3`, 'gi');
+const KV_SECRET_RE = new RegExp(`(\\b(?:${SENSITIVE_KEY_ALT})\\s*(?:=|%3D|:)\\s*)([^\\s&;,'"\`}\\]\\)\\r\\n]+)`, 'gi');
+
+function redactQueryString(rawQuery) {
+  return String(rawQuery || '').replace(
+    /([?&#]?)([^=&#]+)(=)([^&#]*)/g,
+    (full, sep, k, eq, v) => (SENSITIVE_QUERY_KEYS.has(k.toLowerCase()) ? `${sep}${k}${eq}***` : full)
+  );
+}
+
+/** 脱敏 CDN/API 链接中的临时签名、鉴权参数与用户凭证，防止排错日志泄漏敏感信息 */
+function redactUrl(raw) {
+  const s = String(raw || '');
+  if (!isHttpUrl(s)) return s;
+  // 剥离尾部常见标点避免破坏正常句读
+  const trailing = s.match(/[.,;!?]+$/)?.[0] || '';
+  const core = trailing ? s.slice(0, -trailing.length) : s;
+  try {
+    const u = new URL(core);
+    if (u.username) u.username = '***';
+    if (u.password) u.password = '***';
+    for (const key of [...u.searchParams.keys()]) {
+      if (SENSITIVE_QUERY_KEYS.has(key.toLowerCase())) {
+        u.searchParams.set(key, '***');
+      }
+    }
+    if (u.hash && u.hash.includes('=')) {
+      u.hash = '#' + redactQueryString(u.hash.slice(1));
+    }
+    return u.toString() + trailing;
+  } catch {
+    const masked = core.replace(
+      new RegExp(`([?&](?:${SENSITIVE_KEY_ALT}|os|deadline|e|uipk|mid|oid|sid|key)=)[^&#]+`, 'gi'),
+      '$1***'
+    );
+    return masked + trailing;
+  }
+}
+
+/** 全文脱敏：处理句中内嵌 URL、Cookie/Authorization 请求头、JSON 字段、Error 文本与 URL 编码凭证 */
+function redactText(raw) {
+  if (raw == null) return '';
+  let text = String(raw);
+  if (!text) return '';
+
+  // 1. 脱敏任意位置内嵌的 HTTP/HTTPS URL
+  text = text.replace(EMBEDDED_URL_RE, (m) => redactUrl(m));
+
+  // 2. 脱敏 JSON 中的 cookie / set-cookie 与其他敏感字段
+  text = text.replace(COOKIE_JSON_RE, '$1$2$1: $3***$3');
+  text = text.replace(JSON_SECRET_RE, '$1$2$1: $3***$3');
+
+  // 3. 脱敏 Authorization 请求头（支持 Bearer / Basic / 裸 Token）
+  text = text.replace(AUTH_HEADER_RE, '$1$2 ***');
+
+  // 4. 脱敏 Cookie / Set-Cookie 整行值（保留分号外键或统一掩码）
+  text = text.replace(COOKIE_LINE_RE, (full, hdr, sep, val) => {
+    if (val.trim() === '***') return full;
+    return `${hdr}${sep} ***`;
+  });
+
+  // 5. 脱敏普通文本/查询片段/URL 编码中的 KEY=VAL / KEY%3DVAL / KEY: VAL
+  text = text.replace(KV_SECRET_RE, '$1***');
+
+  return text;
+}
+
+function isBilibiliHost(loc = globalThis.location) {
+  const host = String(loc?.hostname || '').toLowerCase();
+  return host === 'www.bilibili.com' || host === 'bilibili.com' || host === 'space.bilibili.com';
+}
+
+function isVideoPath(loc = globalThis.location) {
+  return /\/video\/(av|bv)[0-9a-zA-Z]+/i.test(loc?.pathname || '');
+}
+
+function isBangumiPath(loc = globalThis.location) {
+  return /\/bangumi\/play\/\S+/i.test(loc?.pathname || '');
+}
+
+function isSpaceHost(loc = globalThis.location) {
+  return String(loc?.hostname || '').toLowerCase() === 'space.bilibili.com';
+}
+
+function isCheesePath(loc = globalThis.location) {
+  return /\/cheese\/play\/(ep|ss)\d+/i.test(loc?.pathname || '');
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms || 0)));
+}
+
+/**
+ * 支持 AbortSignal 与暂停门控的可中断等待
+ * @param {number} ms
+ * @param {{ isCancelled?: () => boolean, signal?: AbortSignal | null, onTick?: (rem: number) => void, tickMs?: number }} [opts]
+ * @returns {Promise<void>}
+ */
+function cancellableSleep(ms, opts = {}) {
+  const { isCancelled, signal, onTick, tickMs = 500 } = opts;
+  return new Promise((resolve) => {
+    let remaining = Math.max(0, Number(ms) || 0);
+    if (remaining === 0 || (isCancelled && isCancelled()) || signal?.aborted) {
+      resolve(undefined);
+      return;
+    }
+    let timer = null;
+    const finish = () => {
+      if (timer != null) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (signal) signal.removeEventListener('abort', finish);
+      resolve(undefined);
+    };
+    if (signal) signal.addEventListener('abort', finish, { once: true });
+    timer = setInterval(() => {
+      if ((isCancelled && isCancelled()) || signal?.aborted || remaining <= 0) {
+        finish();
+        return;
+      }
+      remaining = Math.max(0, remaining - tickMs);
+      if (onTick) {
+        try { onTick(remaining); } catch {}
+      }
+      if (remaining <= 0) finish();
+    }, tickMs);
+  });
+}
+
+function isOomErrorMessage(msg) {
+  return /memory access out of bounds|out of memory|allocation failed|Invalid array length|Invalid typed array length|RuntimeError|Aborted\(|合并时页面放不下/i.test(
+    String(msg || '')
+  );
+}
+
+function hashShort(text) {
+  let h = 2166136261;
+  const s = String(text || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+exports.esc = esc;
+exports.formatBytes = formatBytes;
+exports.formatSpeed = formatSpeed;
+exports.formatDuration = formatDuration;
+exports.safeJsonParse = safeJsonParse;
+exports.decodeJsonParam = decodeJsonParam;
+exports.isHttpUrl = isHttpUrl;
+exports.normalizeHttpsUrl = normalizeHttpsUrl;
+exports.redactUrl = redactUrl;
+exports.redactText = redactText;
+exports.isBilibiliHost = isBilibiliHost;
+exports.isVideoPath = isVideoPath;
+exports.isBangumiPath = isBangumiPath;
+exports.isSpaceHost = isSpaceHost;
+exports.isCheesePath = isCheesePath;
+exports.sleep = sleep;
+exports.cancellableSleep = cancellableSleep;
+exports.isOomErrorMessage = isOomErrorMessage;
+exports.hashShort = hashShort;
+});
+
+// --- module: shared/storage.js ---
+__define("shared/storage.js", (exports, __require, module) => {
+// 安全存储抽象层（QuotaExceededError 告警+LRU 淘汰/IDB 降级、IndexedDB 统一封装、历史遗留 Cookie 一次性清理）
+
+const { STORAGE_KEYS } = __require("shared/constants.js");
+const { safeJsonParse } = __require("shared/utils.js");
+
+let quotaWarningHook = null;
+
+/** 注册 localStorage 配额告警回调（避免与 logger 形成循环依赖） */
+function setStorageQuotaWarningHook(fn) {
+  quotaWarningHook = typeof fn === 'function' ? fn : null;
+}
+
+function isQuotaError(err) {
+  if (!err) return false;
+  const name = String(err.name || '');
+  const code = Number(err.code || 0);
+  return (
+    name === 'QuotaExceededError' ||
+    name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    code === 22 ||
+    code === 1014 ||
+    /quota/i.test(String(err.message || ''))
+  );
+}
+
+/** 配额满时按 LRU 淘汰可再生的非关键缓存（UP 列表缓存、过期断点，绝不删冷却键与用户偏好） */
+function evictEvictableLocalStorage(protectKey) {
+  let evicted = 0;
+  try {
+    const ls = globalThis.localStorage;
+    if (!ls) return 0;
+    const upCacheEntries = [];
+    for (let i = 0; i < ls.length; i++) {
+      const k = ls.key(i);
+      if (!k || k === protectKey) continue;
+      if (k.startsWith(STORAGE_KEYS.UPLIST_PREFIX) && !k.startsWith(STORAGE_KEYS.UPLIST_COOL_PREFIX)) {
+        const parsed = safeJsonParse(ls.getItem(k) || '', null);
+        upCacheEntries.push([k, Number(parsed?.ts) || 0]);
+      }
+    }
+    upCacheEntries.sort((a, b) => a[1] - b[1]);
+    for (const [k] of upCacheEntries) {
+      ls.removeItem(k);
+      evicted++;
+    }
+    if (protectKey !== STORAGE_KEYS.PARTIAL && ls.getItem(STORAGE_KEYS.PARTIAL) != null) {
+      ls.removeItem(STORAGE_KEYS.PARTIAL);
+      evicted++;
+    }
+    // 若仍需腾挪空间且非历史键本身，裁剪过长历史到最近 500 条
+    if (protectKey !== STORAGE_KEYS.HISTORY_V2) {
+      const hist = safeJsonParse(ls.getItem(STORAGE_KEYS.HISTORY_V2) || '', null);
+      if (Array.isArray(hist) && hist.length > 500) {
+        try {
+          ls.setItem(STORAGE_KEYS.HISTORY_V2, JSON.stringify(hist.slice(0, 500)));
+          evicted++;
+        } catch {}
+      }
+    }
+  } catch {}
+  return evicted;
+}
+
+function getLS(key, fallback = null) {
+  try {
+    const val = globalThis.localStorage?.getItem(key);
+    return val == null ? fallback : val;
+  } catch {
+    return fallback;
+  }
+}
+
+function setLS(key, value) {
+  const strVal = String(value);
+  try {
+    globalThis.localStorage?.setItem(key, strVal);
+    return true;
+  } catch (err) {
+    if (!isQuotaError(err)) return false;
+    const evicted = evictEvictableLocalStorage(key);
+    if (evicted > 0) {
+      try {
+        globalThis.localStorage?.setItem(key, strVal);
+        try {
+          quotaWarningHook?.({ key, recovered: true, evicted, fallback: 'lru' });
+        } catch {}
+        return true;
+      } catch {}
+    }
+    // LRU 淘汰后仍满：异步降级写入 IndexedDB 防止静默丢数据并触发告警
+    idbWrite(`ls_overflow:${key}`, strVal).catch(() => {});
+    try {
+      quotaWarningHook?.({ key, recovered: false, evicted, fallback: 'idb' });
+    } catch {}
+    return false;
+  }
+}
+
+function removeLS(key) {
+  try {
+    globalThis.localStorage?.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getLSJson(key, fallback = null) {
+  const raw = getLS(key, null);
+  return raw == null ? fallback : safeJsonParse(raw, fallback);
+}
+
+function setLSJson(key, obj) {
+  try {
+    return setLS(key, JSON.stringify(obj));
+  } catch {
+    return false;
+  }
+}
+
+function getSS(key, fallback = null) {
+  try {
+    const val = globalThis.sessionStorage?.getItem(key);
+    return val == null ? fallback : val;
+  } catch {
+    return fallback;
+  }
+}
+
+function setSS(key, value) {
+  try {
+    globalThis.sessionStorage?.setItem(key, String(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function removeSS(key) {
+  try {
+    globalThis.sessionStorage?.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getSSJson(key, fallback = null) {
+  const raw = getSS(key, null);
+  return raw == null ? fallback : safeJsonParse(raw, fallback);
+}
+
+function setSSJson(key, obj) {
+  try {
+    return setSS(key, JSON.stringify(obj));
+  } catch {
+    return false;
+  }
+}
+
+/** 列举 localStorage 中匹配前缀的键 */
+function listLSKeys(prefix) {
+  const keys = [];
+  try {
+    const ls = globalThis.localStorage;
+    if (!ls) return keys;
+    for (let i = 0; i < ls.length; i++) {
+      const k = ls.key(i);
+      if (k && k.startsWith(prefix)) keys.push(k);
+    }
+  } catch {}
+  return keys;
+}
+
+/** 统一轻量 IndexedDB KV 封装（带超时防护，单数据库 bilibili_helper_state） */
+const DB_NAME = 'bilibili_helper_state';
+const STORE_NAME = 'kv';
+
+function idbRead(key, timeoutMs = 1500) {
+  const waitMs = typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 1500;
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), waitMs);
+    try {
+      if (typeof indexedDB === 'undefined') {
+        clearTimeout(timer);
+        finish(null);
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onerror = () => { clearTimeout(timer); finish(null); };
+      req.onsuccess = () => {
+        const db = req.result;
+        try {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const g = tx.objectStore(STORE_NAME).get(key);
+          g.onsuccess = () => { clearTimeout(timer); db.close(); finish(g.result ?? null); };
+          g.onerror = () => { clearTimeout(timer); db.close(); finish(null); };
+        } catch {
+          clearTimeout(timer);
+          try { db.close(); } catch {}
+          finish(null);
+        }
+      };
+    } catch {
+      clearTimeout(timer);
+      finish(null);
+    }
+  });
+}
+
+function idbWrite(key, value, timeoutMs = 1500) {
+  const waitMs = typeof timeoutMs === 'number' && Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 1500;
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), waitMs);
+    try {
+      if (typeof indexedDB === 'undefined') {
+        clearTimeout(timer);
+        finish(false);
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onerror = () => { clearTimeout(timer); finish(false); };
+      req.onsuccess = () => {
+        const db = req.result;
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          if (value === undefined) store.delete(key);
+          else store.put(value, key);
+          tx.oncomplete = () => { clearTimeout(timer); db.close(); finish(true); };
+          tx.onerror = () => { clearTimeout(timer); db.close(); finish(false); };
+          tx.onabort = () => { clearTimeout(timer); db.close(); finish(false); };
+        } catch {
+          clearTimeout(timer);
+          try { db.close(); } catch {}
+          finish(false);
+        }
+      };
+    } catch {
+      clearTimeout(timer);
+      finish(false);
+    }
+  });
+}
+
+/**
+ * 一次性清理 v3.0.x 遗留在 bilibili.com 根路径的旧扩展 Cookie（bhx*, bhnm*, bhopfs*, bhretry），
+ * 防止继续污染请求头与驱逐登录 Cookie。仅执行 max-age=0 清除，绝不写入新 Cookie。
+ */
+function sweepLegacyCookies() {
+  if (getLS(STORAGE_KEYS.LEGACY_COOKIE_SWEPT) === '1') return 0;
+  let cleared = 0;
+  try {
+    if (typeof document === 'undefined' || !document.cookie) {
+      setLS(STORAGE_KEYS.LEGACY_COOKIE_SWEPT, '1');
+      return 0;
+    }
+    const pairs = document.cookie.split(';');
+    for (const pair of pairs) {
+      const name = pair.split('=')[0].trim();
+      if (/^(bhx[a-z0-9]+|bhnm\d*|bhnmnow|bhnmpend|bhnmskip|bhnmfull|bhopfs|bhopfsfor|bhretry)$/i.test(name)) {
+        document.cookie = `${name}=;path=/;max-age=0`;
+        cleared++;
+      }
+    }
+    setLS(STORAGE_KEYS.LEGACY_COOKIE_SWEPT, '1');
+  } catch {}
+  return cleared;
+}
+
+exports.setStorageQuotaWarningHook = setStorageQuotaWarningHook;
+exports.getLS = getLS;
+exports.setLS = setLS;
+exports.removeLS = removeLS;
+exports.getLSJson = getLSJson;
+exports.setLSJson = setLSJson;
+exports.getSS = getSS;
+exports.setSS = setSS;
+exports.removeSS = removeSS;
+exports.getSSJson = getSSJson;
+exports.setSSJson = setSSJson;
+exports.listLSKeys = listLSKeys;
+exports.idbRead = idbRead;
+exports.idbWrite = idbWrite;
+exports.sweepLegacyCookies = sweepLegacyCookies;
+});
+
+// --- module: shared/version.js ---
+__define("shared/version.js", (exports, __require, module) => {
+// 构建期单一版本号与测试探针开关真源（由 scripts/build.mjs 静态注入，源码零硬编码版本）
+
+/* global __APP_VERSION__, __BH_TEST_PROBE__ */
+
+const APP_VERSION = typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : 'dev';
+const IS_TEST_BUILD = typeof __BH_TEST_PROBE__ === 'boolean' && __BH_TEST_PROBE__ === true;
+
+exports.APP_VERSION = APP_VERSION;
+exports.IS_TEST_BUILD = IS_TEST_BUILD;
+});
+
+// --- module: shared/webext-compat.js ---
+__define("shared/webext-compat.js", (exports, __require, module) => {
+// 跨浏览器扩展兼容层（统一归一化 Firefox Promise 型 browser.* 与 Chromium 回调/Promise 型 chrome.*）
+
+function isExtensionNamespace(ns) {
+  return Boolean(ns && typeof ns === 'object' && (ns.runtime || ns.storage || ns.tabs));
+}
+
+function isBrowserPromiseNamespace(api, g) {
+  const root = /** @type {any} */ (g);
+  return Boolean(api && root?.browser && api === root.browser && root.browser !== root.chrome);
+}
+
+/**
+ * 获取当前运行环境的 WebExtension API 命名空间（优先 Firefox browser，其次 Chromium chrome）
+ * @param {any} [g]
+ * @returns {any | null}
+ */
+function getExtensionApi(g = globalThis) {
+  const root = /** @type {any} */ (g);
+  if (!root || typeof root !== 'object') return null;
+  if (isExtensionNamespace(root.browser)) return root.browser;
+  if (isExtensionNamespace(root.chrome)) return root.chrome;
+  return null;
+}
+
+/**
+ * 识别当前浏览器内核类型（优先按 UA 区分 Firefox / Edge / Chrome，其次按全局对象兜底）
+ * @param {any} [nav]
+ * @param {any} [g]
+ * @returns {'firefox' | 'edge' | 'chrome' | 'unknown'}
+ */
+function detectBrowserEngine(nav = globalThis.navigator, g = globalThis) {
+  const ua = String(nav?.userAgent || '');
+  if (/Firefox\/|Gecko\/.*Firefox/i.test(ua)) return 'firefox';
+  if (/Edg(?:A|iOS)?\//i.test(ua)) return 'edge';
+  if (/Chrome\/|Chromium\/|CriOS\//i.test(ua)) return 'chrome';
+
+  const root = /** @type {any} */ (g);
+  if (typeof root?.InstallTrigger !== 'undefined') return 'firefox';
+  if (isExtensionNamespace(root?.browser) && !isExtensionNamespace(root?.chrome)) return 'firefox';
+  if (isExtensionNamespace(root?.chrome)) return 'chrome';
+  return 'unknown';
+}
+
+/**
+ * 检测当前窗口是否支持 File System Access API（目录选择器直写磁盘）
+ * @param {any} [win]
+ * @returns {boolean}
+ */
+function hasFileSystemAccess(win = globalThis.window) {
+  return typeof (/** @type {any} */ (win))?.showDirectoryPicker === 'function';
+}
+
+/**
+ * 安全获取扩展包内资源的完整运行时 URL
+ * @param {string} relPath
+ * @param {any} [g]
+ * @returns {string}
+ */
+function getRuntimeUrl(relPath, g = globalThis) {
+  const api = getExtensionApi(g);
+  if (typeof api?.runtime?.getURL !== 'function') return '';
+  const clean = String(relPath == null ? '' : relPath).replace(/^\/+/, '');
+  try {
+    return String(api.runtime.getURL(clean) || '');
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * 安全读取扩展 manifest 对象（扩展上下文失效或非扩展环境时返回 null）
+ * @param {any} [g]
+ * @returns {Record<string, any> | null}
+ */
+function getManifestSafe(g = globalThis) {
+  const api = getExtensionApi(g);
+  if (typeof api?.runtime?.getManifest !== 'function') return null;
+  try {
+    return api.runtime.getManifest() || null;
+  } catch {
+    return null;
+  }
+}
+
+function invokeWebExtMethod(api, target, methodName, args, preferPromiseOnly) {
+  const fn = target?.[methodName];
+  if (typeof fn !== 'function') return Promise.resolve(undefined);
+  if (preferPromiseOnly) {
+    return Promise.resolve().then(() => fn.apply(target, args));
+  }
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    };
+    const cb = (result) => {
+      const lastErr = api?.runtime?.lastError;
+      if (lastErr) {
+        fail(new Error(lastErr.message || String(lastErr)));
+      } else {
+        finish(result);
+      }
+    };
+    try {
+      const ret = fn.apply(target, [...args, cb]);
+      if (ret && typeof ret.then === 'function') {
+        ret.then(finish, fail);
+      }
+    } catch (err) {
+      // 兼容仅接受无回调参数的严格 Promise 封装实现
+      try {
+        const retry = fn.apply(target, args);
+        if (retry && typeof retry.then === 'function') {
+          retry.then(finish, fail);
+        } else {
+          finish(retry);
+        }
+      } catch (err2) {
+        fail(err2 || err);
+      }
+    }
+  });
+}
+
+/**
+ * 跨浏览器读取扩展 storage.local（自动兼容 Promise 与回调接口）
+ * @param {string | string[] | Record<string, any> | null} keys
+ * @param {any} [g]
+ * @returns {Promise<Record<string, any>>}
+ */
+async function storageLocalGet(keys, g = globalThis) {
+  const api = getExtensionApi(g);
+  if (typeof api?.storage?.local?.get !== 'function') return {};
+  try {
+    const res = await invokeWebExtMethod(
+      api,
+      api.storage.local,
+      'get',
+      [keys],
+      isBrowserPromiseNamespace(api, g)
+    );
+    return res && typeof res === 'object' ? res : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * 跨浏览器写入扩展 storage.local（自动兼容 Promise 与回调接口）
+ * @param {Record<string, any>} items
+ * @param {any} [g]
+ * @returns {Promise<boolean>}
+ */
+async function storageLocalSet(items, g = globalThis) {
+  const api = getExtensionApi(g);
+  if (!items || typeof items !== 'object' || typeof api?.storage?.local?.set !== 'function') {
+    return false;
+  }
+  try {
+    await invokeWebExtMethod(
+      api,
+      api.storage.local,
+      'set',
+      [items],
+      isBrowserPromiseNamespace(api, g)
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 跨浏览器查询当前窗口的激活标签页
+ * @param {any} [g]
+ * @returns {Promise<Array<Record<string, any>>>}
+ */
+async function tabsQueryActive(g = globalThis) {
+  const api = getExtensionApi(g);
+  if (typeof api?.tabs?.query !== 'function') return [];
+  try {
+    const tabs = await invokeWebExtMethod(
+      api,
+      api.tabs,
+      'query',
+      [{ active: true, currentWindow: true }],
+      isBrowserPromiseNamespace(api, g)
+    );
+    return Array.isArray(tabs) ? tabs : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * 跨浏览器向目标标签页安全发送消息（不抛异常，统一返回 { ok, response?, error? }）
+ * @param {number} tabId
+ * @param {any} message
+ * @param {any} [g]
+ * @returns {Promise<{ ok: boolean, response?: any, error?: string }>}
+ */
+async function tabsSendMessageSafe(tabId, message, g = globalThis) {
+  const api = getExtensionApi(g);
+  if (tabId == null || typeof api?.tabs?.sendMessage !== 'function') {
+    return { ok: false, error: 'unavailable' };
+  }
+  try {
+    const response = await invokeWebExtMethod(
+      api,
+      api.tabs,
+      'sendMessage',
+      [tabId, message],
+      isBrowserPromiseNamespace(api, g)
+    );
+    return { ok: true, response };
+  } catch (err) {
+    return { ok: false, error: err?.message || String(err) };
+  }
+}
+
+/**
+ * 汇总当前运行环境的浏览器内核与关键存储/文件系统/并发/内存能力矩阵
+ * @param {any} [win]
+ * @param {any} [nav]
+ * @param {any} [g]
+ */
+function getCapabilities(win = globalThis.window, nav = globalThis.navigator, g = globalThis) {
+  const w = /** @type {any} */ (win);
+  const n = /** @type {any} */ (nav);
+  const root = /** @type {any} */ (g);
+  const perf = w?.performance || root?.performance;
+  return {
+    browser: detectBrowserEngine(n, root),
+    hasFsa: hasFileSystemAccess(w),
+    hasOpfs: typeof n?.storage?.getDirectory === 'function',
+    hasWebLocks: typeof n?.locks?.request === 'function',
+    hasMemoryApi: Boolean(perf && typeof perf.memory === 'object' && perf.memory !== null),
+    hasStorageEstimate: typeof n?.storage?.estimate === 'function',
+  };
+}
+
+exports.getExtensionApi = getExtensionApi;
+exports.detectBrowserEngine = detectBrowserEngine;
+exports.hasFileSystemAccess = hasFileSystemAccess;
+exports.getRuntimeUrl = getRuntimeUrl;
+exports.getManifestSafe = getManifestSafe;
+exports.storageLocalGet = storageLocalGet;
+exports.storageLocalSet = storageLocalSet;
+exports.tabsQueryActive = tabsQueryActive;
+exports.tabsSendMessageSafe = tabsSendMessageSafe;
+exports.getCapabilities = getCapabilities;
+});
+
+// --- module: shared/logger.js ---
+__define("shared/logger.js", (exports, __require, module) => {
+// 结构化环形缓冲日志器（全文内嵌 URL 与凭证强制脱敏、支持 Closed Shadow DOM 安全挂载、DOM 增量 append 无 O(N^2) 重排）
+
+const { HOST_ID, LIMITS } = __require("shared/constants.js");
+const { redactText } = __require("shared/utils.js");
+const { APP_VERSION } = __require("shared/version.js");
+const { getCapabilities } = __require("shared/webext-compat.js");
+
+const EVENT_RING_MAX = 200;
+
+/** @type {string[]} */
+const ring = [];
+/** @type {Array<{ ts: string, category: string, code: string, detail: Record<string, any> }>} */
+const eventRing = [];
+/** @type {((line: string, entry: string) => void) | null} */
+let customSink = null;
+/** @type {((count: number) => void) | null} */
+let onChangeCb = null;
+/** @type {ShadowRoot | Element | null} */
+let logRootRef = null;
+
+function formatArg(arg) {
+  if (arg == null) return '';
+  if (arg instanceof Error) return redactText(arg.message || String(arg));
+  if (typeof arg === 'object') {
+    if (typeof arg.message === 'string') return redactText(arg.message);
+    try {
+      return redactText(JSON.stringify(arg));
+    } catch {
+      return redactText(String(arg));
+    }
+  }
+  return redactText(String(arg));
+}
+
+function getLogContainer() {
+  if (logRootRef && typeof logRootRef.querySelector === 'function') {
+    return logRootRef.querySelector('#bh-log-box') || null;
+  }
+  if (typeof document === 'undefined') return null;
+  const host = document.getElementById(HOST_ID);
+  return host?.shadowRoot?.querySelector('#bh-log-box') || null;
+}
+
+/** 绑定面板 Closed ShadowRoot，避免依赖公开的 host.shadowRoot */
+function setLogRoot(root) {
+  logRootRef = root && typeof root.querySelector === 'function' ? root : null;
+}
+
+function setLogSink(fn) {
+  customSink = typeof fn === 'function' ? fn : null;
+}
+
+function onLogChange(fn) {
+  onChangeCb = typeof fn === 'function' ? fn : null;
+}
+
+function clearLogs() {
+  ring.length = 0;
+  const container = getLogContainer();
+  if (container) {
+    const body = container.querySelector('.bh-log-lines');
+    if (body) body.textContent = '';
+    else container.textContent = '';
+  }
+  if (onChangeCb) {
+    try { onChangeCb(0); } catch {}
+  }
+}
+
+function log(...args) {
+  const line = redactText(args.map(formatArg).filter((s) => s !== '').join(' '));
+  const ts = new Date().toTimeString().slice(0, 8);
+  const entry = `[${ts}] ${line}`;
+
+  ring.push(entry);
+  if (ring.length > LIMITS.LOG_RING_MAX) ring.shift();
+
+  if (customSink) {
+    try { customSink(line, entry); } catch {}
+  }
+
+  const container = getLogContainer();
+  if (container && typeof document !== 'undefined') {
+    const target = container.querySelector('.bh-log-lines') || container;
+    const p = document.createElement('p');
+    p.textContent = entry;
+    target.appendChild(p);
+    while (target.childNodes.length > LIMITS.LOG_RING_MAX) {
+      if (target.firstChild) target.removeChild(target.firstChild);
+      else break;
+    }
+    target.scrollTop = target.scrollHeight;
+  }
+
+  if (onChangeCb) {
+    try { onChangeCb(ring.length); } catch {}
+  }
+  return entry;
+}
+
+function getLogsText() {
+  return ring.join('\n');
+}
+
+function getLogCount() {
+  return ring.length;
+}
+
+const SENSITIVE_FIELD_RE = /(?:^|[_-])(cookie|authorization|token|sessdata|bili_jct|dedeuserid|access_key|auth_key|sign|secret|password|passwd|apikey|api_key)(?:$|[_-])/i;
+
+function sanitizeEventValue(val, depth = 0) {
+  if (val == null || typeof val === 'boolean' || typeof val === 'number') return val;
+  if (typeof val === 'string') return redactText(val).slice(0, 512);
+  if (depth >= 3) return redactText(String(val)).slice(0, 256);
+  if (Array.isArray(val)) {
+    return val.slice(0, 20).map((item) => sanitizeEventValue(item, depth + 1));
+  }
+  if (typeof val === 'object') {
+    /** @type {Record<string, any>} */
+    const out = {};
+    let n = 0;
+    for (const [k, v] of Object.entries(val)) {
+      if (n++ >= 24) break;
+      const safeKey = redactText(String(k)).slice(0, 64);
+      out[safeKey] = SENSITIVE_FIELD_RE.test(safeKey) ? '***' : sanitizeEventValue(v, depth + 1);
+    }
+    return out;
+  }
+  return redactText(String(val)).slice(0, 256);
+}
+
+/** 记录结构化环形事件（全字段自动脱敏，零远程遥测） */
+function logEvent(category, code, detail = {}) {
+  const entry = {
+    ts: new Date().toISOString(),
+    category: redactText(String(category || 'general')).slice(0, 48),
+    code: redactText(String(code || 'event')).slice(0, 64),
+    detail: sanitizeEventValue(detail && typeof detail === 'object' ? detail : { value: detail }),
+  };
+  eventRing.push(entry);
+  if (eventRing.length > EVENT_RING_MAX) eventRing.shift();
+  return entry;
+}
+
+function getEventLog() {
+  return [...eventRing];
+}
+
+function clearEventLog() {
+  eventRing.length = 0;
+}
+
+/** 一键导出完全脱敏的本地诊断包 JSON（供用户自愿附带提交排障） */
+function exportDiagnosticBundle(extra = {}) {
+  const payload = {
+    schema: 'bilibili-helper-diagnostic/v1',
+    version: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    capabilities: sanitizeEventValue(getCapabilities()),
+    extra: sanitizeEventValue(extra && typeof extra === 'object' ? extra : {}),
+    eventCount: eventRing.length,
+    logCount: ring.length,
+    events: eventRing.map((ev) => ({
+      ts: ev.ts,
+      category: redactText(ev.category),
+      code: redactText(ev.code),
+      detail: sanitizeEventValue(ev.detail),
+    })),
+    logs: ring.map((line) => redactText(line)),
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+exports.setLogRoot = setLogRoot;
+exports.setLogSink = setLogSink;
+exports.onLogChange = onLogChange;
+exports.clearLogs = clearLogs;
+exports.log = log;
+exports.getLogsText = getLogsText;
+exports.getLogCount = getLogCount;
+exports.logEvent = logEvent;
+exports.getEventLog = getEventLog;
+exports.clearEventLog = clearEventLog;
+exports.exportDiagnosticBundle = exportDiagnosticBundle;
+});
+
+// --- module: state/batch-store.js ---
+__define("state/batch-store.js", (exports, __require, module) => {
+// 批量下载有限状态机（idle -> listing -> selecting -> running <-> paused -> cancelling -> done）
+
+function createBatchState() {
+  return {
+    phase: 'idle', // 'idle' | 'listing' | 'selecting' | 'running' | 'paused' | 'cancelling'
+    running: false,
+    paused: false,
+    cancel: false,
+    abortController: null,
+    pauseWaiters: [],
+
+    // 进度与统计
+    currentIndex: 0,
+    totalCount: 0,
+    okCount: 0,
+    splitCount: 0,
+    skipCount: 0,
+    failCount: 0,
+    vipFailCount: 0,
+    otherFailCount: 0,
+    startedAt: 0,
+    recentDurations: [], // 滑动窗口单集耗时(ms)，用于动态 ETA
+    riskState: 'normal', // 'normal' | 'slowdown' | 'cooldown'
+
+    // 列表与结果
+    lastStatus: '',
+    lastBucketKey: '',
+    lastUpName: '',
+    failLog: [],
+    failItems: [],
+    lastUplist: null,
+    pendingQueue: null, // 等待队列选择器确认的列表 { items, bucketKey, sourceLabel, meta }
+  };
+}
+
+const batchState = createBatchState();
+
+function beginBatchOperation(phase = 'running', bs = batchState) {
+  bs.phase = phase;
+  bs.running = true;
+  bs.paused = false;
+  bs.cancel = false;
+  bs.abortController = typeof AbortController === 'function' ? new AbortController() : null;
+  bs.pauseWaiters = [];
+  bs.riskState = 'normal';
+  return bs.abortController;
+}
+
+function requestBatchCancel(bs = batchState) {
+  bs.cancel = true;
+  bs.paused = false;
+  bs.phase = 'cancelling';
+  const waiters = bs.pauseWaiters.splice(0);
+  for (const w of waiters) {
+    try { w(); } catch {}
+  }
+  try { bs.abortController?.abort(new Error('已取消')); } catch {}
+}
+
+function pauseBatch(bs = batchState) {
+  if (!bs.running || bs.cancel) return false;
+  bs.paused = true;
+  bs.phase = 'paused';
+  return true;
+}
+
+function resumeBatch(bs = batchState) {
+  if (!bs.paused) return false;
+  bs.paused = false;
+  if (bs.running && !bs.cancel) bs.phase = 'running';
+  const waiters = bs.pauseWaiters.splice(0);
+  for (const w of waiters) {
+    try { w(); } catch {}
+  }
+  return true;
+}
+
+function waitIfPaused(bs = batchState) {
+  if (!bs.paused || bs.cancel) return Promise.resolve();
+  return new Promise((resolve) => {
+    bs.pauseWaiters.push(resolve);
+  });
+}
+
+function finishBatchOperation(bs = batchState) {
+  bs.running = false;
+  bs.paused = false;
+  bs.cancel = false;
+  bs.phase = 'idle';
+  bs.abortController = null;
+  const waiters = bs.pauseWaiters.splice(0);
+  for (const w of waiters) {
+    try { w(); } catch {}
+  }
+}
+
+function recordEpisodeDuration(ms, bs = batchState) {
+  if (!Number.isFinite(ms) || ms <= 0) return;
+  bs.recentDurations.push(ms);
+  if (bs.recentDurations.length > 10) bs.recentDurations.shift();
+}
+
+function estimateRemainingSeconds(remainingItems, delaySec, bs = batchState) {
+  if (remainingItems <= 0) return 0;
+  if (bs.recentDurations.length >= 2) {
+    const avgMs = bs.recentDurations.reduce((a, b) => a + b, 0) / bs.recentDurations.length;
+    return Math.max(1, Math.round((remainingItems * avgMs) / 1000));
+  }
+  return Math.max(1, Math.round(remainingItems * (delaySec || 3) * 1.25));
+}
+
+exports.createBatchState = createBatchState;
+exports.batchState = batchState;
+exports.beginBatchOperation = beginBatchOperation;
+exports.requestBatchCancel = requestBatchCancel;
+exports.pauseBatch = pauseBatch;
+exports.resumeBatch = resumeBatch;
+exports.waitIfPaused = waitIfPaused;
+exports.finishBatchOperation = finishBatchOperation;
+exports.recordEpisodeDuration = recordEpisodeDuration;
+exports.estimateRemainingSeconds = estimateRemainingSeconds;
+});
+
+// --- module: state/runtime-store.js ---
+__define("state/runtime-store.js", (exports, __require, module) => {
+// 结构化运行时状态容器（取代原 49 字段上帝对象 q）
+
+const { LIMITS } = __require("shared/constants.js");
+
+function createRuntimeState() {
+  return {
+    // 媒体与合并配置（测试与用户可覆写）
+    jsMergeMax: LIMITS.JS_MERGE_MAX,
+    wasmSkip: LIMITS.WASM_SKIP,
+    mergeMax: LIMITS.MERGE_MAX,
+    wasmRetryMax: LIMITS.WASM_RETRY_MAX,
+    holdMax: LIMITS.HOLD_MAX,
+    mergeHold: null,
+    splitGap: 800,
+    useWasm: false,
+
+    // FFmpeg 实例生命周期
+    extBaseUrl: '',
+    ffmpegInstance: null,
+    ffmpegCore: null,
+    ffmpegUsedFiles: new Set(),
+    oomRetrying: false,
+
+    // File System Access 文件夹句柄
+    dir: null,
+    dirAsked: false,
+    dirNote: '',
+
+    // 当前单集 / 批量正在下载的临时状态（每次任务明确复位）
+    mergeEl: null,
+    mergeNote: '',
+    mergeWhy: '',
+    mergeSaves: null,
+    noWasm: false,
+    noMerge: Object.create(null),
+    saveAs: '',
+    partialOwner: '',
+    spillName: '',
+    partialName: '',
+    partial: null,
+    spillTo: null,
+
+    // Blob URL 注册表状态
+    blobUrls: new Set(),
+    epBlobs: [],
+    epNames: Object.create(null),
+    epSizes: Object.create(null),
+    blobAt: Object.create(null),
+    blobCleanups: Object.create(null),
+
+    // 当前页渲染上下文（单集与面板复用）
+    shadowRoot: null,
+    currentPageState: null,
+    currentParsed: null,
+    currentVideoMeta: null,
+    selectedVideoIdx: 0,
+    selectedAudioIdx: 0,
+    singleDownloading: false,
+    singleAbort: null,
+    navSeq: 0,
+    navAbort: null,
+    pageObserver: null,
+    urlPollTimer: null,
+    bangumiVideoInfo: null,
+
+    // 回调钩子（可由 UI 挂载，便于单测解耦）
+    onMergeWhyChange: null,
+  };
+}
+
+const runtime = createRuntimeState();
+
+function resetEpisodeRuntime(rt = runtime) {
+  rt.dirNote = '';
+  rt.mergeWhy = '';
+  rt.mergeNote = '';
+  rt.mergeSaves = null;
+  rt.noWasm = false;
+  rt.saveAs = '';
+  rt.spillTo = null;
+  rt.spillName = '';
+  rt.partialName = '';
+  rt.mergeEl = null;
+}
+
+function setMergeWhy(why, rt = runtime) {
+  rt.mergeWhy = why || '';
+  if (typeof rt.onMergeWhyChange === 'function') {
+    try { rt.onMergeWhyChange(rt.mergeWhy); } catch {}
+  }
+}
+
+function getPanelRoot(rt = runtime) {
+  if (rt.shadowRoot) return rt.shadowRoot;
+  if (typeof document !== 'undefined') {
+    const host = document.getElementById('bilibili-helper-host');
+    if (host?.shadowRoot) return host.shadowRoot;
+    return document;
+  }
+  return null;
+}
+
+exports.createRuntimeState = createRuntimeState;
+exports.runtime = runtime;
+exports.resetEpisodeRuntime = resetEpisodeRuntime;
+exports.setMergeWhy = setMergeWhy;
+exports.getPanelRoot = getPanelRoot;
+});
+
+// --- module: persistence/opfs-temp.js ---
+__define("persistence/opfs-temp.js", (exports, __require, module) => {
+// OPFS 合并中转临时文件管理（引用计数生命周期对齐 Blob 600s TTL + 释放后 <=5s 回收 + 入口清扫 >10min 残留）
+
+const { LIMITS } = __require("shared/constants.js");
+
+const OPFS_TMP_RE = /^bh[0-9a-z]+\.mp4$/;
+const activeLeases = new Map();
+let leaseSeq = 1;
+
+function hasOpfsSupport() {
+  return !!(typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.getDirectory === 'function');
+}
+
+/** 清扫 OPFS 根目录中超过 10 分钟的 bh*.mp4 残留，防止崩溃后永久占用同源配额 */
+async function sweepStaleOpfsFiles(maxAgeMs = LIMITS.OPFS_STALE_MS) {
+  if (!hasOpfsSupport()) return 0;
+  let removed = 0;
+  try {
+    const root = await navigator.storage.getDirectory();
+    if (!root || typeof root.values !== 'function') return 0;
+    const now = Date.now();
+    for await (const handle of root.values()) {
+      if (!handle?.name || !OPFS_TMP_RE.test(handle.name)) continue;
+      // 跳过仍在活跃引用计数内的临时文件
+      let inUse = false;
+      for (const entry of activeLeases.values()) {
+        if (entry.name === handle.name && entry.refs > 0) {
+          inUse = true;
+          break;
+        }
+      }
+      if (inUse) continue;
+      if (handle.kind !== 'file') continue;
+      try {
+        const file = await /** @type {any} */ (handle).getFile();
+        if (now - (file.lastModified || 0) > maxAgeMs) {
+          await root.removeEntry(handle.name).catch(() => {});
+          removed++;
+        }
+      } catch {}
+    }
+  } catch {}
+  return removed;
+}
+
+function scheduleOpfsRemoval(root, filename, delayMs = 2_000) {
+  const timer = setTimeout(() => {
+    try {
+      const p = root?.removeEntry?.(filename);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch {}
+  }, Math.max(0, Number(delayMs) || 0));
+  /** @type {any} */ (timer)?.unref?.();
+  return timer;
+}
+
+/** 注册一条引用计数 OPFS 临时文件租约（保底超时对齐 BLOB_TTL_MS + 5s，消灭 120s vs 600s 死链窗口） */
+function registerOpfsLease(root, filename, safetyTtlMs = LIMITS.BLOB_TTL_MS + 5_000) {
+  const token = `opfs_${leaseSeq++}`;
+  const entry = {
+    token,
+    root,
+    name: filename,
+    refs: 1,
+    removed: false,
+    safetyTimer: null,
+  };
+  entry.safetyTimer = setTimeout(() => {
+    forceRemoveLease(token);
+  }, Math.max(1000, Number(safetyTtlMs) || LIMITS.BLOB_TTL_MS + 5_000));
+  entry.safetyTimer?.unref?.();
+  activeLeases.set(token, entry);
+  return token;
+}
+
+function forceRemoveLease(token) {
+  const entry = activeLeases.get(token);
+  if (!entry || entry.removed) return false;
+  entry.removed = true;
+  entry.refs = 0;
+  if (entry.safetyTimer != null) {
+    clearTimeout(entry.safetyTimer);
+    entry.safetyTimer = null;
+  }
+  activeLeases.delete(token);
+  try {
+    const p = entry.root?.removeEntry?.(entry.name);
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch {}
+  return true;
+}
+
+function retainOpfsLease(token) {
+  const entry = activeLeases.get(token);
+  if (!entry || entry.removed) return false;
+  entry.refs++;
+  return true;
+}
+
+/** 释放 OPFS 租约引用；计数归零后于 <=5s（默认 100ms）内立即异步清理磁盘文件 */
+function releaseOpfsLease(token, delayMs = 100) {
+  const entry = activeLeases.get(token);
+  if (!entry || entry.removed) return false;
+  entry.refs = Math.max(0, entry.refs - 1);
+  if (entry.refs > 0) return false;
+  if (entry.safetyTimer != null) {
+    clearTimeout(entry.safetyTimer);
+    entry.safetyTimer = null;
+  }
+  const wait = Math.min(4_500, Math.max(0, Number(delayMs) || 0));
+  if (wait === 0) {
+    return forceRemoveLease(token);
+  }
+  entry.safetyTimer = setTimeout(() => {
+    forceRemoveLease(token);
+  }, wait);
+  entry.safetyTimer?.unref?.();
+  return true;
+}
+
+function releaseAllOpfsLeases() {
+  let count = 0;
+  for (const token of [...activeLeases.keys()]) {
+    if (forceRemoveLease(token)) count++;
+  }
+  return count;
+}
+
+function getActiveOpfsLeaseCount() {
+  return activeLeases.size;
+}
+
+/**
+ * 逐块写入 OPFS 临时文件并返回受引用计数保护的 File（由 Blob URL 回收回调在 <=5s 内释放）
+ * @param {any[]} parts
+ * @param {Record<string, any>} [opts]
+ */
+async function writePartsToOpfs(parts, opts = {}) {
+  const { vCut, onProgress, onVideoReleased, consumeParts = false, signal } = opts;
+  if (!hasOpfsSupport()) return null;
+  await sweepStaleOpfsFiles();
+  const root = await navigator.storage.getDirectory();
+  const tempName = 'bh' + Math.random().toString(36).slice(2) + '.mp4';
+  const fh = await root.getFileHandle(tempName, { create: true });
+  const writable = await fh.createWritable();
+
+  let success = false;
+  try {
+    const cut = vCut || parts.length;
+    for (let i = 0; i < parts.length; i++) {
+      if (signal?.aborted) throw new Error('已取消');
+      const chunk = parts[i];
+      if (onProgress) onProgress(i + 1, parts.length);
+      if (chunk) await writable.write(chunk);
+      if (consumeParts) parts[i] = null;
+      if (consumeParts && i + 1 === cut && onVideoReleased) {
+        onVideoReleased();
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+    await writable.close();
+    success = true;
+    const file = await fh.getFile();
+    const opfsToken = registerOpfsLease(root, tempName, LIMITS.BLOB_TTL_MS + 5_000);
+    return {
+      file,
+      root,
+      name: tempName,
+      opfsToken,
+      release: (delayMs = 100) => releaseOpfsLease(opfsToken, delayMs),
+    };
+  } catch (err) {
+    if (!success) {
+      try { await writable.abort(); } catch {}
+      try { await root.removeEntry(tempName); } catch {}
+    }
+    throw err;
+  }
+}
+
+exports.hasOpfsSupport = hasOpfsSupport;
+exports.sweepStaleOpfsFiles = sweepStaleOpfsFiles;
+exports.scheduleOpfsRemoval = scheduleOpfsRemoval;
+exports.registerOpfsLease = registerOpfsLease;
+exports.retainOpfsLease = retainOpfsLease;
+exports.releaseOpfsLease = releaseOpfsLease;
+exports.releaseAllOpfsLeases = releaseAllOpfsLeases;
+exports.getActiveOpfsLeaseCount = getActiveOpfsLeaseCount;
+exports.writePartsToOpfs = writePartsToOpfs;
+});
+
+// --- module: persistence/batch-ledger.js ---
+__define("persistence/batch-ledger.js", (exports, __require, module) => {
+// 批量已下载账本：跨入口三桶+番剧合并查询、单桶精准撤销、空桶清理与 LRU 淘汰
+
+const { LIMITS, STORAGE_KEYS } = __require("shared/constants.js");
+const { getLSJson, setLSJson } = __require("shared/storage.js");
+
+function readLedgerMap() {
+  const raw = getLSJson(STORAGE_KEYS.BATCH_DONE, null);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return Object.create(null);
+  return Object.assign(Object.create(null), raw);
+}
+
+function writeLedgerMap(map) {
+  // 按 ts 淘汰最旧桶，防止 localStorage 无限增长
+  const keys = Object.keys(map);
+  if (keys.length > LIMITS.LEDGER_MAX_BUCKETS) {
+    const sorted = keys
+      .map((k) => [k, Number(map[k]?.ts) || 0])
+      .sort((a, b) => Number(a[1]) - Number(b[1]));
+    for (const [dropKey] of sorted.slice(0, keys.length - LIMITS.LEDGER_MAX_BUCKETS)) {
+      delete map[dropKey];
+    }
+  }
+  return setLSJson(STORAGE_KEYS.BATCH_DONE, map);
+}
+
+/** 收集当前页面关联的所有入口桶（合集 / UP主 / 多P / 番剧） */
+function getRelatedBucketKeys(primaryKey, state = globalThis.window?.__INITIAL_STATE__) {
+  const keys = [];
+  const add = (k) => {
+    if (k != null && k !== '' && !keys.includes(String(k))) keys.push(String(k));
+  };
+  add(primaryKey);
+  try {
+    const vd = state?.videoData;
+    const season = vd?.ugc_season;
+    if (season?.id) add(season.id);
+    if (vd?.owner?.mid) add('up' + vd.owner.mid);
+    if (vd?.videos > 1 && !(season && season.sections) && vd.bvid) add('mp-' + vd.bvid);
+    const bgSeason = state?.mediaInfo?.season_id || state?.seasonInfo?.mediaInfo?.season_id;
+    if (bgSeason) add('bg-' + bgSeason);
+  } catch {}
+  return keys;
+}
+
+function getBucketCids(bucketKey) {
+  const map = readLedgerMap();
+  const entry = map[String(bucketKey)];
+  return Array.isArray(entry?.cids) ? entry.cids : [];
+}
+
+/** 三桶合并判定：任一关联桶命中该 cid 即视为已下载 */
+function isCidDone(primaryKey, cid, state) {
+  const map = readLedgerMap();
+  const keys = getRelatedBucketKeys(primaryKey, state);
+  return keys.some((k) => {
+    const cids = map[k]?.cids;
+    return Array.isArray(cids) && cids.includes(cid);
+  });
+}
+
+/** 统计关联桶去重后的已下载集数 */
+function countDoneCids(primaryKey, state) {
+  const map = readLedgerMap();
+  const seen = new Set();
+  for (const k of getRelatedBucketKeys(primaryKey, state)) {
+    const cids = map[k]?.cids;
+    if (Array.isArray(cids)) {
+      for (const c of cids) seen.add(c);
+    }
+  }
+  return seen.size;
+}
+
+/** 记账：将 cid 写入当前入口桶 */
+function markCidDone(bucketKey, cid) {
+  if (bucketKey == null || cid == null) return false;
+  const k = String(bucketKey);
+  const map = readLedgerMap();
+  const cur = map[k] && Array.isArray(map[k].cids) ? map[k] : { cids: [], ts: Date.now() };
+  if (!cur.cids.includes(cid)) {
+    cur.cids.push(cid);
+    if (cur.cids.length > LIMITS.LEDGER_MAX_CIDS_PER_BUCKET) {
+      cur.cids = cur.cids.slice(-LIMITS.LEDGER_MAX_CIDS_PER_BUCKET);
+    }
+  }
+  cur.ts = Date.now();
+  map[k] = cur;
+  return writeLedgerMap(map);
+}
+
+/** 失败剔除：仅撤回当前入口桶的记账（别处入口的成功记录不受影响），剔空后删除空桶 */
+function unmarkCidDone(bucketKey, cid) {
+  if (bucketKey == null || cid == null) return false;
+  const k = String(bucketKey);
+  const map = readLedgerMap();
+  const cur = map[k];
+  if (!cur || !Array.isArray(cur.cids)) return false;
+  const next = cur.cids.filter((c) => c !== cid);
+  if (next.length === 0) {
+    delete map[k];
+  } else {
+    cur.cids = next;
+    cur.ts = Date.now();
+    map[k] = cur;
+  }
+  return writeLedgerMap(map);
+}
+
+/** 清空指定桶列表（用于面板「清空记录」） */
+function clearBucketKeys(keys) {
+  const map = readLedgerMap();
+  let changed = false;
+  for (const k of keys) {
+    if (k != null && map[String(k)]) {
+      delete map[String(k)];
+      changed = true;
+    }
+  }
+  if (changed) writeLedgerMap(map);
+  return changed;
+}
+
+/** 从所有桶中移除单个 cid（用于历史管理器主动删除单条记录时同步） */
+function removeCidFromAllBuckets(cid) {
+  const map = readLedgerMap();
+  let changed = false;
+  for (const k of Object.keys(map)) {
+    const cids = map[k]?.cids;
+    if (!Array.isArray(cids)) continue;
+    const next = cids.filter((c) => c !== cid);
+    if (next.length !== cids.length) {
+      changed = true;
+      if (next.length === 0) delete map[k];
+      else map[k].cids = next;
+    }
+  }
+  if (changed) writeLedgerMap(map);
+  return changed;
+}
+
+exports.readLedgerMap = readLedgerMap;
+exports.getRelatedBucketKeys = getRelatedBucketKeys;
+exports.getBucketCids = getBucketCids;
+exports.isCidDone = isCidDone;
+exports.countDoneCids = countDoneCids;
+exports.markCidDone = markCidDone;
+exports.unmarkCidDone = unmarkCidDone;
+exports.clearBucketKeys = clearBucketKeys;
+exports.removeCidFromAllBuckets = removeCidFromAllBuckets;
+});
+
+// --- module: persistence/history-store.js ---
+__define("persistence/history-store.js", (exports, __require, module) => {
+// 结构化下载历史记录 V2（搜索、筛选、单条删除、JSON 备份导出与合并/覆盖导入）
+// 大表迁往 IndexedDB：全量历史（最多 5000 条）主存 IDB，localStorage 仅保留 <= 20 KB 热缓存镜像，压低 LS 占用 < 32 KB
+
+const { LIMITS, STORAGE_KEYS } = __require("shared/constants.js");
+const { getLSJson, idbRead, idbWrite, setLSJson } = __require("shared/storage.js");
+const { APP_VERSION } = __require("shared/version.js");
+const { markCidDone, removeCidFromAllBuckets } = __require("persistence/batch-ledger.js");
+
+const HISTORY_IDB_KEY = 'bh_history_full_v35';
+const LS_HISTORY_MAX_BYTES = 20 * 1024;
+const LS_HISTORY_MAX_ITEMS = 60;
+
+let syncHook = null;
+/** @type {any[] | null} */
+let memCache = null;
+/** @type {any} */
+let memCacheStorageRef = null;
+
+function setHistorySyncHook(fn) {
+  syncHook = typeof fn === 'function' ? fn : null;
+}
+
+/** 构造严格受控于 <= 20 KB 字节预算的 localStorage 热镜像，防止大历史表撑爆站点配额 */
+function sliceCompactMirror(items) {
+  const cap = items.slice(0, LS_HISTORY_MAX_ITEMS);
+  while (cap.length > 0) {
+    const json = JSON.stringify(cap);
+    if (json.length <= LS_HISTORY_MAX_BYTES) break;
+    cap.pop();
+  }
+  return cap;
+}
+
+/** 异步从 IndexedDB 水合全量历史记录并与 localStorage 合并 */
+async function hydrateHistoryFromIdb() {
+  const idbItems = await idbRead(HISTORY_IDB_KEY);
+  const lsItems = getLSJson(STORAGE_KEYS.HISTORY_V2, []);
+  const map = new Map();
+  if (Array.isArray(idbItems)) {
+    for (const it of idbItems) if (it?.id) map.set(it.id, it);
+  }
+  if (Array.isArray(lsItems)) {
+    for (const it of lsItems) if (it?.id) map.set(it.id, it);
+  }
+  const merged = [...map.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, LIMITS.HISTORY_MAX_ITEMS);
+  memCache = merged;
+  memCacheStorageRef = globalThis.localStorage || null;
+  if (merged.length > 0) {
+    setLSJson(STORAGE_KEYS.HISTORY_V2, sliceCompactMirror(merged));
+  }
+  return merged;
+}
+
+function listHistory() {
+  const curLS = globalThis.localStorage || null;
+  if (memCache && memCacheStorageRef === curLS) {
+    return memCache.slice();
+  }
+  const raw = getLSJson(STORAGE_KEYS.HISTORY_V2, []);
+  const arr = Array.isArray(raw) ? raw : [];
+  memCache = arr.slice();
+  memCacheStorageRef = curLS;
+  return arr;
+}
+
+function saveHistory(items) {
+  const trimmed = items.slice(0, LIMITS.HISTORY_MAX_ITEMS);
+  memCache = trimmed.slice();
+  memCacheStorageRef = globalThis.localStorage || null;
+  // 全量落盘 IndexedDB，localStorage 仅写 <= 20 KB 紧凑热镜像
+  idbWrite(HISTORY_IDB_KEY, trimmed).catch(() => {});
+  setLSJson(STORAGE_KEYS.HISTORY_V2, sliceCompactMirror(trimmed));
+  if (syncHook) {
+    try { syncHook(trimmed); } catch {}
+  }
+  return trimmed;
+}
+
+function sanitizeBiliUrl(rawUrl, bvid) {
+  const bv = String(bvid || '').trim();
+  if (/^(BV[0-9A-Za-z]+|av\d+)$/i.test(bv)) {
+    return `https://www.bilibili.com/video/${encodeURIComponent(bv)}`;
+  }
+  const u = String(rawUrl || '').trim();
+  if (/^https:\/\/(www\.)?bilibili\.com\//i.test(u)) {
+    return u;
+  }
+  return '';
+}
+
+/**
+ * 记录一次成功下载（按 bvid+cid 去重并置顶）
+ */
+function addHistoryRecord(entry) {
+  if (!entry || (!entry.cid && !entry.bvid && !entry.title)) return null;
+  const record = {
+    id: `${entry.bvid || entry.aid || 'v'}_${entry.cid || Date.now()}`,
+    cid: entry.cid || 0,
+    bvid: String(entry.bvid || ''),
+    aid: entry.aid || 0,
+    title: String(entry.title || '未命名视频').slice(0, 200),
+    up: String(entry.up || '').slice(0, 80),
+    qn: String(entry.qn || ''),
+    codec: String(entry.codec || ''),
+    size: Number(entry.size) || 0,
+    mode: String(entry.mode || 'merged'), // 'merged' | 'split' | 'durl' | 'single'
+    bucketKey: String(entry.bucketKey || ''),
+    url: sanitizeBiliUrl(entry.url, entry.bvid),
+    ts: Number(entry.ts) || Date.now(),
+  };
+
+  const items = listHistory().filter((it) => it && it.id !== record.id);
+  items.unshift(record);
+  saveHistory(items);
+  return record;
+}
+
+function searchHistory({ query = '', bucketKey = '', limit = 100 } = {}) {
+  const q = String(query || '').trim().toLowerCase();
+  const bk = String(bucketKey || '').trim();
+  const items = listHistory();
+  const out = [];
+  for (const it of items) {
+    if (!it) continue;
+    if (bk && it.bucketKey !== bk) continue;
+    if (q) {
+      const hay = `${it.title || ''} ${it.bvid || ''} ${it.up || ''} ${it.qn || ''}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    out.push(it);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+function deleteHistoryItem(id, { syncLedger = true } = {}) {
+  const items = listHistory();
+  const target = items.find((it) => it && it.id === id);
+  if (!target) return false;
+  const next = items.filter((it) => it && it.id !== id);
+  saveHistory(next);
+  if (syncLedger && target.cid) {
+    removeCidFromAllBuckets(target.cid);
+  }
+  return true;
+}
+
+function clearHistory({ olderThanDays = 0, bucketKey = '' } = {}) {
+  const items = listHistory();
+  if (!olderThanDays && !bucketKey) {
+    saveHistory([]);
+    return items.length;
+  }
+  const cutoff = olderThanDays > 0 ? Date.now() - olderThanDays * 86400 * 1000 : 0;
+  const kept = items.filter((it) => {
+    if (!it) return false;
+    if (bucketKey && it.bucketKey === bucketKey) return false;
+    if (cutoff && (Number(it.ts) || 0) < cutoff) return false;
+    return true;
+  });
+  saveHistory(kept);
+  return items.length - kept.length;
+}
+
+function exportHistoryJson(version = APP_VERSION) {
+  return JSON.stringify(
+    {
+      schema: 'bilibili-helper-history/v2',
+      version,
+      exportedAt: new Date().toISOString(),
+      items: listHistory(),
+    },
+    null,
+    2
+  );
+}
+
+/**
+ * 导入历史备份 JSON（mode: 'merge' | 'replace'），同步恢复 batch-ledger
+ */
+function importHistoryJson(rawText, { mode = 'merge' } = {}) {
+  let parsed;
+  try {
+    parsed = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+  } catch {
+    throw new Error('无效的 JSON 格式');
+  }
+  const incoming = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.items) ? parsed.items : null;
+  if (!incoming) throw new Error('备份文件缺少 items 列表');
+
+  const valid = incoming
+    .filter((it) => it && typeof it === 'object' && (it.title || it.bvid || it.cid))
+    .map((it) => ({
+      id: String(it.id || `${it.bvid || it.aid || 'v'}_${it.cid || Date.now()}`),
+      cid: Number(it.cid) || 0,
+      bvid: String(it.bvid || ''),
+      aid: Number(it.aid) || 0,
+      title: String(it.title || '未命名视频').slice(0, 200),
+      up: String(it.up || '').slice(0, 80),
+      qn: String(it.qn || ''),
+      codec: String(it.codec || ''),
+      size: Number(it.size) || 0,
+      mode: String(it.mode || 'merged'),
+      bucketKey: String(it.bucketKey || ''),
+      url: sanitizeBiliUrl(it.url, it.bvid),
+      ts: Number(it.ts) || Date.now(),
+    }));
+
+  const map = new Map();
+  if (mode === 'merge') {
+    for (const old of listHistory()) {
+      if (old?.id) map.set(old.id, old);
+    }
+  }
+  for (const item of valid) {
+    map.set(item.id, item);
+    if (item.bucketKey && item.cid) markCidDone(item.bucketKey, item.cid);
+  }
+  const merged = [...map.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  saveHistory(merged);
+  return { imported: valid.length, total: merged.length };
+}
+
+exports.setHistorySyncHook = setHistorySyncHook;
+exports.hydrateHistoryFromIdb = hydrateHistoryFromIdb;
+exports.listHistory = listHistory;
+exports.addHistoryRecord = addHistoryRecord;
+exports.searchHistory = searchHistory;
+exports.deleteHistoryItem = deleteHistoryItem;
+exports.clearHistory = clearHistory;
+exports.exportHistoryJson = exportHistoryJson;
+exports.importHistoryJson = importHistoryJson;
+});
+
+// --- module: shared/filename.js ---
+__define("shared/filename.js", (exports, __require, module) => {
+// 文件名清洗、UTF-8 字节安全截断、Windows 保留字保护、自定义模板引擎
+
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+const encoder = typeof TextEncoder === 'function' ? new TextEncoder() : null;
+
+const FILENAME_PRESETS = [
+  { id: 'default', label: '默认（序号_标题）', template: '{index}_{title}' },
+  { id: 'course', label: '课程分P（序号_P分P_分P名）', template: '{index}_P{p}_{part}' },
+  { id: 'archive', label: '收藏归档（[UP] 标题 [BVID][画质]）', template: '[{up}] {title} [{bvid}][{qn}]' },
+  { id: 'bvid', label: '紧凑（BVID_标题）', template: '{bvid}_{title}' },
+];
+
+const DEFAULT_FILENAME_TEMPLATE = '{index}_{title}';
+
+/** 按 UTF-8 字节上限截断，按码点遍历避免切断 emoji 代理对 */
+function utf8ByteCut(input, maxBytes = 200) {
+  const limit = maxBytes || 200;
+  let out = '';
+  let bytes = 0;
+  for (const ch of Array.from(String(input == null ? '' : input))) {
+    const width = encoder ? encoder.encode(ch).length : encodeURIComponent(ch).replace(/%[0-9A-F]{2}/gi, 'x').length;
+    if (bytes + width > limit) break;
+    out += ch;
+    bytes += width;
+  }
+  return out;
+}
+
+/** 清洗跨平台非法字符、控制字符、尾随空格/点号，防御 Windows 保留文件名，并按 200 字节截断 */
+function sanitizeFilename(raw, maxBytes = 200) {
+  let cleaned = String(raw == null ? '' : raw)
+    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '_')
+    .replace(/[. ]+$/, '')
+    .trim();
+  if (!cleaned) return 'video';
+  if (WINDOWS_RESERVED.test(cleaned)) cleaned = '_' + cleaned;
+  return utf8ByteCut(cleaned, maxBytes) || 'video';
+}
+
+/** 分P命名：{标题}_P{n}_{分P名}，总长 <= 80 优先完整保留分P名尾部 */
+function formatPartTitle(baseTitle, pageNum, partName) {
+  const suffix = `_P${pageNum}_${partName}`;
+  const remain = 80 - suffix.length;
+  const prefix = remain >= 8 ? String(baseTitle || '').slice(0, remain) : '';
+  return (prefix + suffix).slice(0, 80);
+}
+
+/** 从 URL 路径推断扩展名（.m4s 映射为 .mp4） */
+function inferExt(url, fallback = '.mp4') {
+  try {
+    const pathname = new URL(String(url)).pathname.toLowerCase();
+    const match = pathname.match(/\.[a-z0-9]{2,5}$/);
+    const ext = match ? match[0] : fallback;
+    return ext === '.m4s' ? '.mp4' : ext;
+  } catch {
+    return fallback;
+  }
+}
+
+/** 根据总集数动态计算序号补零宽度（>= 1000 集时自动扩展为 4 位，保证字典序一致） */
+function formatEpisodeIndex(index, totalCount = 1) {
+  const width = Math.max(3, String(Math.max(1, Number(totalCount) || 1)).length);
+  return String(Math.max(1, Number(index) || 1)).padStart(width, '0');
+}
+
+/** 剥离 3 位及以上序号前缀（兼容 001_ 与 1000_） */
+function stripIndexPrefix(name) {
+  return String(name || '').replace(/^\d{3,}_/, '');
+}
+
+/** 渲染自定义文件名模板并做跨平台安全清洗 */
+function applyFilenameTemplate(template, ctx = {}, maxBytes = 200) {
+  const tpl = String(template || DEFAULT_FILENAME_TEMPLATE).trim() || DEFAULT_FILENAME_TEMPLATE;
+  const now = ctx.date || new Date();
+  const dateStr =
+    typeof now === 'string'
+      ? now
+      : `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+
+  const padIndex =
+    ctx.indexStr != null
+      ? String(ctx.indexStr)
+      : formatEpisodeIndex(ctx.index || 1, ctx.total || 1);
+
+  const vars = {
+    index: padIndex,
+    title: String(ctx.title || 'video'),
+    bvid: String(ctx.bvid || ''),
+    aid: String(ctx.aid || ''),
+    cid: String(ctx.cid || ''),
+    p: String(ctx.page || ctx.p || 1),
+    part: String(ctx.part || ctx.title || ''),
+    up: String(ctx.up || ''),
+    qn: String(ctx.qn || ''),
+    codec: String(ctx.codec || ''),
+    date: dateStr,
+  };
+
+  let rendered = tpl.replace(/\{(index|title|bvid|aid|cid|p|part|up|qn|codec|date)\}/g, (_, k) => vars[k] ?? '');
+  // 清理空占位导致的多余括号/分隔符
+  rendered = rendered
+    .replace(/\[\s*\]/g, '')
+    .replace(/_{2,}/g, '_')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[_-\s]+|[_-\s]+$/g, '');
+
+  return sanitizeFilename(rendered || vars.title, maxBytes);
+}
+
+exports.FILENAME_PRESETS = FILENAME_PRESETS;
+exports.DEFAULT_FILENAME_TEMPLATE = DEFAULT_FILENAME_TEMPLATE;
+exports.utf8ByteCut = utf8ByteCut;
+exports.sanitizeFilename = sanitizeFilename;
+exports.formatPartTitle = formatPartTitle;
+exports.inferExt = inferExt;
+exports.formatEpisodeIndex = formatEpisodeIndex;
+exports.stripIndexPrefix = stripIndexPrefix;
+exports.applyFilenameTemplate = applyFilenameTemplate;
+});
+
+// --- module: persistence/storage-migration.js ---
+__define("persistence/storage-migration.js", (exports, __require, module) => {
+// 版本化本地存储 Schema 迁移器（整数版本号、迁移前全量快照备份、失败原子回滚）
+
+const { STORAGE_KEYS } = __require("shared/constants.js");
+const { DEFAULT_FILENAME_TEMPLATE } = __require("shared/filename.js");
+const { idbWrite } = __require("shared/storage.js");
+
+const SCHEMA_V1 = 1;
+const SCHEMA_V2 = 2;
+const SCHEMA_V3 = 3;
+const SCHEMA_V4 = 4;
+const CURRENT_SCHEMA_VERSION = SCHEMA_V4;
+
+const SCHEMA_KEY = 'bilibili_helper_schema_ver';
+const BACKUP_KEY = 'bilibili_helper_migration_backup';
+
+const KEY_PREFIX = 'bilibili_helper_';
+const PREF_THEME_COMPAT_KEY = 'bilibili_helper_pref_theme';
+const PREF_TPL_COMPAT_KEY = 'bilibili_helper_pref_tpl';
+const LEGACY_HISTORY_KEYS = ['bilibili_helper_history', 'bilibili_helper_history_v1'];
+const VALID_THEMES = new Set(['auto', 'light', 'dark']);
+
+function isValidStorage(storage) {
+  return (
+    storage &&
+    typeof storage.getItem === 'function' &&
+    typeof storage.setItem === 'function' &&
+    typeof storage.removeItem === 'function' &&
+    typeof storage.key === 'function' &&
+    typeof storage.length === 'number'
+  );
+}
+
+function collectPrefixedKeys(storage, includeBackup = false) {
+  /** @type {string[]} */
+  const keys = [];
+  for (let i = 0; i < storage.length; i++) {
+    const k = storage.key(i);
+    if (!k || !k.startsWith(KEY_PREFIX)) continue;
+    if (!includeBackup && k === BACKUP_KEY) continue;
+    keys.push(k);
+  }
+  return keys;
+}
+
+function readSchemaVersion(storage) {
+  const raw = storage.getItem(SCHEMA_KEY);
+  if (raw == null) return 0;
+  const trimmed = String(raw).trim();
+  if (!/^\d+$/.test(trimmed)) return 0;
+  return Number.parseInt(trimmed, 10);
+}
+
+function normalizeDownloadMode(raw) {
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (s === 'normal' || s === '0' || s === 'false' || s === 'std' || s === 'basic') return 'normal';
+  return 'advanced';
+}
+
+function normalizeMergeMode(raw) {
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (s === 'off' || s === '0' || s === 'false' || s === 'disabled' || s === 'no') return 'off';
+  return 'on';
+}
+
+function normalizeBatchDelay(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return '3';
+  const clamped = Math.min(60, Math.max(1, Math.round(n)));
+  return String(clamped);
+}
+
+function parseLegacyHistoryString(raw) {
+  if (raw == null) return [];
+  const text = String(raw).trim();
+  if (!text) return [];
+  try {
+    const parsed = JSON.parse(text);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((item, idx) => {
+          if (item && typeof item === 'object' && !Array.isArray(item)) return item;
+          if (typeof item === 'string' && item.trim()) {
+            return { id: `legacy_${idx}_${item.trim()}`, bvid: item.trim(), title: item.trim(), ts: 0 };
+          }
+          return null;
+        })
+        .filter(Boolean);
+    }
+  } catch {}
+
+  const lines = text
+    .split(/[\r\n,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return lines.map((line, idx) => {
+    const [bvidPart, titlePart] = line.split('|').map((s) => s.trim());
+    const isBvid = /^(BV[0-9A-Za-z]+|av\d+)$/i.test(bvidPart || '');
+    return {
+      id: `legacy_${idx}_${bvidPart || 'item'}`,
+      bvid: isBvid ? bvidPart : '',
+      title: titlePart || bvidPart || '未命名视频',
+      url: isBvid ? `https://www.bilibili.com/video/${bvidPart}` : '',
+      ts: 0,
+    };
+  });
+}
+
+function sanitizeHistoryUrl(rawUrl, bvid) {
+  const url = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  if (/^https:\/\/[^\s]+$/i.test(url)) return url;
+  if (/^http:\/\/(www\.)?bilibili\.com\/[^\s]*$/i.test(url)) {
+    return 'https://' + url.slice('http://'.length);
+  }
+  const bv = typeof bvid === 'string' ? bvid.trim() : '';
+  if (/^(BV[0-9A-Za-z]+|av\d+)$/i.test(bv)) {
+    return `https://www.bilibili.com/video/${encodeURIComponent(bv)}`;
+  }
+  return '';
+}
+
+function migrate0To1(storage) {
+  storage.setItem(SCHEMA_KEY, String(SCHEMA_V1));
+}
+
+function migrate1To2(storage) {
+  // 1) 归并旧驼峰偏好键并规范化 downloadMode / mergeMode / batchDelay
+  const legacyAliases = [
+    ['bilibili_helper_downloadMode', STORAGE_KEYS.DOWNLOAD_MODE],
+    ['bilibili_helper_mergeMode', STORAGE_KEYS.MERGE_MODE],
+    ['bilibili_helper_batchDelay', STORAGE_KEYS.BATCH_DELAY],
+  ];
+  for (const [oldKey, newKey] of legacyAliases) {
+    const oldVal = storage.getItem(oldKey);
+    if (oldVal != null) {
+      if (storage.getItem(newKey) == null) storage.setItem(newKey, oldVal);
+      storage.removeItem(oldKey);
+    }
+  }
+
+  const dm = storage.getItem(STORAGE_KEYS.DOWNLOAD_MODE);
+  if (dm != null) storage.setItem(STORAGE_KEYS.DOWNLOAD_MODE, normalizeDownloadMode(dm));
+
+  const mm = storage.getItem(STORAGE_KEYS.MERGE_MODE);
+  if (mm != null) storage.setItem(STORAGE_KEYS.MERGE_MODE, normalizeMergeMode(mm));
+
+  const bd = storage.getItem(STORAGE_KEYS.BATCH_DELAY);
+  if (bd != null) storage.setItem(STORAGE_KEYS.BATCH_DELAY, normalizeBatchDelay(bd));
+
+  // 2) 迁移旧字符串历史记录键至 bilibili_helper_history_v2 JSON 数组
+  /** @type {any[]} */
+  let existingV2 = [];
+  const rawV2 = storage.getItem(STORAGE_KEYS.HISTORY_V2);
+  if (rawV2 != null) {
+    try {
+      const parsed = JSON.parse(rawV2);
+      if (Array.isArray(parsed)) existingV2 = parsed;
+    } catch {}
+  }
+
+  let migratedLegacy = false;
+  /** @type {any[]} */
+  const appended = [];
+  for (const legacyKey of LEGACY_HISTORY_KEYS) {
+    const rawLegacy = storage.getItem(legacyKey);
+    if (rawLegacy != null) {
+      appended.push(...parseLegacyHistoryString(rawLegacy));
+      storage.removeItem(legacyKey);
+      migratedLegacy = true;
+    }
+  }
+
+  if (migratedLegacy) {
+    const seen = new Set(existingV2.map((r) => r?.id).filter(Boolean));
+    for (const row of appended) {
+      if (row.id && seen.has(row.id)) continue;
+      if (row.id) seen.add(row.id);
+      existingV2.push(row);
+    }
+    storage.setItem(STORAGE_KEYS.HISTORY_V2, JSON.stringify(existingV2));
+  }
+}
+
+function migrate2To3(storage) {
+  // 1) 校验并修正主题与文件名模板字符串（同时兼容标准键与 pref 键）
+  const rawTheme = storage.getItem(PREF_THEME_COMPAT_KEY) ?? storage.getItem(STORAGE_KEYS.PREF_THEME);
+  const safeTheme = VALID_THEMES.has(String(rawTheme || '').trim()) ? String(rawTheme).trim() : 'auto';
+  storage.setItem(PREF_THEME_COMPAT_KEY, safeTheme);
+  if (storage.getItem(STORAGE_KEYS.PREF_THEME) != null) {
+    storage.setItem(STORAGE_KEYS.PREF_THEME, safeTheme);
+  }
+
+  const rawTpl = storage.getItem(PREF_TPL_COMPAT_KEY) ?? storage.getItem(STORAGE_KEYS.PREF_TEMPLATE);
+  const safeTpl = typeof rawTpl === 'string' && rawTpl.trim().length > 0 ? rawTpl.trim() : DEFAULT_FILENAME_TEMPLATE;
+  storage.setItem(PREF_TPL_COMPAT_KEY, safeTpl);
+  if (storage.getItem(STORAGE_KEYS.PREF_TEMPLATE) != null) {
+    storage.setItem(STORAGE_KEYS.PREF_TEMPLATE, safeTpl);
+  }
+
+  // 2) 清理损坏的非 JSON UP 列表缓存键（跳过冷却时间戳键）
+  const allKeys = collectPrefixedKeys(storage, false);
+  for (const k of allKeys) {
+    if (!k.startsWith(STORAGE_KEYS.UPLIST_PREFIX)) continue;
+    if (k.startsWith(STORAGE_KEYS.UPLIST_COOL_PREFIX)) continue;
+    const raw = storage.getItem(k);
+    if (raw == null) continue;
+    let valid = false;
+    try {
+      const parsed = JSON.parse(raw);
+      valid = parsed !== null && typeof parsed === 'object';
+    } catch {
+      valid = false;
+    }
+    if (!valid) {
+      storage.removeItem(k);
+    }
+  }
+}
+
+function migrate3To4(storage) {
+  const rawV2 = storage.getItem(STORAGE_KEYS.HISTORY_V2);
+  if (rawV2 != null) {
+    /** @type {any[]} */
+    let rows = [];
+    try {
+      const parsed = JSON.parse(rawV2);
+      if (Array.isArray(parsed)) rows = parsed;
+    } catch {
+      rows = [];
+    }
+    const cleaned = rows
+      .filter((row) => row && typeof row === 'object' && !Array.isArray(row))
+      .map((row) => ({
+        ...row,
+        title: typeof row.title === 'string' && row.title.trim() ? row.title : '未命名视频',
+        url: sanitizeHistoryUrl(row.url, row.bvid),
+      }));
+    storage.setItem(STORAGE_KEYS.HISTORY_V2, JSON.stringify(cleaned));
+  }
+  storage.setItem(SCHEMA_KEY, String(SCHEMA_V4));
+}
+
+/** 默认 0 -> 4 渐进迁移步骤定义 */
+const DEFAULT_MIGRATION_STEPS = [
+  { from: 0, to: SCHEMA_V1, name: 'init-schema-v1', migrate: migrate0To1 },
+  { from: SCHEMA_V1, to: SCHEMA_V2, name: 'normalize-prefs-and-legacy-history', migrate: migrate1To2 },
+  { from: SCHEMA_V2, to: SCHEMA_V3, name: 'validate-theme-tpl-and-clean-uplist', migrate: migrate2To3 },
+  { from: SCHEMA_V3, to: SCHEMA_V4, name: 'sanitize-history-v2-urls', migrate: migrate3To4 },
+];
+
+function normalizeSteps(steps) {
+  if (!steps) return DEFAULT_MIGRATION_STEPS;
+  if (Array.isArray(steps)) {
+    return steps
+      .map((s) => ({
+        from: Number(s.from ?? (Number(s.to) - 1)),
+        to: Number(s.to),
+        name: String(s.name || `to-v${s.to}`),
+        migrate: typeof s.migrate === 'function' ? s.migrate : s.run,
+      }))
+      .filter((s) => Number.isInteger(s.to) && s.to > 0 && typeof s.migrate === 'function')
+      .sort((a, b) => a.to - b.to);
+  }
+  if (typeof steps === 'object') {
+    return Object.entries(steps)
+      .map(([k, fn]) => ({
+        from: Number(k) - 1,
+        to: Number(k),
+        name: `to-v${k}`,
+        migrate: fn,
+      }))
+      .filter((s) => Number.isInteger(s.to) && s.to > 0 && typeof s.migrate === 'function')
+      .sort((a, b) => a.to - b.to);
+  }
+  return DEFAULT_MIGRATION_STEPS;
+}
+
+function writeBackupSnapshot(storage, currentVersion, enableIdbBackup) {
+  const keys = collectPrefixedKeys(storage, false);
+  /** @type {Record<string, string>} */
+  const snapshot = {};
+  for (const k of keys) {
+    const val = storage.getItem(k);
+    if (val != null) snapshot[k] = val;
+  }
+  const payload = {
+    schemaVersion: currentVersion,
+    capturedAt: Date.now(),
+    keys: snapshot,
+  };
+  storage.setItem(BACKUP_KEY, JSON.stringify(payload));
+  if (enableIdbBackup && typeof indexedDB !== 'undefined') {
+    idbWrite(BACKUP_KEY, payload).catch(() => {});
+  }
+  return payload;
+}
+
+/**
+ * 从迁移前快照显式原子回滚所有 bilibili_helper_* 键（移除迁移期间新增键并恢复原键值）
+ * @param {Storage} [storage]
+ */
+function rollbackFromBackup(storage = globalThis.localStorage) {
+  if (!isValidStorage(storage)) {
+    return { ok: false, why: 'storage-unavailable' };
+  }
+  const raw = storage.getItem(BACKUP_KEY);
+  if (!raw) return { ok: false, why: 'no-backup' };
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, why: 'corrupt-backup' };
+  }
+  if (!parsed || typeof parsed !== 'object' || !parsed.keys || typeof parsed.keys !== 'object') {
+    return { ok: false, why: 'corrupt-backup' };
+  }
+
+  // 先清除当前所有 bilibili_helper_* 键（不含备份键，防止恢复中途异常丢备份）
+  const currentKeys = collectPrefixedKeys(storage, false);
+  for (const k of currentKeys) {
+    storage.removeItem(k);
+  }
+
+  const entries = Object.entries(parsed.keys);
+  for (const [k, v] of entries) {
+    storage.setItem(k, String(v));
+  }
+
+  storage.removeItem(BACKUP_KEY);
+  return {
+    ok: true,
+    restoredKeys: entries.length,
+    schemaVersion: Number(parsed.schemaVersion) || 0,
+  };
+}
+
+/**
+ * 执行版本化存储迁移：自动捕获迁移前快照，顺序执行升级步骤，任一步骤抛错即自动全量回滚
+ * @param {{ storage?: Storage | null, steps?: any, idbBackup?: boolean }} [options]
+ */
+function runStorageMigrations({
+  storage = globalThis.localStorage,
+  steps = null,
+  idbBackup = true,
+} = {}) {
+  if (!isValidStorage(storage)) {
+    return { ok: false, rolledBack: false, from: 0, error: 'storage-unavailable' };
+  }
+
+  const cur = readSchemaVersion(storage);
+  if (cur >= CURRENT_SCHEMA_VERSION) {
+    return { ok: true, migrated: false, from: cur, to: cur };
+  }
+
+  const pending = normalizeSteps(steps).filter((s) => s.to > cur && s.to <= CURRENT_SCHEMA_VERSION);
+  if (pending.length === 0) {
+    return { ok: true, migrated: false, from: cur, to: cur };
+  }
+
+  try {
+    writeBackupSnapshot(storage, cur, idbBackup);
+  } catch (err) {
+    return {
+      ok: false,
+      rolledBack: false,
+      from: cur,
+      failedAt: pending[0].to,
+      error: err?.message || String(err),
+    };
+  }
+
+  /** @type {number[]} */
+  const stepsRun = [];
+  for (const step of pending) {
+    try {
+      step.migrate(storage);
+      storage.setItem(SCHEMA_KEY, String(step.to));
+      stepsRun.push(step.to);
+    } catch (err) {
+      const rb = rollbackFromBackup(storage);
+      return {
+        ok: false,
+        rolledBack: rb.ok,
+        from: cur,
+        failedAt: step.to,
+        error: err?.message || String(err),
+      };
+    }
+  }
+
+  storage.removeItem(BACKUP_KEY);
+  const finalVer = readSchemaVersion(storage) || CURRENT_SCHEMA_VERSION;
+  return {
+    ok: true,
+    migrated: true,
+    from: cur,
+    to: finalVer,
+    stepsRun,
+  };
+}
+
+exports.SCHEMA_V1 = SCHEMA_V1;
+exports.SCHEMA_V2 = SCHEMA_V2;
+exports.SCHEMA_V3 = SCHEMA_V3;
+exports.SCHEMA_V4 = SCHEMA_V4;
+exports.CURRENT_SCHEMA_VERSION = CURRENT_SCHEMA_VERSION;
+exports.SCHEMA_KEY = SCHEMA_KEY;
+exports.BACKUP_KEY = BACKUP_KEY;
+exports.DEFAULT_MIGRATION_STEPS = DEFAULT_MIGRATION_STEPS;
+exports.rollbackFromBackup = rollbackFromBackup;
+exports.runStorageMigrations = runStorageMigrations;
+});
+
+// --- module: api/playurl.js ---
+__define("api/playurl.js", (exports, __require, module) => {
+// 播放地址接口与完整 DASH / DURL 流目录解析器（兼容 AVC/HEVC/AV1、Hi-Res FLAC、Dolby 与备用 CDN）
+
+const { AUDIO_MAP, BANGUMI_PLAYURL_API, CODEC_MAP, ERROR_CODES, FETCH_CRED_OPTS, PLAYURL_API, QUALITY_MAP } = __require("shared/constants.js");
+
+
+
+
+
+
+
+
+const { log } = __require("shared/logger.js");
+const { isHttpUrl, normalizeHttpsUrl } = __require("shared/utils.js");
+
+function getPrimaryUrl(item) {
+  return normalizeHttpsUrl(item?.base_url || item?.baseUrl || item?.url || '');
+}
+
+function getBackupUrls(item) {
+  const raw = item?.backup_url || item?.backupUrl || [];
+  if (!Array.isArray(raw)) return [];
+  return raw.map(normalizeHttpsUrl).filter(isHttpUrl);
+}
+
+function estimateStreamBytes(item, durationSec) {
+  if (item && Number(item.size) > 0) return Number(item.size);
+  const bw = Number(item?.bandwidth || 0);
+  const dur = Number(durationSec || 0);
+  if (bw > 0 && dur > 0) return Math.round((bw * dur) / 8);
+  return 0;
+}
+
+function codecInfoFromCodecid(codecid, codecsStr = '') {
+  const cid = Number(codecid);
+  if (CODEC_MAP[cid]) return CODEC_MAP[cid];
+  const lower = String(codecsStr || '').toLowerCase();
+  if (lower.includes('av01')) return CODEC_MAP[13];
+  if (lower.includes('hev') || lower.includes('hvc')) return CODEC_MAP[12];
+  return CODEC_MAP[7];
+}
+
+function buildQualityLabels(data) {
+  const labels = { ...QUALITY_MAP };
+  if (Array.isArray(data?.accept_quality)) {
+    data.accept_quality.forEach((q, idx) => {
+      if (data.accept_description?.[idx]) labels[q] = data.accept_description[idx];
+    });
+  }
+  const formats = data?.support_formats;
+  if (formats && typeof formats === 'object') {
+    for (const fmt of Object.values(formats)) {
+      if (fmt && fmt.quality != null) {
+        labels[fmt.quality] = fmt.new_description || fmt.display_desc || labels[fmt.quality] || `${fmt.quality}`;
+      }
+    }
+  }
+  return labels;
+}
+
+function normalizeVideoStreams(dash, labels, durationSec) {
+  const rawVideos = Array.isArray(dash?.video) ? dash.video : [];
+  return rawVideos
+    .map((v) => {
+      const url = getPrimaryUrl(v);
+      const backups = getBackupUrls(v);
+      const codec = codecInfoFromCodecid(v.codecid, v.codecs);
+      const fps = v.frameRate || v.frame_rate || '';
+      const qn = Number(v.id || 0);
+      return {
+        raw: v,
+        id: qn,
+        qualityLabel: labels[qn] || `${qn}P`,
+        codecid: Number(v.codecid || 7),
+        codecKey: codec.key,
+        codecLabel: codec.label,
+        codecShort: codec.short,
+        codecRank: codec.rank,
+        codecs: v.codecs || '',
+        width: Number(v.width || 0),
+        height: Number(v.height || 0),
+        fps: String(fps),
+        bandwidth: Number(v.bandwidth || 0),
+        size: estimateStreamBytes(v, durationSec),
+        base_url: url,
+        backup_url: backups,
+        url,
+        backups,
+      };
+    })
+    .filter((v) => isHttpUrl(v.url))
+    .sort((a, b) => b.id - a.id || a.codecRank - b.codecRank || b.bandwidth - a.bandwidth);
+}
+
+function normalizeAudioStreams(dash, durationSec) {
+  const list = [];
+  const pushAudio = (item, kind) => {
+    if (!item) return;
+    const url = getPrimaryUrl(item);
+    if (!isHttpUrl(url)) return;
+    const backups = getBackupUrls(item);
+    const id = Number(item.id || 0);
+    const label =
+      kind === 'flac'
+        ? AUDIO_MAP[30251]
+        : kind === 'dolby'
+          ? AUDIO_MAP[30250]
+          : AUDIO_MAP[id] || `${Math.round((Number(item.bandwidth || 0)) / 1000) || 128}K AAC`;
+    list.push({
+      raw: item,
+      id,
+      kind, // 'aac' | 'flac' | 'dolby'
+      label,
+      codecs: item.codecs || '',
+      bandwidth: Number(item.bandwidth || 0),
+      size: estimateStreamBytes(item, durationSec),
+      base_url: url,
+      backup_url: backups,
+      url,
+      backups,
+    });
+  };
+
+  if (Array.isArray(dash?.audio)) {
+    for (const a of dash.audio) pushAudio(a, 'aac');
+  }
+  if (dash?.flac?.audio) {
+    pushAudio(dash.flac.audio, 'flac');
+  }
+  if (Array.isArray(dash?.dolby?.audio)) {
+    for (const d of dash.dolby.audio) pushAudio(d, 'dolby');
+  }
+
+  return list.sort((a, b) => b.bandwidth - a.bandwidth || b.id - a.id);
+}
+
+/** 按用户偏好选择最佳视频流（精确画质 > 不超过目标的最高画质 > 全局最高画质；同画质内按编码偏好 + 码率） */
+function selectPreferredVideo(videos, targetQn, { prefCodec = 'auto', serverCodecId = null } = {}) {
+  if (!videos || videos.length === 0) return null;
+  const target = Number(targetQn || 0);
+  const qns = [...new Set(videos.map((v) => v.id))].sort((a, b) => b - a);
+  let chosenQn = qns[0];
+  if (target > 0) {
+    if (qns.includes(target)) chosenQn = target;
+    else {
+      const below = qns.find((q) => q <= target);
+      if (below != null) chosenQn = below;
+    }
+  }
+
+  const candidates = videos.filter((v) => v.id === chosenQn);
+  if (prefCodec && prefCodec !== 'auto') {
+    const byCodec = candidates.find((v) => v.codecKey === prefCodec);
+    if (byCodec) return byCodec;
+  }
+  if (serverCodecId != null) {
+    const byServer = candidates.find((v) => v.codecid === Number(serverCodecId));
+    if (byServer) return byServer;
+  }
+  // 默认优先 AVC (兼容性最好) -> HEVC -> AV1
+  return candidates.sort((a, b) => a.codecRank - b.codecRank || b.bandwidth - a.bandwidth)[0];
+}
+
+/** 按用户偏好选择最佳音轨（默认最高码率 AAC 以确保 MP4 兼容性；显式选 flac/dolby 或 AAC 为空时回退） */
+function selectPreferredAudio(audios, { prefAudio = 'best' } = {}) {
+  if (!audios || audios.length === 0) return null;
+  if (prefAudio === 'flac') {
+    const flac = audios.find((a) => a.kind === 'flac');
+    if (flac) return flac;
+  }
+  if (prefAudio === 'dolby') {
+    const dolby = audios.find((a) => a.kind === 'dolby');
+    if (dolby) return dolby;
+  }
+  const aacs = audios.filter((a) => a.kind === 'aac').sort((a, b) => b.bandwidth - a.bandwidth);
+  if (aacs.length > 0) return aacs[0];
+  return audios[0];
+}
+
+function logStreams(video, audio, durl) {
+  log('下载链接:');
+  if (audio) {
+    log('-'.repeat(20));
+    log('音频：', audio.label);
+    log('　　主链接：', audio.url);
+    audio.backups.forEach((u, idx) => log(`　　备用链接 ${idx + 1}：`, u));
+  }
+  if (video) {
+    log('-'.repeat(20));
+    log('视频：', `${video.qualityLabel} (${video.codecShort})`);
+    log('　　主链接：', video.url);
+    video.backups.forEach((u, idx) => log(`　　备用链接 ${idx + 1}：`, u));
+  }
+  if (Array.isArray(durl) && durl.length) {
+    log('-'.repeat(20));
+    durl.forEach((seg, idx) => {
+      log(`视频分段${idx + 1}：`);
+      log('　　主链接：', seg.url);
+      (seg.backups || seg.backup_url || []).forEach((u, bIdx) => log(`　　备用链接 ${bIdx + 1}：`, u));
+    });
+  }
+}
+
+function emptyStreamMessage(state = globalThis.window?.__INITIAL_STATE__) {
+  const user = state?.user;
+  if (user && (user.isLogin === false || !user.mid)) {
+    return '当前未登录 B 站或接口未返回下载流，请先登录后刷新重试';
+  }
+  return '接口未返回可用下载链接（dash/durl 为空或流受限），请稍候重试或切换清晰度';
+}
+
+/**
+ * 解析 playurl 载荷，生成兼容旧版 { code, dash, durl, qualityDescription }
+ * 同时附加完整流目录 streams: { videos, audios, durl, qualityLabels, duration }
+ */
+function parsePlayurlResponse(errObj, dataObj, targetQn = 120, opts = {}) {
+  const data = dataObj || {};
+  if (data.dash || data.durl) {
+    const labels = buildQualityLabels(data);
+    const durationSec = Number(data.dash?.duration || (data.timelength ? data.timelength / 1000 : 0));
+    const videos = normalizeVideoStreams(data.dash, labels, durationSec);
+    const audios = normalizeAudioStreams(data.dash, durationSec);
+    const durl = Array.isArray(data.durl)
+      ? data.durl
+          .map((seg) => ({
+            url: getPrimaryUrl(seg),
+            size: Number(seg?.size || 0),
+            length: Number(seg?.length || 0),
+            backup_url: getBackupUrls(seg),
+            backups: getBackupUrls(seg),
+          }))
+          .filter((seg) => isHttpUrl(seg.url))
+      : [];
+
+    const pickedVideo = selectPreferredVideo(videos, targetQn, {
+      prefCodec: opts.prefCodec || 'auto',
+      serverCodecId: data.video_codecid,
+    });
+    const pickedAudio = selectPreferredAudio(audios, {
+      prefAudio: opts.prefAudio || 'best',
+    });
+
+    if (!opts.silent) logStreams(pickedVideo, pickedAudio, durl);
+
+    const streams = {
+      videos,
+      audios,
+      durl,
+      qualityLabels: labels,
+      duration: durationSec,
+    };
+
+    if (pickedVideo) {
+      return {
+        code: ERROR_CODES.OK,
+        dash: pickedAudio ? { audio: pickedAudio, video: pickedVideo } : undefined,
+        durl: pickedAudio ? (durl.length ? durl : undefined) : [{ url: pickedVideo.url, size: pickedVideo.size, backup_url: pickedVideo.backups, backups: pickedVideo.backups }],
+        qualityDescription: labels[pickedVideo.id ?? targetQn] || QUALITY_MAP[pickedVideo.id ?? targetQn] || '',
+        streams,
+      };
+    }
+
+    if (durl.length > 0) {
+      return {
+        code: ERROR_CODES.OK,
+        dash: undefined,
+        durl,
+        qualityDescription: labels[data.quality ?? targetQn] || QUALITY_MAP[data.quality ?? targetQn] || '',
+        streams,
+      };
+    }
+
+    return {
+      code: ERROR_CODES.INVALID_RESPONSE,
+      message: emptyStreamMessage(opts.initialState),
+      streams,
+    };
+  }
+
+  if (errObj) {
+    if (errObj.code === ERROR_CODES.VIP_ONLY) {
+      return {
+        ...errObj,
+        message: '该视频仅限大会员账号下载，如已登录仍报错可尝试清除浏览器缓存后重试',
+      };
+    }
+    if (typeof errObj.code !== 'undefined') return errObj;
+    return {
+      code: ERROR_CODES.INVALID_RESPONSE,
+      message: '该视频暂时不支持下载，可以尝试清除浏览器 cookies 和缓存后重试',
+    };
+  }
+
+  return {
+    code: ERROR_CODES.UNKNOWN,
+    message: '未知错误',
+  };
+}
+
+/** 安全读取并解析 JSON 响应：优先拦截 HTTP 412 与 HTML 校验页，绝不抛原始 SyntaxError 丢失风控信号 */
+async function readJsonResponseSafe(resp) {
+  if (!resp) {
+    return { ok: false, riskSignal: true, code: ERROR_CODES.FAILED_TO_FETCH, message: '未收到接口响应' };
+  }
+  const status = Number(resp.status || 0);
+  if (status === 412) {
+    return {
+      ok: false,
+      riskSignal: true,
+      httpStatus: 412,
+      code: ERROR_CODES.RISK_BLOCKED,
+      message: '请求触发风控校验 (HTTP 412)，已自动保护并放慢节奏，请稍候重试',
+    };
+  }
+  const ct = String(resp.headers?.get?.('content-type') || '');
+  if (/text\/html/i.test(ct)) {
+    return {
+      ok: false,
+      riskSignal: true,
+      httpStatus: status || 412,
+      code: ERROR_CODES.RISK_BLOCKED,
+      message: `接口返回异常网页 (HTTP ${status || 412})，疑似触发风控校验，请稍候重试`,
+    };
+  }
+  if (typeof resp.text === 'function') {
+    const raw = await resp.text();
+    if (/^\s*</.test(raw)) {
+      return {
+        ok: false,
+        riskSignal: true,
+        httpStatus: status || 412,
+        code: ERROR_CODES.RISK_BLOCKED,
+        message: `接口返回 HTML 页面 (HTTP ${status || 412})，疑似触发风控校验，请稍候重试`,
+      };
+    }
+    try {
+      return { ok: true, json: JSON.parse(raw) };
+    } catch {
+      return {
+        ok: false,
+        riskSignal: status >= 400,
+        httpStatus: status,
+        code: ERROR_CODES.INVALID_RESPONSE,
+        message: '接口返回非合法 JSON 响应',
+      };
+    }
+  }
+  try {
+    return { ok: true, json: await resp.json() };
+  } catch {
+    return {
+      ok: false,
+      riskSignal: status >= 400,
+      httpStatus: status,
+      code: ERROR_CODES.INVALID_RESPONSE,
+      message: '接口返回非合法 JSON 响应',
+    };
+  }
+}
+
+/** 请求普通投稿播放地址（legacy 接口，零签名） */
+async function fetchPlayurl(aid, bvid, cid, qn = 120, opts = {}) {
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const url = `${PLAYURL_API}?qn=${qn}&fnver=0&fnval=4048&fourk=1&avid=${aid || ''}&bvid=${bvid || ''}&cid=${cid || ''}`;
+  const resp = await fetchFn(url, { ...FETCH_CRED_OPTS, signal: opts.signal });
+  const parsedBody = await readJsonResponseSafe(resp);
+  if (!parsedBody.ok) {
+    return {
+      code: parsedBody.code,
+      riskSignal: !!parsedBody.riskSignal,
+      httpStatus: parsedBody.httpStatus || 0,
+      message: parsedBody.message,
+    };
+  }
+  const json = parsedBody.json;
+
+  if (!json || json.code !== ERROR_CODES.OK) {
+    const errCode = json?.code ?? ERROR_CODES.INVALID_RESPONSE;
+    const result = parsePlayurlResponse(
+      { code: errCode, message: json?.message || '获取播放地址失败' },
+      null,
+      qn,
+      opts
+    );
+    if (errCode === -799 || errCode === -352) result.riskSignal = true;
+    return result;
+  }
+
+  const data = json.data;
+  if (data && !data.dash && !(Array.isArray(data.durl) && data.durl.length)) {
+    const user = (opts.initialState || globalThis.window?.__INITIAL_STATE__)?.user;
+    return {
+      code: ERROR_CODES.INVALID_RESPONSE,
+      riskSignal: false,
+      message:
+        !user || user.isLogin === false || !user.mid
+          ? '当前未登录 B 站或接口未返回下载流，请先登录后刷新重试'
+          : '接口未返回下载链接（可能风控/流受限），请稍候重试或切换清晰度',
+    };
+  }
+
+  return parsePlayurlResponse(null, data, qn, opts);
+}
+
+/** 请求番剧 / PGC 播放地址（legacy 接口，零签名） */
+async function fetchBangumiPlayurl(epId, cid, qn = 120, opts = {}) {
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const url = `${BANGUMI_PLAYURL_API}?ep_id=${epId || ''}&cid=${cid || ''}&qn=${qn}&fnver=0&fnval=4048&fourk=1`;
+  const resp = await fetchFn(url, { ...FETCH_CRED_OPTS, signal: opts.signal });
+  const parsedBody = await readJsonResponseSafe(resp);
+  if (!parsedBody.ok) {
+    return {
+      code: parsedBody.code,
+      riskSignal: !!parsedBody.riskSignal,
+      httpStatus: parsedBody.httpStatus || 0,
+      message: parsedBody.message,
+    };
+  }
+  const json = parsedBody.json;
+  if (!json || json.code !== ERROR_CODES.OK) {
+    const errCode = json?.code ?? ERROR_CODES.INVALID_RESPONSE;
+    const result = parsePlayurlResponse(
+      { code: errCode, message: json?.message || '获取番剧播放地址失败' },
+      null,
+      qn,
+      opts
+    );
+    if (errCode === -799 || errCode === -352) result.riskSignal = true;
+    return result;
+  }
+  const result = json.result?.video_info || json.result || json.data;
+  return parsePlayurlResponse(null, result, qn, opts);
+}
+
+exports.selectPreferredVideo = selectPreferredVideo;
+exports.selectPreferredAudio = selectPreferredAudio;
+exports.parsePlayurlResponse = parsePlayurlResponse;
+exports.readJsonResponseSafe = readJsonResponseSafe;
+exports.fetchPlayurl = fetchPlayurl;
+exports.fetchBangumiPlayurl = fetchBangumiPlayurl;
+});
+
+// --- module: api/route-adapters.js ---
+__define("api/route-adapters.js", (exports, __require, module) => {
+// 六大 B 站内容路由检测与按需数据源适配器（空间 / 收藏夹 / 稍后再看 / 课堂）
+// 严格遵循 Spec S1（零抛错降级）、S4（零登录前置字面量）、S5（零签名直连）、S6/R3（安全节拍）、S11（分P粒度 chk 标记）
+
+const { ERROR_CODES, FETCH_CRED_OPTS } = __require("shared/constants.js");
+const { cancellableSleep } = __require("shared/utils.js");
+const { parsePlayurlResponse, readJsonResponseSafe } = __require("api/playurl.js");
+
+const FAV_LIST_API = 'https://api.bilibili.com/x/v3/fav/resource/list';
+const TOVIEW_API = 'https://api.bilibili.com/x/v2/history/toview/web';
+const CHEESE_SEASON_API = 'https://api.bilibili.com/pugv/view/web/season';
+const CHEESE_PLAYURL_API = 'https://api.bilibili.com/pugv/player/web/playurl';
+
+/**
+ * 识别当前页面所属的六大核心内容路由之一：
+ * 1) video      — /video/BV... 或 /video/av...
+ * 2) bangumi    — /bangumi/play/ep... 或 /ss...
+ * 3) space      — space.bilibili.com/<mid>（非 favlist）
+ * 4) medialist  — /medialist/play/...、/list/ml... 或 space.bilibili.com/<mid>/favlist
+ * 5) toview     — /list/watchlater 或 /watchlater/...
+ * 6) cheese     — /cheese/play/ep... 或 /cheese/play/ss...
+ */
+function detectBilibiliRoute(loc = globalThis.location) {
+  const host = String(loc?.hostname || '').toLowerCase();
+  const pathname = String(loc?.pathname || '');
+  const search = String(loc?.search || '');
+  const params = new URLSearchParams(search);
+
+  if (host === 'space.bilibili.com') {
+    const midMatch = pathname.match(/^\/(\d+)/);
+    const mid = midMatch ? Number(midMatch[1]) : 0;
+    if (/\/favlist/i.test(pathname)) {
+      const fid = Number(params.get('fid') || 0);
+      return { kind: 'medialist', host, mid, mediaId: fid };
+    }
+    return { kind: 'space', host, mid };
+  }
+
+  if (host !== 'www.bilibili.com' && host !== 'bilibili.com') {
+    return { kind: 'other', host };
+  }
+
+  const videoMatch = pathname.match(/\/video\/((?:av|bv)[0-9a-zA-Z]+)/i);
+  if (videoMatch) {
+    return { kind: 'video', host, bvid: videoMatch[1] };
+  }
+
+  const bgMatch = pathname.match(/\/bangumi\/play\/(ep|ss)(\d+)/i);
+  if (bgMatch) {
+    return {
+      kind: 'bangumi',
+      host,
+      epId: bgMatch[1].toLowerCase() === 'ep' ? Number(bgMatch[2]) : 0,
+      seasonId: bgMatch[1].toLowerCase() === 'ss' ? Number(bgMatch[2]) : 0,
+    };
+  }
+
+  if (/^\/(?:list\/)?watchlater/i.test(pathname)) {
+    return { kind: 'toview', host };
+  }
+
+  const mlMatch = pathname.match(/\/(?:medialist\/play\/ml|list\/ml)(\d+)/i);
+  if (mlMatch || /^\/medialist\/play\//i.test(pathname)) {
+    const fid = Number(mlMatch?.[1] || params.get('fid') || params.get('oid') || 0);
+    return { kind: 'medialist', host, mediaId: fid };
+  }
+
+  const cheeseMatch = pathname.match(/\/cheese\/play\/(ep|ss)(\d+)/i);
+  if (cheeseMatch) {
+    return {
+      kind: 'cheese',
+      host,
+      epId: cheeseMatch[1].toLowerCase() === 'ep' ? Number(cheeseMatch[2]) : 0,
+      seasonId: cheeseMatch[1].toLowerCase() === 'ss' ? Number(cheeseMatch[2]) : 0,
+    };
+  }
+
+  return { kind: 'other', host };
+}
+
+/**
+ * 按需拉取收藏夹（medialist / favlist）全部条目（S1 零抛错、R3 温和节拍、最多 40 页上限）
+ * @param {number | string} mediaId
+ * @param {((msg: string) => void) | null} [onStatus]
+ * @param {Record<string, any>} [opts]
+ */
+async function fetchFavList(mediaId, onStatus = null, opts = {}) {
+  /** @type {any[] & { partial?: boolean, expected?: number, bucketKey?: string, sourceLabel?: string, notice?: string }} */
+  const out = [];
+  const fid = Number(mediaId || 0);
+  if (!fid) {
+    out.notice = '未识别到收藏夹 ID（fid），请先选中目标收藏夹';
+    return out;
+  }
+
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const signal = opts.signal || null;
+  const isCancelled = opts.isCancelled || (() => false);
+  const waitFn = opts.sleepFn || ((ms) => cancellableSleep(ms, { isCancelled, signal }));
+  const pageSize = 20;
+  const seen = new Set();
+  let page = 1;
+  let declaredTotal = 0;
+  let partial = false;
+  let favTitle = `收藏夹 ${fid}`;
+
+  for (;;) {
+    if (isCancelled() || signal?.aborted) {
+      if (out.length) partial = true;
+      break;
+    }
+
+    let parsed;
+    try {
+      const url = `${FAV_LIST_API}?media_id=${fid}&pn=${page}&ps=${pageSize}&keyword=${encodeURIComponent(opts.keyword || '')}&order=mtime&type=0&tid=0&platform=web`;
+      const resp = await fetchFn(url, { ...FETCH_CRED_OPTS, signal });
+      parsed = await readJsonResponseSafe(resp);
+    } catch {
+      partial = true;
+      break;
+    }
+
+    if (!parsed?.ok || parsed.json?.code !== ERROR_CODES.OK) {
+      if (out.length === 0) {
+        out.notice = parsed?.json?.message || '未获取到公开收藏夹内容（若为私密收藏夹请确认浏览器登录态）';
+      }
+      partial = true;
+      break;
+    }
+
+    const data = parsed.json.data || {};
+    if (data.info?.title) favTitle = String(data.info.title);
+    if (data.info?.media_count) declaredTotal = Number(data.info.media_count) || declaredTotal;
+    const medias = Array.isArray(data.medias) ? data.medias : [];
+    if (!medias.length) break;
+
+    let added = 0;
+    for (const m of medias) {
+      const bvid = String(m?.bvid || m?.bv_id || '');
+      if (!bvid || seen.has(bvid)) continue;
+      seen.add(bvid);
+      out.push({
+        aid: Number(m.id || m.aid || 0),
+        bvid,
+        cid: 0,
+        chk: 1, // S11：交由批量主循环按需展开全分P
+        title: String(m.title || bvid).slice(0, 120),
+        up: String(m.upper?.name || ''),
+      });
+      added++;
+    }
+
+    onStatus?.(`已读取收藏夹 ${out.length}/${declaredTotal || out.length} 个…`);
+    if (!data.has_more || !added) break;
+    if (page >= 40) {
+      if (declaredTotal > out.length) partial = true;
+      break;
+    }
+    page++;
+    await waitFn(2500 + Math.floor(Math.random() * 1000));
+  }
+
+  out.partial = partial;
+  out.expected = declaredTotal || out.length;
+  out.bucketKey = `fav-${fid}`;
+  out.sourceLabel = `收藏夹：${favTitle}（${out.length} 个）`;
+  return out;
+}
+
+/**
+ * 按需拉取「稍后再看」队列（S1 零抛错，S4 显式边界：仅用户主动在稍后再看页触发，零静态登录阻断）
+ * @param {((msg: string) => void) | null} [onStatus]
+ * @param {Record<string, any>} [opts]
+ */
+async function fetchWatchLaterList(onStatus = null, opts = {}) {
+  /** @type {any[] & { partial?: boolean, expected?: number, bucketKey?: string, sourceLabel?: string, notice?: string }} */
+  const out = [];
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const signal = opts.signal || null;
+
+  try {
+    onStatus?.('正在获取稍后再看列表…');
+    const resp = await fetchFn(TOVIEW_API, { ...FETCH_CRED_OPTS, signal });
+    const parsed = await readJsonResponseSafe(resp);
+    if (!parsed?.ok || parsed.json?.code !== ERROR_CODES.OK) {
+      out.notice = parsed?.json?.message || '当前未读取到稍后再看队列（请在已登录 B 站会话中重试）';
+      out.partial = true;
+      return out;
+    }
+
+    const list = Array.isArray(parsed.json.data?.list) ? parsed.json.data.list : [];
+    const seen = new Set();
+    for (const item of list) {
+      const bvid = String(item?.bvid || '');
+      if (!bvid || seen.has(bvid)) continue;
+      seen.add(bvid);
+      const pages = Array.isArray(item.pages) ? item.pages : [];
+      if (pages.length > 1) {
+        for (const p of pages) {
+          out.push({
+            aid: Number(item.aid || 0),
+            bvid,
+            cid: Number(p.cid || 0),
+            page: Number(p.page || 1),
+            part: String(p.part || ''),
+            title: `${item.title || bvid}_P${p.page || 1}_${p.part || ''}`.slice(0, 120),
+            up: String(item.owner?.name || ''),
+          });
+        }
+      } else {
+        out.push({
+          aid: Number(item.aid || 0),
+          bvid,
+          cid: Number(item.cid || pages[0]?.cid || 0),
+          chk: item.cid ? 0 : 1,
+          title: String(item.title || bvid).slice(0, 120),
+          up: String(item.owner?.name || ''),
+        });
+      }
+    }
+    out.expected = Number(parsed.json.data?.count || out.length);
+    out.partial = false;
+    out.bucketKey = 'toview';
+    out.sourceLabel = `稍后再看（${out.length} 个）`;
+    return out;
+  } catch {
+    out.notice = '获取稍后再看列表失败，请稍候重试';
+    out.partial = true;
+    return out;
+  }
+}
+
+/**
+ * 按需拉取 B 站课堂（cheese）课程分集（S1 零抛错、S11 逐集展开）
+ * @param {{ seasonId?: number, epId?: number }} ref
+ * @param {((msg: string) => void) | null} [onStatus]
+ * @param {Record<string, any>} [opts]
+ */
+async function fetchCheeseSeason(ref = {}, onStatus = null, opts = {}) {
+  /** @type {any[] & { partial?: boolean, expected?: number, bucketKey?: string, sourceLabel?: string, seasonId?: number, isCheese?: boolean, notice?: string }} */
+  const out = [];
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const signal = opts.signal || null;
+  const q = ref.epId ? `ep_id=${Number(ref.epId)}` : ref.seasonId ? `season_id=${Number(ref.seasonId)}` : '';
+  if (!q) {
+    out.notice = '未识别到课堂课程 ID';
+    return out;
+  }
+
+  try {
+    onStatus?.('正在解析课堂课程章节…');
+    const resp = await fetchFn(`${CHEESE_SEASON_API}?${q}`, { ...FETCH_CRED_OPTS, signal });
+    const parsed = await readJsonResponseSafe(resp);
+    if (!parsed?.ok || parsed.json?.code !== ERROR_CODES.OK) {
+      out.notice = parsed?.json?.message || '未能读取课堂课程列表';
+      out.partial = true;
+      return out;
+    }
+    const data = parsed.json.data || {};
+    const seasonTitle = String(data.title || '课堂课程');
+    const seasonId = Number(data.season_id || ref.seasonId || 0);
+    const eps = Array.isArray(data.episodes) ? data.episodes : [];
+    const seen = new Set();
+    for (const ep of eps) {
+      const epId = Number(ep?.id || 0);
+      const cid = Number(ep?.cid || 0);
+      const key = `${epId}:${cid}`;
+      if (!epId || seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        isCheese: true,
+        ep_id: epId,
+        aid: Number(ep.aid || 0),
+        bvid: '',
+        cid,
+        title: `${seasonTitle}_${ep.title || `第${ep.index || out.length + 1}节`}`.slice(0, 120),
+        up: String(data.up_info?.uname || '课堂'),
+        isVip: ep.status === 1 ? false : Number(ep.episode_status || 0) !== 1,
+        seasonId,
+      });
+    }
+    out.seasonId = seasonId;
+    out.isCheese = true;
+    out.expected = out.length;
+    out.partial = false;
+    out.bucketKey = `ch-${seasonId || ref.epId}`;
+    out.sourceLabel = `课堂：${seasonTitle}（${out.length} 节）`;
+    return out;
+  } catch {
+    out.notice = '获取课堂章节列表失败，请稍候重试';
+    out.partial = true;
+    return out;
+  }
+}
+
+/** 请求课堂（cheese）播放流地址（复用统一 readJsonResponseSafe 与 parsePlayurlResponse） */
+async function fetchCheesePlayurl(aid, epId, cid, qn = 120, opts = {}) {
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const url = `${CHEESE_PLAYURL_API}?avid=${aid || ''}&ep_id=${epId || ''}&cid=${cid || ''}&qn=${qn}&fnver=0&fnval=4048&fourk=1`;
+  const resp = await fetchFn(url, { ...FETCH_CRED_OPTS, signal: opts.signal });
+  const parsedBody = await readJsonResponseSafe(resp);
+  if (!parsedBody.ok) {
+    return {
+      code: parsedBody.code,
+      riskSignal: !!parsedBody.riskSignal,
+      httpStatus: parsedBody.httpStatus || 0,
+      message: parsedBody.message,
+    };
+  }
+  const json = parsedBody.json;
+  if (!json || json.code !== ERROR_CODES.OK) {
+    return parsePlayurlResponse(
+      { code: json?.code ?? ERROR_CODES.INVALID_RESPONSE, message: json?.message || '获取课堂播放地址失败' },
+      null,
+      qn,
+      opts
+    );
+  }
+  return parsePlayurlResponse(null, json.data, qn, opts);
+}
+
+exports.FAV_LIST_API = FAV_LIST_API;
+exports.TOVIEW_API = TOVIEW_API;
+exports.CHEESE_SEASON_API = CHEESE_SEASON_API;
+exports.CHEESE_PLAYURL_API = CHEESE_PLAYURL_API;
+exports.detectBilibiliRoute = detectBilibiliRoute;
+exports.fetchFavList = fetchFavList;
+exports.fetchWatchLaterList = fetchWatchLaterList;
+exports.fetchCheeseSeason = fetchCheeseSeason;
+exports.fetchCheesePlayurl = fetchCheesePlayurl;
+});
+
+// --- module: state/preferences.js ---
+__define("state/preferences.js", (exports, __require, module) => {
+// 统一偏好设置读取与写入（全部安全包裹 try/catch，支持 Bridge 同步）
+
+const { STORAGE_KEYS } = __require("shared/constants.js");
+const { DEFAULT_FILENAME_TEMPLATE } = __require("shared/filename.js");
+const { getLS, setLS } = __require("shared/storage.js");
+
+const DEFAULT_PREFS = {
+  downloadMode: 'advanced', // 'advanced' | 'normal'
+  mergeMode: 'on',          // 'on' | 'off'
+  panelShow: 'show',        // 'show' | 'hide'
+  batchQn: '',              // '' (跟随播放器) | '16'..'127'
+  batchDelay: 3,            // 1 | 3 | 6 | 12 | 18
+  prefCodec: 'auto',        // 'auto' | 'avc' | 'hevc' | 'av1'
+  prefAudio: 'best',        // 'best' | 'aac' | 'flac' | 'dolby'
+  theme: 'auto',            // 'auto' | 'light' | 'dark'
+  filenameTemplate: DEFAULT_FILENAME_TEMPLATE,
+};
+
+const listeners = new Set();
+
+function onPrefsChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function emitChange(patch) {
+  for (const fn of listeners) {
+    try { fn(patch); } catch {}
+  }
+}
+
+function isAdvancedMode() {
+  return getLS(STORAGE_KEYS.DOWNLOAD_MODE, 'advanced') !== 'normal';
+}
+
+function isMergeEnabled() {
+  return getLS(STORAGE_KEYS.MERGE_MODE, 'on') !== 'off';
+}
+
+function isPanelHidden() {
+  return getLS(STORAGE_KEYS.PANEL_SHOW, 'show') === 'hide';
+}
+
+function getBatchQn() {
+  return getLS(STORAGE_KEYS.BATCH_QN, '') || '';
+}
+
+function getBatchDelay() {
+  const n = Number(getLS(STORAGE_KEYS.BATCH_DELAY, '3'));
+  return Number.isFinite(n) && n > 0 ? n : 3;
+}
+
+function getPrefCodec() {
+  const v = getLS(STORAGE_KEYS.PREF_CODEC, 'auto');
+  return ['auto', 'avc', 'hevc', 'av1'].includes(v) ? v : 'auto';
+}
+
+function getPrefAudio() {
+  const v = getLS(STORAGE_KEYS.PREF_AUDIO, 'best');
+  return ['best', 'aac', 'flac', 'dolby'].includes(v) ? v : 'best';
+}
+
+function getTheme() {
+  const v = getLS(STORAGE_KEYS.PREF_THEME, 'auto');
+  return ['auto', 'light', 'dark'].includes(v) ? v : 'auto';
+}
+
+function getFilenameTemplate() {
+  return getLS(STORAGE_KEYS.PREF_TEMPLATE, DEFAULT_FILENAME_TEMPLATE) || DEFAULT_FILENAME_TEMPLATE;
+}
+
+function readAllPrefs() {
+  return {
+    downloadMode: isAdvancedMode() ? 'advanced' : 'normal',
+    mergeMode: isMergeEnabled() ? 'on' : 'off',
+    panelShow: isPanelHidden() ? 'hide' : 'show',
+    batchQn: getBatchQn(),
+    batchDelay: getBatchDelay(),
+    prefCodec: getPrefCodec(),
+    prefAudio: getPrefAudio(),
+    theme: getTheme(),
+    filenameTemplate: getFilenameTemplate(),
+  };
+}
+
+function writePrefs(patch, { silent = false } = {}) {
+  if (!patch || typeof patch !== 'object') return;
+  if (patch.downloadMode != null) setLS(STORAGE_KEYS.DOWNLOAD_MODE, patch.downloadMode === 'normal' ? 'normal' : 'advanced');
+  if (patch.mergeMode != null) setLS(STORAGE_KEYS.MERGE_MODE, patch.mergeMode === 'off' ? 'off' : 'on');
+  if (patch.panelShow != null) setLS(STORAGE_KEYS.PANEL_SHOW, patch.panelShow === 'hide' ? 'hide' : 'show');
+  if (patch.batchQn != null) setLS(STORAGE_KEYS.BATCH_QN, String(patch.batchQn));
+  if (patch.batchDelay != null) {
+    const n = Number(patch.batchDelay);
+    if (Number.isFinite(n) && n > 0) setLS(STORAGE_KEYS.BATCH_DELAY, String(n));
+  }
+  if (patch.prefCodec != null) setLS(STORAGE_KEYS.PREF_CODEC, String(patch.prefCodec));
+  if (patch.prefAudio != null) setLS(STORAGE_KEYS.PREF_AUDIO, String(patch.prefAudio));
+  if (patch.theme != null) setLS(STORAGE_KEYS.PREF_THEME, String(patch.theme));
+  if (patch.filenameTemplate != null) setLS(STORAGE_KEYS.PREF_TEMPLATE, String(patch.filenameTemplate) || DEFAULT_FILENAME_TEMPLATE);
+  if (!silent) emitChange(patch);
+}
+
+exports.DEFAULT_PREFS = DEFAULT_PREFS;
+exports.onPrefsChange = onPrefsChange;
+exports.isAdvancedMode = isAdvancedMode;
+exports.isMergeEnabled = isMergeEnabled;
+exports.isPanelHidden = isPanelHidden;
+exports.getBatchQn = getBatchQn;
+exports.getBatchDelay = getBatchDelay;
+exports.getPrefCodec = getPrefCodec;
+exports.getPrefAudio = getPrefAudio;
+exports.getTheme = getTheme;
+exports.getFilenameTemplate = getFilenameTemplate;
+exports.readAllPrefs = readAllPrefs;
+exports.writePrefs = writePrefs;
+});
+
+// --- module: api/up-archive.js ---
+__define("api/up-archive.js", (exports, __require, module) => {
+// UP 主全部视频列表拉取器（严格遵循 Spec S1–S6 / S9–S10）
+// - legacy x/space/arc/search，零签名、零登录依赖、零抛错
+// - 无单条目兜底回填
+// - pn1 双败 fast-fail + 15 分钟冷却记忆 + 老缓存 partial 继续
+// - 中途分页最多 4 次递增退避 (14+rt*6)s + 自适应放慢 + 逐页增量缓存 + LRU 8 份上限
+// - 新增：支持 AbortSignal / cancel 中断，40 页拉取期间随时可取消
+
+const { ERROR_CODES, FETCH_CRED_OPTS, LIMITS, STORAGE_KEYS, UP_ARCHIVE_API } = __require("shared/constants.js");
+const { getBatchDelay } = __require("state/preferences.js");
+const { getLSJson, listLSKeys, removeLS, setLSJson } = __require("shared/storage.js");
+const { cancellableSleep } = __require("shared/utils.js");
+
+function writeUpCacheWithLru(key, value) {
+  const isListKey = key.startsWith(STORAGE_KEYS.UPLIST_PREFIX) && !key.startsWith(STORAGE_KEYS.UPLIST_COOL_PREFIX);
+  if (isListKey) {
+    const existingKeys = listLSKeys(STORAGE_KEYS.UPLIST_PREFIX).filter(
+      (k) => !k.startsWith(STORAGE_KEYS.UPLIST_COOL_PREFIX)
+    );
+    const isNewKey = !existingKeys.includes(key);
+    const projected = existingKeys.length + (isNewKey ? 1 : 0);
+    if (projected > LIMITS.UP_LIST_CACHE_MAX) {
+      const sorted = existingKeys
+        .filter((k) => k !== key)
+        .map((k) => [k, Number(getLSJson(k, {})?.ts) || 0])
+        .sort((a, b) => a[1] - b[1]);
+      for (const [dropKey] of sorted.slice(0, projected - LIMITS.UP_LIST_CACHE_MAX)) {
+        removeLS(dropKey);
+      }
+    }
+  }
+  return setLSJson(key, value);
+}
+
+function hydrateCachedList(cached) {
+  /** @type {any} */
+  const list = cached.v.map((item) => ({
+    aid: item[0],
+    bvid: item[1],
+    title: item[2],
+    cid: 0,
+  }));
+  list.partial = true;
+  list.cached = true;
+  list.expected = cached.count || list.length;
+  list.cacheTs = cached.ts || 0;
+  return list;
+}
+
+function createCoolResult(waitSec) {
+  /** @type {any} */
+  const list = [];
+  list.cool = true;
+  list.coolWait = waitSec;
+  list.expected = 0;
+  list.cacheTs = 0;
+  list.partial = false;
+  return list;
+}
+
+/**
+ * 拉取指定 UP 主投稿列表（支持服务端 keyword 筛选与取消信号）
+ * 永不抛错（S1）：所有失败均通过 partial / cached / cool 返回数组元数据。
+ */
+async function fetchUpVideoList(mid, onStatus, keyword = '', opts = {}) {
+  const kw = String(keyword || '').trim();
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const isCancelled = opts.isCancelled || (() => false);
+  const signal = opts.signal || null;
+  const waitFn =
+    opts.sleepFn ||
+    ((ms) => cancellableSleep(ms, { isCancelled, signal }));
+  const delaySec = opts.delaySec != null ? opts.delaySec : getBatchDelay();
+
+  const cacheKey = `${STORAGE_KEYS.UPLIST_PREFIX}${mid}${kw ? '_kw' + kw : ''}`;
+  const coolKey = `${STORAGE_KEYS.UPLIST_COOL_PREFIX}${mid}${kw ? '_kw' + kw : ''}`;
+
+  const baseDelay =
+    delaySec >= 18 ? 8500 : delaySec >= 12 ? 7000 : delaySec >= 6 ? 5500 : 4500;
+
+  // 1) 首屏零请求冷却检查（S3）
+  const coolTs = Number(getLSJson(coolKey, 0) || 0);
+  if (coolTs && Date.now() - coolTs < LIMITS.UP_COOL_MS) {
+    const waitSec = Math.ceil((LIMITS.UP_COOL_MS - (Date.now() - coolTs)) / 1000);
+    const cached = getLSJson(cacheKey, null);
+    if (cached && Array.isArray(cached.v) && cached.v.length) {
+      const list = hydrateCachedList(cached);
+      const hours = Math.max(1, Math.round((Date.now() - cached.ts) / 3_600_000));
+      onStatus?.(` 风控冷却中(剩${Math.floor(waitSec / 60)}分${waitSec % 60}秒)，暂不请求，用${hours}小时前缓存${list.length}个继续…`);
+      return list;
+    }
+    onStatus?.(` 请求过于频繁，冷却中(剩${Math.floor(waitSec / 60)}分${waitSec % 60}秒)，暂不发起请求，稍候再试…`);
+    return createCoolResult(waitSec);
+  }
+
+  // 起步停顿 2–3s
+  await waitFn(2000 + Math.floor(Math.random() * 1000));
+
+  /** @type {any} */
+  const out = [];
+  const seen = new Set();
+  const pageSize = 30;
+  let page = 1;
+  let declaredTotal = Infinity;
+  let partial = false;
+  let retryCount = 0;
+  let extraSlowdown = 0;
+
+  for (;;) {
+    if (isCancelled() || signal?.aborted) {
+      if (out.length) partial = true;
+      break;
+    }
+
+    // 中途逐页冷却复检
+    if (page > 1) {
+      const midCool = Number(getLSJson(coolKey, 0) || 0);
+      if (midCool && Date.now() - midCool < LIMITS.UP_COOL_MS) {
+        partial = true;
+        break;
+      }
+    }
+
+    let json = null;
+    try {
+      const url = `${UP_ARCHIVE_API}?mid=${mid}&pn=${page}&ps=${pageSize}&tid=0&keyword=${encodeURIComponent(kw)}&order=pubdate&jsonp=jsonp`;
+      const resp = await fetchFn(url, { ...FETCH_CRED_OPTS, signal });
+      if (resp?.status === 412) {
+        json = null;
+      } else if (typeof resp?.text === 'function') {
+        const rawText = await resp.text();
+        json = /^\s*</.test(rawText) ? null : JSON.parse(rawText);
+      } else {
+        json = await resp.json();
+      }
+    } catch {
+      if (isCancelled() || signal?.aborted) {
+        if (out.length) partial = true;
+        break;
+      }
+      json = null;
+    }
+
+    if (!json || json.code !== ERROR_CODES.OK) {
+      const code = json?.code;
+      // -799 限流或网络异常
+      if (code === -799 || !json) {
+        // pn1 双败 fast-fail（S3）
+        if (!out.length && page === 1) {
+          if (retryCount < 1) {
+            retryCount++;
+            onStatus?.(' 请求受限，休息约12秒后重试…');
+            await waitFn(10000 + Math.floor(Math.random() * 3000));
+            continue;
+          }
+          writeUpCacheWithLru(coolKey, Date.now());
+          const cached = getLSJson(cacheKey, null);
+          if (cached && Array.isArray(cached.v) && cached.v.length) {
+            const list = hydrateCachedList(cached);
+            onStatus?.(` 实时列表被拦截，改用缓存${list.length}个继续…`);
+            return list;
+          }
+          onStatus?.(' 请求过于频繁，已进入15分钟冷却(期间不再请求)，稍候再试…');
+          return createCoolResult(900);
+        }
+
+        // 中途分页加长递增退避最多 4 次 + 自适应放慢
+        extraSlowdown = Math.min(6000, extraSlowdown + 2000);
+        if (retryCount < 4) {
+          retryCount++;
+          const sec = 14 + retryCount * 6;
+          onStatus?.(` 请求受限，休息${sec}秒后继续…(第${retryCount}次，已自动放慢)`);
+          await waitFn(sec * 1000 + Math.floor(Math.random() * 3000));
+          continue;
+        }
+        writeUpCacheWithLru(coolKey, Date.now());
+        partial = true;
+        if (out.length) {
+          onStatus?.(` 已抓${out.length}/${declaredTotal}个后持续受限，进入15分钟冷却(增量已缓存)，稍候可再试…`);
+        }
+        break;
+      }
+
+      // 其他非 0 错误码（如 -352）：零重试直接降级 partial
+      partial = true;
+      break;
+    }
+
+    retryCount = 0;
+    const vlist = json.data?.list?.vlist || [];
+    if (!vlist.length) break;
+
+    let added = 0;
+    for (const item of vlist) {
+      if (item && item.bvid && !seen.has(item.bvid)) {
+        seen.add(item.bvid);
+        out.push({ aid: item.aid, bvid: item.bvid, title: item.title, cid: 0 });
+        added++;
+      }
+    }
+
+    declaredTotal = json.data?.page?.count || json.data?.page?.total || out.length;
+    writeUpCacheWithLru(cacheKey, {
+      ts: Date.now(),
+      count: declaredTotal,
+      v: out.map((it) => [it.aid, it.bvid, it.title]),
+    });
+
+    onStatus?.(` 已获取${out.length}/${declaredTotal}个…`);
+    if (out.length >= declaredTotal) break;
+    if (page >= 40) {
+      if (declaredTotal > out.length) partial = true;
+      break;
+    }
+    if (!added) {
+      if (declaredTotal !== Infinity && out.length < declaredTotal) partial = true;
+      break;
+    }
+
+    page++;
+    await waitFn(baseDelay + extraSlowdown + Math.floor(Math.random() * 1500));
+  }
+
+  if (!partial) removeLS(coolKey);
+  out.expected = declaredTotal === Infinity ? out.length : declaredTotal;
+  out.cacheTs = Date.now();
+  out.partial = partial;
+  return out;
+}
+
+/** 清除所有 UP 列表缓存与冷却标记（供 Popup / 设置页维护使用） */
+function clearUpListCaches() {
+  const keys = listLSKeys(STORAGE_KEYS.UPLIST_PREFIX);
+  let removed = 0;
+  for (const k of keys) {
+    if (removeLS(k)) removed++;
+  }
+  return removed;
+}
+
+exports.fetchUpVideoList = fetchUpVideoList;
+exports.clearUpListCaches = clearUpListCaches;
+});
+
+// --- module: bridge/page-bridge.js ---
+__define("bridge/page-bridge.js", (exports, __require, module) => {
+// Isolated World 安全通信桥与状态代理
+// 零信任 MV3 架构：
+// - 97%+ 业务逻辑直接运行在 MV3 Isolated World，直连 chrome.storage.local 与 chrome.runtime.onMessage
+// - 彻底废除 DOM 属性传递随机串与 window.postMessage 业务通信面
+// - 通过一次性 MessageChannel/MessagePort 与 <= 3.5 KB 的 MAIN 只读状态适配层建立私有信道
+
+const { BRIDGE_CHANNEL, HOST_ID, ADAPTER_SCRIPT_ID, PORT_INIT_CHANNEL } = __require("shared/constants.js");
+const { getExtensionApi, getRuntimeUrl } = __require("shared/webext-compat.js");
+const { detectBilibiliRoute } = __require("api/route-adapters.js");
+const { onPrefsChange, readAllPrefs, writePrefs } = __require("state/preferences.js");
+const { batchState } = __require("state/batch-store.js");
+const { runtime } = __require("state/runtime-store.js");
+const { exportHistoryJson, listHistory, setHistorySyncHook } = __require("persistence/history-store.js");
+const { clearUpListCaches } = __require("api/up-archive.js");
+
+const STORAGE_PREFS_KEY = 'bh_prefs_v31';
+const STORAGE_HISTORY_KEY = 'bh_history_summary_v31';
+
+const PREF_ALLOWED_KEYS = new Set([
+  'downloadMode',
+  'mergeMode',
+  'panelShow',
+  'batchQn',
+  'batchDelay',
+  'prefCodec',
+  'prefAudio',
+  'theme',
+  'filenameTemplate',
+]);
+
+/** @type {MessagePort | null} */
+let adapterPort = null;
+/** @type {MessagePort | null} */
+let adapterPeerPort = null;
+let initialized = false;
+let stateReqSeq = 1;
+/** @type {Map<string, { resolve: (v: any) => void, timer: any }>} */
+const pendingStateReqs = new Map();
+/** @type {any} */
+let latestAdapterSnapshot = null;
+
+/** @type {Record<string, any>} */
+let handlers = {
+  onPrefsSync: null,
+  onTogglePanel: null,
+  onBatchPause: null,
+  onBatchCancel: null,
+  onRouteChange: null,
+  onPlayurlCapture: null,
+  getStatusSnapshot: null,
+};
+
+function sanitizePrefsPatch(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  /** @type {Record<string, any>} */
+  const clean = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!PREF_ALLOWED_KEYS.has(k)) continue;
+    if (k === 'batchDelay') {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 1 && n <= 60) clean[k] = n;
+    } else if (typeof v === 'string' && v.length <= 200) {
+      clean[k] = v;
+    }
+  }
+  return Object.keys(clean).length ? clean : null;
+}
+
+function getLatestAdapterSnapshot() {
+  return latestAdapterSnapshot;
+}
+
+/** 通过私有 MessagePort 向 MAIN 世界极简适配层请求只读页面状态快照 */
+function requestMainPageState(timeoutMs = 1500) {
+  if (!adapterPort) {
+    return Promise.resolve(latestAdapterSnapshot);
+  }
+  return new Promise((resolve) => {
+    const reqId = `st_${stateReqSeq++}`;
+    const timer = setTimeout(() => {
+      pendingStateReqs.delete(reqId);
+      resolve(latestAdapterSnapshot);
+    }, timeoutMs);
+    /** @type {any} */ (timer)?.unref?.();
+    pendingStateReqs.set(reqId, { resolve, timer });
+    try {
+      adapterPort?.postMessage({ type: 'GET_STATE', reqId });
+    } catch {
+      clearTimeout(timer);
+      pendingStateReqs.delete(reqId);
+      resolve(latestAdapterSnapshot);
+    }
+  });
+}
+
+function attachMainAdapter() {
+  if (typeof document === 'undefined' || typeof MessageChannel !== 'function') return false;
+  if (adapterPort) return true;
+
+  const mc = new MessageChannel();
+  /** @type {any} */ (mc.port1)?.unref?.();
+  /** @type {any} */ (mc.port2)?.unref?.();
+  adapterPort = mc.port1;
+  adapterPeerPort = mc.port2;
+  adapterPort.onmessage = (ev) => {
+    const data = ev.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'ADAPTER_READY' && data.snapshot) {
+      latestAdapterSnapshot = data.snapshot;
+      return;
+    }
+    if (data.type === 'STATE_REPLY') {
+      if (data.snapshot) latestAdapterSnapshot = data.snapshot;
+      const pending = data.reqId ? pendingStateReqs.get(data.reqId) : null;
+      if (pending) {
+        pendingStateReqs.delete(data.reqId);
+        clearTimeout(pending.timer);
+        pending.resolve(data.snapshot || latestAdapterSnapshot);
+      }
+      return;
+    }
+    if (data.type === 'ROUTE_CHANGE' && typeof data.href === 'string') {
+      try { handlers.onRouteChange?.(data.href); } catch {}
+      return;
+    }
+    if (data.type === 'PLAYURL_CAPTURE' && data.payload) {
+      try { handlers.onPlayurlCapture?.(data.payload); } catch {}
+    }
+  };
+
+  const transferPort = () => {
+    const origin = globalThis.window?.location?.origin;
+    if (!origin || origin === 'null') return;
+    try {
+      window.postMessage({ channel: PORT_INIT_CHANNEL }, origin, [mc.port2]);
+    } catch {}
+  };
+
+  const existing = document.getElementById(ADAPTER_SCRIPT_ID);
+  if (existing) {
+    transferPort();
+    return true;
+  }
+
+  const adapterUrl = getRuntimeUrl('bilibili-helper-page-adapter.js');
+  if (!adapterUrl) return false;
+
+  const script = document.createElement('script');
+  script.id = ADAPTER_SCRIPT_ID;
+  script.src = adapterUrl;
+  script.async = false;
+  script.addEventListener('load', () => transferPort(), { once: true });
+  (document.head || document.documentElement).appendChild(script);
+  return true;
+}
+
+function buildDefaultStatusSnapshot() {
+  const meta = runtime.currentVideoMeta || {};
+  const hist = listHistory();
+  const route = detectBilibiliRoute();
+  const isSupportedRoute = route.kind !== 'other';
+  const panelMounted = !!runtime.shadowRoot || !!globalThis.document?.getElementById?.(HOST_ID);
+  return {
+    onBilibili: true,
+    isMediaPage: isSupportedRoute,
+    routeKind: route.kind,
+    panelMounted,
+    url: globalThis.window?.location?.href || '',
+    title: meta.title || globalThis.document?.title || '',
+    bvid: meta.bvid || '',
+    quality: runtime.currentParsed?.qualityDescription || '',
+    panelVisible: readAllPrefs().panelShow !== 'hide',
+    batch: {
+      phase: batchState.phase,
+      running: batchState.running,
+      paused: batchState.paused,
+      currentIndex: batchState.currentIndex,
+      totalCount: batchState.totalCount,
+      okCount: batchState.okCount,
+      skipCount: batchState.skipCount,
+      failCount: batchState.failCount,
+      riskState: batchState.riskState,
+      lastStatus: batchState.lastStatus,
+    },
+    historyCount: hist.length,
+    recentHistory: hist.slice(0, 20),
+  };
+}
+
+function readExtStorageLocal(keys, onResult) {
+  const api = getExtensionApi();
+  if (!api?.storage?.local?.get) return;
+  let handled = false;
+  const finish = (res) => {
+    if (handled) return;
+    handled = true;
+    onResult(res || {});
+  };
+  try {
+    const ret = api.storage.local.get(keys, finish);
+    if (ret && typeof ret.then === 'function') ret.then(finish, () => {});
+  } catch {
+    try {
+      const ret = api.storage.local.get(keys);
+      if (ret && typeof ret.then === 'function') ret.then(finish, () => {});
+    } catch {}
+  }
+}
+
+function writeExtStorageLocal(items) {
+  const api = getExtensionApi();
+  if (!api?.storage?.local?.set) return;
+  try {
+    const ret = api.storage.local.set(items);
+    if (ret && typeof ret.catch === 'function') ret.catch(() => {});
+  } catch {}
+}
+
+function savePrefsToChromeStorage(prefsObj) {
+  const clean = sanitizePrefsPatch(prefsObj);
+  if (!clean) return;
+  readExtStorageLocal([STORAGE_PREFS_KEY], (res) => {
+    const prev = sanitizePrefsPatch(res?.[STORAGE_PREFS_KEY]) || {};
+    const merged = { ...prev, ...clean };
+    writeExtStorageLocal({ [STORAGE_PREFS_KEY]: merged });
+  });
+}
+
+function saveHistorySummaryToChromeStorage(items) {
+  if (!getExtensionApi()?.storage?.local || !Array.isArray(items)) return;
+  const trimmed = {
+    total: items.length,
+    updatedAt: Date.now(),
+    recent: items
+      .filter((it) => it && typeof it === 'object')
+      .slice(0, 30)
+      .map((it) => ({
+        id: String(it.id || ''),
+        bvid: String(it.bvid || ''),
+        title: String(it.title || '').slice(0, 120),
+        qn: String(it.qn || '').slice(0, 32),
+        size: Number(it.size) || 0,
+        ts: Number(it.ts) || 0,
+        url: typeof it.url === 'string' && it.url.startsWith('https://www.bilibili.com/') ? it.url : '',
+      })),
+  };
+  writeExtStorageLocal({ [STORAGE_HISTORY_KEY]: trimmed });
+}
+
+/** 处理来自 Popup 的扩展内消息（纯函数抽取，便于单元测试） */
+function handleExtensionCommand(msg) {
+  if (!msg || typeof msg !== 'object' || msg.channel !== BRIDGE_CHANNEL) {
+    return null;
+  }
+  switch (msg.type) {
+    case 'CMD_GET_STATUS':
+      return {
+        ok: true,
+        data: handlers.getStatusSnapshot ? handlers.getStatusSnapshot() : buildDefaultStatusSnapshot(),
+      };
+    case 'CMD_TOGGLE_PANEL': {
+      const nextShow = handlers.onTogglePanel ? handlers.onTogglePanel() : undefined;
+      return { ok: true, data: { ok: true, panelVisible: nextShow } };
+    }
+    case 'CMD_BATCH_PAUSE': {
+      const paused = handlers.onBatchPause ? handlers.onBatchPause() : false;
+      return { ok: true, data: { ok: true, paused, batch: buildDefaultStatusSnapshot().batch } };
+    }
+    case 'CMD_BATCH_CANCEL': {
+      handlers.onBatchCancel?.();
+      return { ok: true, data: { ok: true, batch: buildDefaultStatusSnapshot().batch } };
+    }
+    case 'CMD_CLEAR_UP_CACHE': {
+      const removed = clearUpListCaches();
+      return { ok: true, data: { ok: true, removed } };
+    }
+    case 'CMD_EXPORT_HISTORY':
+      return { ok: true, data: { ok: true, json: exportHistoryJson() } };
+    default:
+      return { ok: false, error: 'unsupported command' };
+  }
+}
+
+function setBridgeHandlers(callbacks = {}) {
+  handlers = { ...handlers, ...callbacks };
+}
+
+/** 初始化 Isolated World 桥接器：直连 chrome.storage.local / chrome.runtime 并建立私有 MessagePort */
+function initPageBridge(callbacks = {}) {
+  handlers = { ...handlers, ...callbacks };
+  if (initialized) {
+    return { portReady: !!adapterPort, baseUrl: runtime.extBaseUrl || '' };
+  }
+  initialized = true;
+
+  const extApi = getExtensionApi();
+  try {
+    const baseUrl = getRuntimeUrl('');
+    if (baseUrl) {
+      runtime.extBaseUrl = baseUrl;
+    }
+  } catch {}
+
+  // 从扩展 storage.local 恢复持久化偏好（兼容 Chrome / Edge / Firefox）
+  readExtStorageLocal([STORAGE_PREFS_KEY], (res) => {
+    const clean = sanitizePrefsPatch(res?.[STORAGE_PREFS_KEY]);
+    if (clean) {
+      writePrefs(clean, { silent: true });
+      try { handlers.onPrefsSync?.(readAllPrefs()); } catch {}
+    }
+  });
+
+  // 本地偏好变更直写 storage.local
+  onPrefsChange(() => {
+    savePrefsToChromeStorage(readAllPrefs());
+  });
+
+  // 历史记录变更直写摘要到 storage.local
+  setHistorySyncHook((items) => {
+    saveHistorySummaryToChromeStorage(items);
+  });
+
+  // 监听来自 Popup 或其他标签页的 storage.local 偏好更新
+  try {
+    if (extApi?.storage?.onChanged) {
+      extApi.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName !== 'local') return;
+        const clean = sanitizePrefsPatch(changes[STORAGE_PREFS_KEY]?.newValue);
+        if (clean) {
+          writePrefs(clean, { silent: true });
+          try { handlers.onPrefsSync?.(readAllPrefs()); } catch {}
+        }
+      });
+    }
+  } catch {}
+
+  // 直连 runtime.onMessage 响应 Popup 指令（零 window.postMessage 中转）
+  try {
+    if (extApi?.runtime?.onMessage) {
+      extApi.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+        const reply = handleExtensionCommand(msg);
+        if (!reply) return false;
+        sendResponse(reply);
+        return false;
+      });
+    }
+  } catch {}
+
+  // 建立私有 MessageChannel/MessagePort 连接至 <= 3.5 KB MAIN 只读适配层
+  attachMainAdapter();
+
+  const initialHist = listHistory();
+  if (initialHist.length > 0) {
+    saveHistorySummaryToChromeStorage(initialHist);
+  }
+
+  return { portReady: !!adapterPort, baseUrl: runtime.extBaseUrl || '' };
+}
+
+/** 仅测试用复位桥接状态 */
+function _resetBridgeForTests() {
+  initialized = false;
+  if (adapterPort) {
+    try { adapterPort.close(); } catch {}
+  }
+  if (adapterPeerPort) {
+    try { adapterPeerPort.close(); } catch {}
+  }
+  adapterPort = null;
+  adapterPeerPort = null;
+  latestAdapterSnapshot = null;
+  for (const [, p] of pendingStateReqs) clearTimeout(p.timer);
+  pendingStateReqs.clear();
+}
+
+exports.STORAGE_PREFS_KEY = STORAGE_PREFS_KEY;
+exports.STORAGE_HISTORY_KEY = STORAGE_HISTORY_KEY;
+exports.sanitizePrefsPatch = sanitizePrefsPatch;
+exports.getLatestAdapterSnapshot = getLatestAdapterSnapshot;
+exports.requestMainPageState = requestMainPageState;
+exports.buildDefaultStatusSnapshot = buildDefaultStatusSnapshot;
+exports.handleExtensionCommand = handleExtensionCommand;
+exports.setBridgeHandlers = setBridgeHandlers;
+exports.initPageBridge = initPageBridge;
+exports._resetBridgeForTests = _resetBridgeForTests;
+});
+
+// --- module: persistence/queue-checkpoint.js ---
+__define("persistence/queue-checkpoint.js", (exports, __require, module) => {
+// IndexedDB 批量队列持久化检查点（支持页面刷新/重启后一键零丢集、零重复恢复）
+
+const { idbRead, idbWrite } = __require("shared/storage.js");
+
+const CHECKPOINT_IDB_KEY = 'bh_queue_checkpoint_v35';
+const CHECKPOINT_TTL_MS = 7 * 24 * 3600 * 1000;
+
+/** @type {any} */
+let memFallbackCheckpoint = null;
+
+function sanitizeItem(it) {
+  if (!it || typeof it !== 'object') return null;
+  return {
+    aid: Number(it.aid) || 0,
+    bvid: String(it.bvid || ''),
+    cid: Number(it.cid) || 0,
+    ep_id: Number(it.ep_id) || 0,
+    page: Number(it.page) || 1,
+    part: String(it.part || ''),
+    title: String(it.title || '').slice(0, 160),
+    chk: it.chk ? 1 : 0,
+    isBangumi: !!it.isBangumi,
+    isCheese: !!it.isCheese,
+    isVip: !!it.isVip,
+    isPreview: !!it.isPreview,
+    idx: Number(it.idx) || 0,
+  };
+}
+
+/**
+ * 持久化当前活跃批量队列检查点到 IndexedDB
+ * @param {Record<string, any>} data
+ */
+async function saveQueueCheckpoint(data) {
+  if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+    await clearQueueCheckpoint();
+    return false;
+  }
+  const clean = {
+    id: String(data.id || `ckpt_${Date.now().toString(36)}`),
+    bucketKey: String(data.bucketKey || ''),
+    sourceLabel: String(data.sourceLabel || '').slice(0, 120),
+    upName: String(data.upName || '').slice(0, 80),
+    items: data.items.map(sanitizeItem).filter(Boolean),
+    nextIndex: Math.max(0, Number(data.nextIndex) || 0),
+    audioOnly: !!data.audioOnly,
+    includeSidecar: !!data.includeSidecar,
+    qn: data.qn || 0,
+    updatedAt: Date.now(),
+  };
+  if (clean.nextIndex >= clean.items.length) {
+    await clearQueueCheckpoint();
+    return true;
+  }
+  memFallbackCheckpoint = clean;
+  await idbWrite(CHECKPOINT_IDB_KEY, clean);
+  return true;
+}
+
+/** 读取未完成的队列检查点（超过 7 天或已完成则自动作废） */
+async function loadQueueCheckpoint() {
+  const stored = await idbRead(CHECKPOINT_IDB_KEY);
+  const ckpt = stored || memFallbackCheckpoint;
+  if (!ckpt || typeof ckpt !== 'object' || !Array.isArray(ckpt.items)) return null;
+  if (Date.now() - Number(ckpt.updatedAt || 0) > CHECKPOINT_TTL_MS) {
+    await clearQueueCheckpoint();
+    return null;
+  }
+  const nextIndex = Math.max(0, Number(ckpt.nextIndex) || 0);
+  if (nextIndex >= ckpt.items.length) {
+    await clearQueueCheckpoint();
+    return null;
+  }
+  memFallbackCheckpoint = ckpt;
+  return ckpt;
+}
+
+/** 推进检查点下标（每集落盘后调用） */
+async function advanceQueueCheckpoint(nextIndex) {
+  const cur = memFallbackCheckpoint || (await loadQueueCheckpoint());
+  if (!cur) return false;
+  cur.nextIndex = Math.max(0, Number(nextIndex) || 0);
+  cur.updatedAt = Date.now();
+  if (cur.nextIndex >= cur.items.length) {
+    await clearQueueCheckpoint();
+    return true;
+  }
+  memFallbackCheckpoint = cur;
+  await idbWrite(CHECKPOINT_IDB_KEY, cur);
+  return true;
+}
+
+/** 清除当前队列检查点（正常完成或用户主动取消/丢弃时调用） */
+async function clearQueueCheckpoint() {
+  memFallbackCheckpoint = null;
+  await idbWrite(CHECKPOINT_IDB_KEY, null);
+  return true;
+}
+
+exports.saveQueueCheckpoint = saveQueueCheckpoint;
+exports.loadQueueCheckpoint = loadQueueCheckpoint;
+exports.advanceQueueCheckpoint = advanceQueueCheckpoint;
+exports.clearQueueCheckpoint = clearQueueCheckpoint;
+});
+
+// --- module: persistence/tab-lock.js ---
+__define("persistence/tab-lock.js", (exports, __require, module) => {
+// 多标签页批量下载互斥锁（优先 Web Locks API，降级 localStorage 心跳租约）
+
+const { STORAGE_KEYS } = __require("shared/constants.js");
+const { getLSJson, removeLS, setLSJson } = __require("shared/storage.js");
+
+const LEASE_TTL_MS = 15_000;
+const HEARTBEAT_MS = 5_000;
+const TAB_ID = `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+/**
+ * 尝试获取全局批量下载锁，防止多个标签页并行批量下载放大频率触发 B 站风控。
+ * 返回 { acquired: boolean, release: () => void }
+ */
+async function acquireBatchLock() {
+  // 1. 优先使用标准 Web Locks API（ifAvailable 非阻塞检测）
+  if (typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function') {
+    return new Promise((resolve) => {
+      let releaseFn = null;
+      const lockPromise = navigator.locks.request(
+        'bilibili-helper-batch-lock',
+        { mode: 'exclusive', ifAvailable: true },
+        (lock) => {
+          if (!lock) {
+            resolve({ acquired: false, release: () => Promise.resolve() });
+            return;
+          }
+          return new Promise((done) => {
+            releaseFn = done;
+            resolve({
+              acquired: true,
+              release: () => {
+                if (releaseFn) {
+                  const fn = releaseFn;
+                  releaseFn = null;
+                  fn();
+                }
+                return lockPromise.catch(() => {});
+              },
+            });
+          });
+        }
+      );
+      lockPromise.catch(() => {
+        resolve(acquireLeaseFallback());
+      });
+    });
+  }
+
+  return acquireLeaseFallback();
+}
+
+let leaseSeq = 1;
+
+function acquireLeaseFallback() {
+  const now = Date.now();
+  const holderId = `${TAB_ID}_${leaseSeq++}`;
+  const current = getLSJson(STORAGE_KEYS.TAB_LOCK, null);
+  if (current && current.holderId && now - Number(current.ts || 0) < LEASE_TTL_MS) {
+    return { acquired: false, release: () => {} };
+  }
+
+  setLSJson(STORAGE_KEYS.TAB_LOCK, { tabId: TAB_ID, holderId, ts: now });
+  const timer = setInterval(() => {
+    const cur = getLSJson(STORAGE_KEYS.TAB_LOCK, null);
+    if (cur?.holderId === holderId) {
+      setLSJson(STORAGE_KEYS.TAB_LOCK, { tabId: TAB_ID, holderId, ts: Date.now() });
+    }
+  }, HEARTBEAT_MS);
+  /** @type {any} */ (timer)?.unref?.();
+
+  return {
+    acquired: true,
+    release: () => {
+      clearInterval(timer);
+      const cur = getLSJson(STORAGE_KEYS.TAB_LOCK, null);
+      if (cur?.holderId === holderId) removeLS(STORAGE_KEYS.TAB_LOCK);
+    },
+  };
+}
+
+exports.acquireBatchLock = acquireBatchLock;
+});
+
+// --- module: api/media-extras.js ---
+__define("api/media-extras.js", (exports, __require, module) => {
+// 按需辅助媒体工具（封面下载、弹幕 XML/ASS、CC 字幕 SRT/VTT/TXT、外部下载命令生成）
+// 严格遵循按需用户点击触发，零页面加载预拉，零风控放大
+
+const { DANMAKU_XML_BASE, ERROR_CODES, FETCH_CRED_OPTS, PLAYER_V2_API } = __require("shared/constants.js");
+const { inferExt, sanitizeFilename } = __require("shared/filename.js");
+const { isHttpUrl, normalizeHttpsUrl } = __require("shared/utils.js");
+
+const DEFAULT_REFERER = 'https://www.bilibili.com/';
+const DEFAULT_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';
+
+/** 触发浏览器保存文本或 Blob 文件 */
+function triggerTextDownload(content, filename, mime = 'text/plain;charset=utf-8') {
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  const revokeTimer = setTimeout(() => {
+    try { URL.revokeObjectURL(url); } catch {}
+  }, 30_000);
+  /** @type {any} */ (revokeTimer)?.unref?.();
+}
+
+/** 按需下载高清封面图（跨域受限时降级新标签页打开） */
+async function downloadCoverImage(rawUrl, title = 'cover', opts = {}) {
+  const url = normalizeHttpsUrl(rawUrl);
+  if (!isHttpUrl(url)) throw new Error('无效的封面地址');
+  const ext = inferExt(url, '.jpg');
+  const filename = `${sanitizeFilename(title, 180)}_封面${ext}`;
+  const fetchFn = opts.fetchFn || globalThis.fetch;
+
+  try {
+    const resp = await fetchFn(url, { referrerPolicy: 'no-referrer' });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const blob = await resp.blob();
+    if (!opts.dryRun) triggerTextDownload(blob, filename, blob.type || 'image/jpeg');
+    return { ok: true, filename, size: blob.size };
+  } catch {
+    if (!opts.dryRun && typeof window !== 'undefined' && typeof window.open === 'function') {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    return { ok: true, fallbackOpened: true, url, filename };
+  }
+}
+
+// ============================================================================
+// 弹幕 XML 拉取与纯前端 XML -> ASS 转换器（1920x1080 防重叠轨道调度）
+// ============================================================================
+
+async function fetchDanmakuXml(cid, opts = {}) {
+  if (!cid) throw new Error('缺少 cid，无法获取弹幕');
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const url = `${DANMAKU_XML_BASE}/${cid}.xml`;
+  const resp = await fetchFn(url, { signal: opts.signal });
+  if (!resp.ok) throw new Error(`弹幕获取失败 (${resp.status})`);
+  return await resp.text();
+}
+
+function decodeXmlEntities(str) {
+  const safeFromCodePoint = (cp) => {
+    if (!Number.isFinite(cp) || cp < 0 || cp > 0x10ffff) return '';
+    try { return String.fromCodePoint(cp); } catch { return ''; }
+  };
+  return String(str || '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => safeFromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => safeFromCodePoint(parseInt(h, 16)))
+    .replace(/&amp;/g, '&');
+}
+
+function formatAssTime(sec) {
+  const totalCs = Math.max(0, Math.round(sec * 100));
+  const cs = totalCs % 100;
+  const totalSec = Math.floor(totalCs / 100);
+  const s = totalSec % 60;
+  const m = Math.floor(totalSec / 60) % 60;
+  const h = Math.floor(totalSec / 3600);
+  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+}
+
+function rgbIntToAssBgr(colorInt) {
+  const c = (Number(colorInt) || 0xffffff) & 0xffffff;
+  const r = (c >> 16) & 0xff;
+  const g = (c >> 8) & 0xff;
+  const b = c & 0xff;
+  const hex = (n) => n.toString(16).toUpperCase().padStart(2, '0');
+  return `&H${hex(b)}${hex(g)}${hex(r)}`;
+}
+
+function escapeAssText(text) {
+  return String(text || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\{/g, '\\{')
+    .replace(/\}/g, '\\}')
+    .replace(/\r?\n/g, '\\N');
+}
+
+/** 解析 B 站弹幕 XML 并生成兼容 PotPlayer / MPV / VLC 的标准 ASS 字幕文件 */
+function convertDanmakuXmlToAss(xmlText, options = {}) {
+  const width = options.width || 1920;
+  const height = options.height || 1080;
+  const fontSize = options.fontSize || 42;
+  const fontName = options.fontName || 'Microsoft YaHei';
+  const alphaHex = (Math.round((1 - (options.opacity ?? 0.85)) * 255) & 0xff)
+    .toString(16)
+    .toUpperCase()
+    .padStart(2, '0');
+  const scrollDuration = options.scrollDuration || 10;
+  const fixedDuration = options.fixedDuration || 4;
+  const lineHeight = Math.round(fontSize * 1.18);
+  const maxRows = Math.max(4, Math.floor((height * 0.82) / lineHeight));
+
+  const items = [];
+  const re = /<d\s+p="([^"]+)">([\s\S]*?)<\/d>/g;
+  let m;
+  while ((m = re.exec(String(xmlText || '')))) {
+    const parts = m[1].split(',');
+    const time = parseFloat(parts[0]);
+    const mode = parseInt(parts[1], 10);
+    const size = parseInt(parts[2], 10) || 25;
+    const color = parseInt(parts[3], 10) || 16777215;
+    const text = decodeXmlEntities(m[2]).trim();
+    if (!Number.isFinite(time) || !text) continue;
+    items.push({ time, mode, size, color, text });
+  }
+  items.sort((a, b) => a.time - b.time);
+
+  // 碰撞防重叠轨道调度表
+  const scrollTrackEnd = new Array(maxRows).fill(0);
+  const topTrackEnd = new Array(maxRows).fill(0);
+  const bottomTrackEnd = new Array(maxRows).fill(0);
+
+  const dialogues = [];
+  for (const dm of items) {
+    const colorTag = dm.color !== 16777215 ? `\\c${rgbIntToAssBgr(dm.color)}` : '';
+    const estWidth = Math.max(fontSize, Math.round(dm.text.length * fontSize * 0.72));
+    const escaped = escapeAssText(dm.text);
+
+    if (dm.mode === 5) {
+      // 顶部固定弹幕
+      let row = topTrackEnd.findIndex((t) => t <= dm.time);
+      if (row < 0) row = 0;
+      topTrackEnd[row] = dm.time + fixedDuration;
+      const y = row * lineHeight + fontSize;
+      dialogues.push(
+        `Dialogue: 1,${formatAssTime(dm.time)},${formatAssTime(dm.time + fixedDuration)},Top,,0,0,0,,{\\an8\\pos(${Math.round(width / 2)},${y})${colorTag}}${escaped}`
+      );
+    } else if (dm.mode === 4) {
+      // 底部固定弹幕
+      let row = bottomTrackEnd.findIndex((t) => t <= dm.time);
+      if (row < 0) row = 0;
+      bottomTrackEnd[row] = dm.time + fixedDuration;
+      const y = height - 40 - row * lineHeight;
+      dialogues.push(
+        `Dialogue: 1,${formatAssTime(dm.time)},${formatAssTime(dm.time + fixedDuration)},Bottom,,0,0,0,,{\\an2\\pos(${Math.round(width / 2)},${y})${colorTag}}${escaped}`
+      );
+    } else {
+      // 滚动弹幕（模式 1/2/3/6 默认归入右→左滚动）
+      let row = scrollTrackEnd.findIndex((t) => t <= dm.time);
+      if (row < 0) row = Math.floor(Math.random() * maxRows);
+      // 估算文字头部完全进入屏幕所需时间作为轨道释放点
+      const enterTime = (estWidth / (width + estWidth)) * scrollDuration + 0.35;
+      scrollTrackEnd[row] = dm.time + enterTime;
+      const y = row * lineHeight + fontSize;
+      const x1 = width + Math.round(estWidth / 2);
+      const x2 = -Math.round(estWidth / 2);
+      dialogues.push(
+        `Dialogue: 0,${formatAssTime(dm.time)},${formatAssTime(dm.time + scrollDuration)},Scroll,,0,0,0,,{\\move(${x1},${y},${x2},${y})${colorTag}}${escaped}`
+      );
+    }
+  }
+
+  const header = [
+    '[Script Info]',
+    `Title: ${options.title || 'Bilibili Danmaku'}`,
+    'ScriptType: v4.00+',
+    `PlayResX: ${width}`,
+    `PlayResY: ${height}`,
+    'WrapStyle: 2',
+    'ScaledBorderAndShadow: yes',
+    '',
+    '[V4+ Styles]',
+    'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+    `Style: Scroll,${fontName},${fontSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H${alphaHex}000000,1,0,0,0,100,100,0,0,1,2,0,2,20,20,20,1`,
+    `Style: Top,${fontName},${fontSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H${alphaHex}000000,1,0,0,0,100,100,0,0,1,2,0,8,20,20,20,1`,
+    `Style: Bottom,${fontName},${fontSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H${alphaHex}000000,1,0,0,0,100,100,0,0,1,2,0,2,20,20,20,1`,
+    '',
+    '[Events]',
+    'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
+  ].join('\n');
+
+  return `${header}\n${dialogues.join('\n')}\n`;
+}
+
+// ============================================================================
+// CC 字幕拉取与 BCC JSON -> SRT / VTT / TXT 转换
+// ============================================================================
+
+async function fetchSubtitleList(bvid, cid, opts = {}) {
+  const list = [];
+  const pushSub = (s) => {
+    const url = normalizeHttpsUrl(s?.subtitle_url);
+    if (!url || !isHttpUrl(url)) return;
+    if (list.some((it) => it.url === url)) return;
+    list.push({
+      id: String(s.id || s.lan || list.length),
+      lan: String(s.lan || 'zh'),
+      label: String(s.lan_doc || s.lan || '字幕'),
+      url,
+    });
+  };
+
+  // 1) 优先从当前页状态读取（零额外请求）
+  const state = opts.initialState || globalThis.window?.__INITIAL_STATE__;
+  const stateSubs = state?.videoData?.subtitle?.list;
+  if (Array.isArray(stateSubs)) {
+    for (const s of stateSubs) pushSub(s);
+  }
+  if (list.length > 0 && !opts.forceFetch) return list;
+
+  // 2) 按需请求 legacy x/player/v2（无签名，匿名失败温和返回空列表）
+  if (cid) {
+    try {
+      const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+      const url = `${PLAYER_V2_API}?cid=${cid}&bvid=${encodeURIComponent(String(bvid || ''))}`;
+      const resp = await fetchFn(url, { ...FETCH_CRED_OPTS, signal: opts.signal });
+      const json = await resp.json();
+      if (json && json.code === ERROR_CODES.OK) {
+        const subs = json.data?.subtitle?.subtitles || [];
+        for (const s of subs) pushSub(s);
+      }
+    } catch {}
+  }
+
+  return list;
+}
+
+async function fetchSubtitleBody(subtitleUrl, opts = {}) {
+  const url = normalizeHttpsUrl(subtitleUrl);
+  if (!isHttpUrl(url)) throw new Error('无效的字幕地址');
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const resp = await fetchFn(url, { signal: opts.signal });
+  if (!resp.ok) throw new Error(`字幕下载失败 (${resp.status})`);
+  const json = await resp.json();
+  return Array.isArray(json?.body) ? json.body : [];
+}
+
+function formatSubTime(sec, sep = ',') {
+  const totalMs = Math.max(0, Math.round((Number(sec) || 0) * 1000));
+  const ms = totalMs % 1000;
+  const totalSec = Math.floor(totalMs / 1000);
+  const s = totalSec % 60;
+  const m = Math.floor(totalSec / 60) % 60;
+  const h = Math.floor(totalSec / 3600);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(ms).padStart(3, '0')}`;
+}
+
+function convertBccToSrt(body) {
+  const lines = [];
+  (body || []).forEach((item, idx) => {
+    const text = String(item?.content || '').trim();
+    if (!text) return;
+    lines.push(`${idx + 1}\n${formatSubTime(item.from, ',')} --> ${formatSubTime(item.to, ',')}\n${text}\n`);
+  });
+  return '\uFEFF' + lines.join('\n');
+}
+
+function convertBccToVtt(body) {
+  const lines = ['WEBVTT', ''];
+  (body || []).forEach((item) => {
+    const text = String(item?.content || '').trim();
+    if (!text) return;
+    lines.push(`${formatSubTime(item.from, '.')} --> ${formatSubTime(item.to, '.')}\n${text}\n`);
+  });
+  return lines.join('\n');
+}
+
+function convertBccToTxt(body) {
+  return (body || [])
+    .map((item) => String(item?.content || '').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+// ============================================================================
+// 外部下载器命令生成（yt-dlp / aria2c / curl / ffmpeg，支持 Bash 与 PowerShell 转义）
+// ============================================================================
+
+function quoteArg(value, shell = 'bash') {
+  const s = String(value || '').replace(/[\r\n\u0000]/g, '');
+  if (shell === 'powershell') {
+    return `'${s.replace(/'/g, "''")}'`;
+  }
+  return `'${s.replace(/'/g, "'\\''")}'`;
+}
+
+function safeCliFilename(name) {
+  const clean = String(name || 'video').replace(/[\r\n\u0000]/g, '');
+  return clean.startsWith('-') ? `./${clean}` : clean;
+}
+
+function safeCliUrl(url) {
+  const s = normalizeHttpsUrl(url).replace(/[\r\n\u0000]/g, '');
+  return isHttpUrl(s) ? s : '';
+}
+
+function buildFfmpegHeadersArg(shell, ua) {
+  const cleanUa = String(ua || DEFAULT_UA).replace(/[\r\n\u0000-\u001f\u007f]/g, '');
+  if (shell === 'powershell') {
+    const escapedUa = cleanUa.replace(/`/g, '``').replace(/\$/g, '`$').replace(/"/g, '`"');
+    return `"Referer: ${DEFAULT_REFERER}\`r\`nUser-Agent: ${escapedUa}\`r\`n"`;
+  }
+  const escapedUa = cleanUa.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  return `$'Referer: ${DEFAULT_REFERER}\\r\\nUser-Agent: ${escapedUa}\\r\\n'`;
+}
+
+function buildExternalCommands({
+  title = 'video',
+  videoUrl = '',
+  audioUrl = '',
+  durlUrl = '',
+  pageUrl = '',
+  bvid = '',
+  shell = 'bash',
+} = {}) {
+  const safeBase = sanitizeFilename(title, 140);
+  const q = (v) => quoteArg(v, shell);
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : DEFAULT_UA).replace(
+    /[\r\n\u0000-\u001f\u007f]/g,
+    ''
+  );
+  const refHeader = `Referer: ${DEFAULT_REFERER}`;
+  const uaHeader = `User-Agent: ${ua}`;
+  const ffHeaders = buildFfmpegHeadersArg(shell, ua);
+
+  const vUrl = safeCliUrl(videoUrl);
+  const aUrl = safeCliUrl(audioUrl);
+  const targetPageUrl =
+    safeCliUrl(pageUrl) ||
+    (bvid && /^(BV[0-9A-Za-z]+|av\d+)$/i.test(String(bvid).trim())
+      ? `https://www.bilibili.com/video/${encodeURIComponent(String(bvid).trim())}`
+      : '') ||
+    safeCliUrl(durlUrl || vUrl || aUrl);
+
+  if (vUrl && aUrl) {
+    const vFile = safeCliFilename(`${safeBase}_视频.m4s`);
+    const aFile = safeCliFilename(`${safeBase}_音频.m4s`);
+    const outFile = safeCliFilename(`${safeBase}.mp4`);
+    const ytdlp = `yt-dlp --referer ${q(DEFAULT_REFERER)} --user-agent ${q(ua)} --merge-output-format mp4 -o ${q(outFile)} ${q(targetPageUrl || vUrl)}`;
+    const aria2 = [
+      `aria2c -x 16 -s 16 --header=${q(refHeader)} --header=${q(uaHeader)} -o ${q(vFile)} ${q(vUrl)}`,
+      `aria2c -x 16 -s 16 --header=${q(refHeader)} --header=${q(uaHeader)} -o ${q(aFile)} ${q(aUrl)}`,
+      `ffmpeg -i ${q(vFile)} -i ${q(aFile)} -c copy ${q(outFile)}`,
+    ].join('\n');
+
+    const curl = [
+      `curl -L -H ${q(refHeader)} -H ${q(uaHeader)} -o ${q(vFile)} ${q(vUrl)}`,
+      `curl -L -H ${q(refHeader)} -H ${q(uaHeader)} -o ${q(aFile)} ${q(aUrl)}`,
+    ].join('\n');
+
+    const ffmpeg = `ffmpeg -headers ${ffHeaders} -i ${q(vUrl)} -headers ${ffHeaders} -i ${q(aUrl)} -c copy ${q(outFile)}`;
+
+    return { ytdlp, aria2, curl, ffmpeg };
+  }
+
+  const singleUrl = safeCliUrl(durlUrl || videoUrl || audioUrl || '');
+  const ext = inferExt(singleUrl, '.mp4');
+  const outFile = safeCliFilename(`${safeBase}${ext}`);
+  const ytdlp = `yt-dlp --referer ${q(DEFAULT_REFERER)} --user-agent ${q(ua)} -o ${q(outFile)} ${q(targetPageUrl || singleUrl)}`;
+  const aria2 = `aria2c -x 16 -s 16 --header=${q(refHeader)} --header=${q(uaHeader)} -o ${q(outFile)} ${q(singleUrl)}`;
+  const curl = `curl -L -H ${q(refHeader)} -H ${q(uaHeader)} -o ${q(outFile)} ${q(singleUrl)}`;
+  const ffmpeg = `ffmpeg -headers ${ffHeaders} -i ${q(singleUrl)} -c copy ${q(outFile)}`;
+  return { ytdlp, aria2, curl, ffmpeg };
+}
+
+exports.triggerTextDownload = triggerTextDownload;
+exports.downloadCoverImage = downloadCoverImage;
+exports.fetchDanmakuXml = fetchDanmakuXml;
+exports.convertDanmakuXmlToAss = convertDanmakuXmlToAss;
+exports.fetchSubtitleList = fetchSubtitleList;
+exports.fetchSubtitleBody = fetchSubtitleBody;
+exports.convertBccToSrt = convertBccToSrt;
+exports.convertBccToVtt = convertBccToVtt;
+exports.convertBccToTxt = convertBccToTxt;
+exports.buildExternalCommands = buildExternalCommands;
+});
+
+// --- module: api/sidecar-packager.js ---
+__define("api/sidecar-packager.js", (exports, __require, module) => {
+// FSA 门控下的伴生媒体打包器（封面 + 弹幕 ASS + CC 字幕 SRT/VTT + Kodi/Plex .nfo）
+// 设计红线（Trade-off #1）：批量 Sidecar 严格仅在已授权 File System Access 文件夹（dir）时写入，杜绝浏览器下载弹窗风暴。
+
+const { log } = __require("shared/logger.js");
+const { normalizeHttpsUrl } = __require("shared/utils.js");
+const { sanitizeFilename } = __require("shared/filename.js");
+const { convertBccToSrt, convertBccToVtt, convertDanmakuXmlToAss, fetchDanmakuXml, fetchSubtitleBody, fetchSubtitleList } = __require("api/media-extras.js");
+
+
+
+
+
+
+
+
+function xmlEsc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+/** 生成兼容 Kodi / Plex / Jellyfin 的标准 .nfo 元数据 XML */
+function buildKodiNfoXml(meta = {}) {
+  const title = xmlEsc(meta.title || 'Untitled');
+  const showTitle = xmlEsc(meta.album || meta.up || 'Bilibili');
+  const plot = xmlEsc(meta.desc || meta.comment || `${meta.bvid || ''} ${meta.title || ''}`.trim());
+  const director = xmlEsc(meta.up || '');
+  const bvid = xmlEsc(meta.bvid || '');
+  const cid = xmlEsc(meta.cid || '');
+  const premiered = xmlEsc(meta.premiered || new Date().toISOString().slice(0, 10));
+  const episode = Number(meta.episode || meta.page || 1);
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<episodedetails>',
+    `  <title>${title}</title>`,
+    `  <showtitle>${showTitle}</showtitle>`,
+    `  <episode>${episode}</episode>`,
+    `  <plot>${plot}</plot>`,
+    director ? `  <director>${director}</director>` : '',
+    bvid ? `  <uniqueid type="bvid" default="true">${bvid}</uniqueid>` : '',
+    cid ? `  <uniqueid type="cid">${cid}</uniqueid>` : '',
+    `  <premiered>${premiered}</premiered>`,
+    '  <studio>Bilibili</studio>',
+    '</episodedetails>',
+    '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+async function writeFileToDir(dir, filename, data) {
+  const fh = await dir.getFileHandle(filename, { create: true });
+  const w = await fh.createWritable();
+  try {
+    await w.write(data);
+    await w.close();
+    return true;
+  } catch (err) {
+    try { await w.abort(); } catch {}
+    throw err;
+  }
+}
+
+/**
+ * 串行写入单集伴生文件到已授权的 FSA 目录（任何单项伴生失败均静默降级记日志，绝不影响主视频成功状态）
+ * @param {any} dir 已授权的 FileSystemDirectoryHandle（无则立即返回 skipped）
+ * @param {string} baseFilename 不含扩展名的安全基名
+ * @param {Record<string, any>} ep
+ * @param {Record<string, any>} [opts]
+ */
+async function writeEpisodeSidecars(dir, baseFilename, ep, opts = {}) {
+  if (!dir || typeof dir.getFileHandle !== 'function') {
+    return { ok: false, skipped: true, reason: 'fsa-required', written: [] };
+  }
+
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const signal = opts.signal || null;
+  const base = sanitizeFilename(baseFilename || ep?.title || 'video', 180);
+  /** @type {string[]} */
+  const written = [];
+
+  // 1) Kodi / Plex .nfo 元数据（零网络请求）
+  try {
+    const nfoXml = buildKodiNfoXml({
+      title: ep?.title || base,
+      bvid: ep?.bvid || '',
+      cid: ep?.cid || '',
+      up: ep?.up || opts.upName || '',
+      album: opts.album || ep?.up || '',
+      episode: ep?.idx || ep?.page || 1,
+      desc: ep?.desc || '',
+    });
+    await writeFileToDir(dir, `${base}.nfo`, nfoXml);
+    written.push(`${base}.nfo`);
+  } catch (err) {
+    log('伴生 .nfo 写入失败：', err?.message || err);
+  }
+
+  if (signal?.aborted) return { ok: true, written };
+
+  // 2) 高清封面图（若提供 cover URL）
+  const coverUrl = normalizeHttpsUrl(ep?.cover || ep?.pic || opts.coverUrl || '');
+  if (coverUrl) {
+    try {
+      const resp = await fetchFn(coverUrl, { signal });
+      if (resp?.ok) {
+        const blob = await resp.blob();
+        const ext = /\.png(?:\?|$)/i.test(coverUrl) ? '.png' : /\.webp(?:\?|$)/i.test(coverUrl) ? '.webp' : '.jpg';
+        await writeFileToDir(dir, `${base}${ext}`, blob);
+        written.push(`${base}${ext}`);
+      }
+    } catch (err) {
+      log('伴生封面写入失败：', err?.message || err);
+    }
+  }
+
+  if (signal?.aborted) return { ok: true, written };
+
+  // 3) 弹幕 XML -> ASS（单集单请求，串行并入批量节拍）
+  if (ep?.cid) {
+    try {
+      const xml = await fetchDanmakuXml(ep.cid, { fetchFn, signal });
+      if (xml) {
+        const ass = convertDanmakuXmlToAss(xml, { title: ep.title || base });
+        await writeFileToDir(dir, `${base}.ass`, ass);
+        written.push(`${base}.ass`);
+      }
+    } catch (err) {
+      log('伴生弹幕 ASS 写入失败：', err?.message || err);
+    }
+  }
+
+  if (signal?.aborted) return { ok: true, written };
+
+  // 4) CC 字幕（SRT + VTT，按需静默跳过无字幕投稿）
+  if (ep?.bvid && ep?.cid && opts.includeSubtitles !== false) {
+    try {
+      const subs = await fetchSubtitleList(ep.bvid, ep.cid, { fetchFn, signal });
+      if (Array.isArray(subs) && subs.length > 0) {
+        const primary = subs[0];
+        const body = await fetchSubtitleBody(primary.url, { fetchFn, signal });
+        const lanTag = sanitizeFilename(primary.lan || 'sub', 20);
+        await writeFileToDir(dir, `${base}_${lanTag}.srt`, convertBccToSrt(body));
+        written.push(`${base}_${lanTag}.srt`);
+        await writeFileToDir(dir, `${base}_${lanTag}.vtt`, convertBccToVtt(body));
+        written.push(`${base}_${lanTag}.vtt`);
+      }
+    } catch (err) {
+      log('伴生字幕写入失败：', err?.message || err);
+    }
+  }
+
+  return { ok: true, written };
+}
+
+exports.buildKodiNfoXml = buildKodiNfoXml;
+exports.writeEpisodeSidecars = writeEpisodeSidecars;
+});
+
+// --- module: api/pagelist.js ---
+__define("api/pagelist.js", (exports, __require, module) => {
+// 分P列表接口（支持 AbortSignal，按 S11 展开全部可播放分P）
+
+const { ERROR_CODES, FETCH_CRED_OPTS, PAGELIST_API } = __require("shared/constants.js");
+
+async function fetchVideoPages(bvid, opts = {}) {
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  try {
+    const resp = await fetchFn(`${PAGELIST_API}?bvid=${encodeURIComponent(String(bvid || ''))}`, {
+      ...FETCH_CRED_OPTS,
+      signal: opts.signal,
+    });
+    const json = await resp.json();
+    if (!json || json.code !== ERROR_CODES.OK || !Array.isArray(json.data) || !json.data.length) {
+      return {
+        ok: false,
+        code: json?.code ?? null,
+        message: json?.message || '',
+        pages: [],
+      };
+    }
+    return { ok: true, code: 0, message: '', pages: json.data };
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    return { ok: false, code: null, message: String(err?.message || err), pages: [] };
+  }
+}
+
+exports.fetchVideoPages = fetchVideoPages;
+});
+
+// --- module: api/page-data.js ---
+__define("api/page-data.js", (exports, __require, module) => {
+// 页面状态抓取、播放器清晰度读取、番剧 XHR 拦截（修复 URLSearchParams / string bvid / responseType）、封面与番剧分集提取
+
+const { ERROR_CODES, FETCH_CRED_OPTS } = __require("shared/constants.js");
+const { getLSJson } = __require("shared/storage.js");
+const { normalizeHttpsUrl } = __require("shared/utils.js");
+
+function waitForSelector(selector, maxAttempts = 100, intervalMs = 300) {
+  return new Promise((resolve) => {
+    if (typeof document === 'undefined') {
+      resolve(null);
+      return;
+    }
+    const existing = document.querySelector(selector);
+    if (existing) {
+      resolve(existing);
+      return;
+    }
+    let count = 0;
+    const timer = setInterval(() => {
+      count++;
+      const el = document.querySelector(selector);
+      if (el || count > maxAttempts) {
+        clearInterval(timer);
+        resolve(el || null);
+      }
+    }, intervalMs);
+    /** @type {any} */ (timer)?.unref?.();
+  });
+}
+
+async function readPlayerQuality() {
+  let defQn = 120;
+  try {
+    const settings = getLSJson('bilibili_player_settings', null);
+    const parsed = Number(settings?.setting_config?.defquality || 0);
+    if (parsed > 0) defQn = parsed;
+  } catch {}
+
+  try {
+    const active = await waitForSelector(
+      '.squirtle-quality-select-list li.active, .bpx-player-ctrl-quality-menu .bpx-state-active',
+      15,
+      200
+    );
+    if (active) {
+      let val = Number(active.dataset?.value || 0);
+      if (val === 0) {
+        const first = active.parentElement?.querySelector('li:first-child');
+        if (first) val = Number(first.dataset?.value || 0);
+      }
+      if (val > 0) return val;
+    }
+  } catch {}
+
+  return defQn;
+}
+
+/** 抓取当前页面的 __INITIAL_STATE__ 或 __NEXT_DATA__（带 AbortSignal 防止 SPA 导航竞态） */
+async function fetchPageInitialState(mode = '', opts = {}) {
+  try {
+    const win = opts.win || globalThis.window;
+    const fetchFn = opts.fetchFn || win?.fetch || globalThis.fetch;
+
+    if (mode === 'next2025' && win?.__PLAYURL_HYDRATE_DATA__) {
+      return { data: win.__PLAYURL_HYDRATE_DATA__, code: ERROR_CODES.OK, status: 'success' };
+    }
+
+    const html = await (await fetchFn(win.location.href, { ...FETCH_CRED_OPTS, signal: opts.signal })).text();
+    const initMatch = html.match(/<script>window\.__INITIAL_STATE__=(.+?)<\/script>/);
+    if (initMatch && initMatch[1]) {
+      const cleaned = initMatch[1].replace(
+        ';(function(){var s;(s=document.currentScript||document.scripts[document.scripts.length-1]).parentNode.removeChild(s);}());',
+        ''
+      );
+      return { code: ERROR_CODES.OK, data: JSON.parse(cleaned) };
+    }
+
+    const nextMatch = html.match(/<script id="__NEXT_DATA__" type="application\/json">(.+?)<\/script>/);
+    if (nextMatch && nextMatch[1]) {
+      const nextJson = JSON.parse(nextMatch[1]);
+      const queries = nextJson?.props?.pageProps?.dehydratedState?.queries;
+      const targetQuery = Array.isArray(queries)
+        ? queries.find((q) => q?.state?.data?.seasonInfo || q?.state?.data?.result) || queries[0]
+        : null;
+      const state = targetQuery?.state;
+      if (state) {
+        if (state.status === 'success') state.code = ERROR_CODES.OK;
+        return state;
+      }
+    }
+
+    return {
+      code: ERROR_CODES.INVALID_RESPONSE,
+      message: '获取视频信息失败，可以尝试清除浏览器 cookies 和缓存后重试',
+    };
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    return {
+      code: ERROR_CODES.INVALID_RESPONSE,
+      message: `获取视频信息失败（${err?.message || err}），请检查网络或稍后重试`,
+    };
+  }
+}
+
+let xhrHookInstalled = false;
+let xhrOnPlayurl = null;
+
+/**
+ * 幂等安装番剧 XHR /playurl 拦截器：
+ * - 修复 URLSearchParams(this.responseURL) 首个参数带路径前缀导致失效的 bug
+ * - 修复 bvid 被 +n 强转成 NaN 的 bug
+ * - 检查 responseType 防止非 text 响应抛 InvalidStateError
+ */
+function installBangumiXhrInterceptor(onPlayurl, onFallbackTimeout, win = globalThis.window) {
+  xhrOnPlayurl = onPlayurl;
+  if (!win || typeof win.XMLHttpRequest !== 'function') {
+    onFallbackTimeout?.();
+    return;
+  }
+
+  let matched = false;
+  const fallbackTimer = setTimeout(() => {
+    if (!matched) onFallbackTimeout?.();
+  }, 3000);
+  /** @type {any} */ (fallbackTimer)?.unref?.();
+
+  if (xhrHookInstalled) return;
+  xhrHookInstalled = true;
+
+  const OrigXHR = win.XMLHttpRequest;
+  win.XMLHttpRequest = class BilibiliHelperXHR extends OrigXHR {
+    constructor() {
+      super();
+      this.addEventListener(
+        'load',
+        () => {
+          try {
+            if (!this.responseURL || !this.responseURL.includes('/playurl')) return;
+            if (this.responseType && this.responseType !== 'text') return;
+            const parsedUrl = new URL(this.responseURL, win.location?.href || 'https://www.bilibili.com');
+            const params = parsedUrl.searchParams;
+            let body = null;
+            try {
+              body = JSON.parse(this.responseText);
+            } catch {
+              return;
+            }
+            const payload = body?.result ? body.result.video_info || body.result : body?.data;
+            if (!payload || typeof payload !== 'object') return;
+            const avid = params.get('avid');
+            const cid = params.get('cid');
+            const bvid = params.get('bvid');
+            const epId = params.get('ep_id');
+            if (avid) payload.avid = Number(avid);
+            if (cid) payload.cid = Number(cid);
+            if (bvid) payload.bvid = String(bvid);
+            if (epId) payload.ep_id = Number(epId);
+            matched = true;
+            xhrOnPlayurl?.(payload);
+          } catch {}
+        },
+        { capture: true, passive: true }
+      );
+    }
+  };
+}
+
+/** 从当前页面状态提取高清封面链接（去除 @...webp 缩放后缀，升级 HTTPS） */
+function extractCoverUrls(state = globalThis.window?.__INITIAL_STATE__, pageNum = 1) {
+  const covers = [];
+  const pushCover = (label, rawUrl) => {
+    let u = normalizeHttpsUrl(rawUrl);
+    if (!u) return;
+    // 剥离 B 站缩略图后缀（如 @672w_378h_1c.webp）拿到原图
+    u = u.replace(/@[0-9a-z_.-]+\.(?:webp|jpg|jpeg|png|avif)$/i, '');
+    if (!covers.some((c) => c.url === u)) {
+      covers.push({ label, url: u });
+    }
+  };
+
+  const vd = state?.videoData;
+  if (vd?.pic) pushCover('视频高清封面', vd.pic);
+  const pageObj = Array.isArray(vd?.pages)
+    ? vd.pages.find((p) => Number(p.page) === Number(pageNum)) || vd.pages[0]
+    : null;
+  if (pageObj?.first_frame) pushCover('当前分P首帧', pageObj.first_frame);
+  if (vd?.ugc_season?.cover) pushCover('合集封面', vd.ugc_season.cover);
+
+  const mediaInfo = state?.mediaInfo || state?.seasonInfo?.mediaInfo;
+  if (mediaInfo?.cover) pushCover('番剧封面', mediaInfo.cover);
+  const epInfo = state?.epInfo || state?.result?.supplement?.ogv_episode_info;
+  if (epInfo?.cover) pushCover('当前分集封面', epInfo.cover);
+
+  return covers;
+}
+
+/** 从番剧页面状态提取分集列表（支持番剧批量下载） */
+function extractBangumiEpisodes(state = globalThis.window?.__INITIAL_STATE__) {
+  const mediaInfo = state?.mediaInfo || state?.seasonInfo?.mediaInfo;
+  const rawEps = Array.isArray(state?.epList) && state.epList.length
+    ? state.epList
+    : Array.isArray(mediaInfo?.episodes)
+      ? mediaInfo.episodes
+      : [];
+  if (!rawEps.length) return [];
+
+  const seasonTitle = mediaInfo?.title || state?.h1Title || '';
+  const seasonId = mediaInfo?.season_id || state?.seasonId || '';
+  const seen = new Set();
+  /** @type {any[] & { seasonId?: any, isBangumi?: boolean }} */
+  const out = [];
+
+  for (const ep of rawEps) {
+    if (!ep) continue;
+    const epId = ep.ep_id || ep.id;
+    const cid = ep.cid || 0;
+    const key = `${epId || ''}:${cid}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const badge = String(ep.badge || ep.badge_info?.text || '');
+    const titlePart = [ep.titleFormat || ep.title || '', ep.long_title || ep.longTitle || '']
+      .map((s) => String(s || '').trim())
+      .filter(Boolean)
+      .join('_');
+    const fullTitle = seasonTitle ? `${seasonTitle}_${titlePart || epId}` : titlePart || `EP_${epId}`;
+
+    out.push({
+      isBangumi: true,
+      ep_id: epId,
+      aid: ep.aid || 0,
+      bvid: ep.bvid || '',
+      cid,
+      title: fullTitle.slice(0, 120),
+      badge,
+      isPreview: /预告|PV|花絮|彩蛋|先导/i.test(badge + ' ' + titlePart) || ep.sectionType === 1,
+      isVip: /大会员|付费|会员/i.test(badge),
+      seasonId,
+    });
+  }
+
+  out.seasonId = seasonId;
+  out.isBangumi = true;
+  return out;
+}
+
+exports.waitForSelector = waitForSelector;
+exports.readPlayerQuality = readPlayerQuality;
+exports.fetchPageInitialState = fetchPageInitialState;
+exports.installBangumiXhrInterceptor = installBangumiXhrInterceptor;
+exports.extractCoverUrls = extractCoverUrls;
+exports.extractBangumiEpisodes = extractBangumiEpisodes;
+});
+
+// --- module: media/blob-registry.js ---
+__define("media/blob-registry.js", (exports, __require, module) => {
+// Blob URL 生命周期注册表（Shadow DOM 感知 + 单一 30s 全局定时器 + 过期提醒与安全释放）
+// 修复 P0-2 (Shadow DOM 查不到 a[download]) 与 P2-1 (5*N setTimeout 定时器风暴)
+
+const { LIMITS } = __require("shared/constants.js");
+const { formatBytes } = __require("shared/utils.js");
+const { getPanelRoot, runtime } = __require("state/runtime-store.js");
+
+let globalTicker = null;
+let visibilityBound = false;
+
+function findLinksByBlobUrl(url, rt = runtime) {
+  const root = getPanelRoot(rt);
+  if (!root || typeof root.querySelectorAll !== 'function') return [];
+  const matches = [];
+  for (const a of root.querySelectorAll('a[download]')) {
+    if (a.href === url || a.getAttribute('href') === url) matches.push(a);
+  }
+  return matches;
+}
+
+function markLinksExpired(url, rt = runtime) {
+  for (const a of findLinksByBlobUrl(url, rt)) {
+    a.removeAttribute('href');
+    a.dataset.expired = '1';
+    a.style.opacity = '0.55';
+    a.style.pointerEvents = 'none';
+    if (!a.textContent.includes('已过期')) {
+      a.textContent = `${a.textContent.replace(/（即将过期）/g, '')}（已过期，请重下）`;
+    }
+  }
+}
+
+function markLinksExpiring(url, rt = runtime) {
+  for (const a of findLinksByBlobUrl(url, rt)) {
+    if (!a.textContent.includes('即将过期') && !a.textContent.includes('已过期')) {
+      a.textContent = `${a.textContent}（即将过期）`;
+    }
+  }
+}
+
+function revokeSingleUrl(url, rt = runtime) {
+  try { URL.revokeObjectURL(url); } catch {}
+  rt.blobUrls.delete(url);
+  delete rt.blobAt[url];
+  delete rt.epNames[url];
+  delete rt.epSizes[url];
+  const cleanup = rt.blobCleanups?.[url];
+  if (cleanup) {
+    delete rt.blobCleanups[url];
+    try { cleanup(url); } catch {}
+  }
+  markLinksExpired(url, rt);
+}
+
+/** 扫描并回收所有已到期 Blob URL，更新接近过期的下载链接状态 */
+function pokeExpiredBlobs(rt = runtime, now = Date.now()) {
+  let revoked = 0;
+  for (const url of [...rt.blobUrls]) {
+    const createdAt = Number(rt.blobAt[url] || 0);
+    if (!createdAt) continue;
+    const age = now - createdAt;
+    if (age >= LIMITS.BLOB_TTL_MS) {
+      revokeSingleUrl(url, rt);
+      revoked++;
+    } else if (age >= LIMITS.BLOB_WARN_FINAL_MS) {
+      markLinksExpiring(url, rt);
+    }
+  }
+  // 若已无活跃 Blob，停止全局定时器释放资源
+  if (rt.blobUrls.size === 0 && globalTicker != null) {
+    clearInterval(globalTicker);
+    globalTicker = null;
+  }
+  return revoked;
+}
+
+function ensureTicker(rt = runtime) {
+  if (globalTicker == null) {
+    globalTicker = setInterval(() => pokeExpiredBlobs(rt), 30_000);
+    globalTicker?.unref?.();
+  }
+  if (!visibilityBound && typeof document !== 'undefined') {
+    visibilityBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pokeExpiredBlobs(rt);
+    });
+  }
+}
+
+/** 仅保留最近 N 集 Blob URL，主动释放较早批次降低页面内存占用 */
+function pruneOldBlobs(rt = runtime, keepCount = LIMITS.BLOB_KEEP_RECENT) {
+  while (rt.epBlobs.length > keepCount) {
+    const oldest = rt.epBlobs.shift();
+    if (!oldest) continue;
+    for (const url of oldest) {
+      if (rt.blobUrls.has(url)) revokeSingleUrl(url, rt);
+    }
+  }
+}
+
+/** 注册一条新创建的下载 Blob URL（供浏览器触发下载及面板重试链接使用，可选绑定关联资源回收钩子如 OPFS 租约） */
+function registerBlobUrl(url, filename = '', size = 0, rt = runtime, opts = {}) {
+  if (!url) return url;
+  rt.blobUrls.add(url);
+  rt.blobAt[url] = Date.now();
+  if (filename) rt.epNames[url] = filename;
+  if (size > 0) rt.epSizes[url] = size;
+  if (typeof opts?.onRevoke === 'function') {
+    if (!rt.blobCleanups) rt.blobCleanups = Object.create(null);
+    rt.blobCleanups[url] = opts.onRevoke;
+  }
+
+  let currentGroup = rt.epBlobs[rt.epBlobs.length - 1];
+  if (!currentGroup || currentGroup.length >= 4) {
+    currentGroup = [];
+    rt.epBlobs.push(currentGroup);
+  }
+  currentGroup.push(url);
+  pruneOldBlobs(rt);
+  ensureTicker(rt);
+  return url;
+}
+
+/** 释放当前集的 Blob 记录分组（开启新集下载前调用） */
+function startNewBlobEpisode(rt = runtime) {
+  rt.epBlobs.push([]);
+  pruneOldBlobs(rt);
+}
+
+/** 同步释放全部 Blob URL（用于 pagehide / 面板销毁，联动触发 OPFS 租约释放） */
+function revokeAllBlobsSync(rt = runtime) {
+  if (globalTicker != null) {
+    clearInterval(globalTicker);
+    globalTicker = null;
+  }
+  for (const url of [...rt.blobUrls]) {
+    try { URL.revokeObjectURL(url); } catch {}
+    const cleanup = rt.blobCleanups?.[url];
+    if (cleanup) {
+      delete rt.blobCleanups[url];
+      try { cleanup(url); } catch {}
+    }
+  }
+  rt.blobUrls.clear();
+  rt.epBlobs = [];
+  rt.blobAt = Object.create(null);
+  rt.epNames = Object.create(null);
+  rt.epSizes = Object.create(null);
+  rt.blobCleanups = Object.create(null);
+}
+
+/** 统计当前常驻内存中的 Blob 总数与估算大小 */
+function getActiveBlobSummary(rt = runtime) {
+  let bytes = 0;
+  for (const url of rt.blobUrls) {
+    bytes += Number(rt.epSizes[url] || 0);
+  }
+  return { count: rt.blobUrls.size, bytes, text: formatBytes(bytes) };
+}
+
+exports.pokeExpiredBlobs = pokeExpiredBlobs;
+exports.pruneOldBlobs = pruneOldBlobs;
+exports.registerBlobUrl = registerBlobUrl;
+exports.startNewBlobEpisode = startNewBlobEpisode;
+exports.revokeAllBlobsSync = revokeAllBlobsSync;
+exports.getActiveBlobSummary = getActiveBlobSummary;
+});
+
+// --- module: download/file-saver.js ---
+__define("download/file-saver.js", (exports, __require, module) => {
+// 文件落盘层：File System Access 文件夹直存 + Shadow DOM 感知的 Blob <a> 回退
+// 修复 P0-8: 文件夹写入失败时安全调用 w.abort() 并正确复位 rt.dirAsked = false（原 a0 存在 qq0 ReferenceError）
+
+const { log } = __require("shared/logger.js");
+const { formatBytes } = __require("shared/utils.js");
+const { getPanelRoot, runtime } = __require("state/runtime-store.js");
+const { registerBlobUrl } = __require("media/blob-registry.js");
+
+/** 请求用户选择本地保存文件夹（单次确认，后续批量自动复用） */
+async function ensureSaveDirectory(rt = runtime) {
+  if (rt.dir) return rt.dir;
+  if (rt.dirAsked) return null;
+  if (typeof window === 'undefined' || typeof window.showDirectoryPicker !== 'function') {
+    return null;
+  }
+  rt.dirAsked = true;
+  try {
+    rt.dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+    return rt.dir;
+  } catch (err) {
+    // 用户主动取消选择文件夹时保留 dirAsked=true，本轮不反复打扰
+    if (err?.name !== 'AbortError') {
+      rt.dirAsked = false;
+    }
+    return null;
+  }
+}
+
+/**
+ * 写入分片数组到 File System Access 文件夹（默认不破坏调用方 parts 数组，失败可安全回退）
+ * @param {any} dir
+ * @param {string} filename
+ * @param {any[]} parts
+ * @param {Record<string, any>} [opts]
+ */
+async function writePartsToDirectory(dir, filename, parts, opts = {}) {
+  const { vCut, onProgress, onVideoReleased, consumeParts = false, signal, rt = runtime } = opts;
+  let writable = null;
+  try {
+    const fh = await dir.getFileHandle(filename, { create: true });
+    writable = await fh.createWritable();
+    const cut = vCut || parts.length;
+    for (let i = 0; i < parts.length; i++) {
+      if (signal?.aborted) throw new Error('已取消');
+      if (onProgress) onProgress(i + 1, parts.length);
+      if (parts[i]) await writable.write(parts[i]);
+      if (consumeParts) parts[i] = null;
+      if (consumeParts && i + 1 === cut && onVideoReleased) {
+        onVideoReleased();
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+    await writable.close();
+    writable = null;
+    rt.dirNote = `已保存到文件夹：${filename}`;
+    return { ok: true, method: 'fsa', filename };
+  } catch (err) {
+    if (writable) {
+      try { await writable.abort(); } catch {}
+    }
+    if (signal?.aborted) throw err;
+    // 修复 P0-8：文件夹写入异常时重置 dir 与 dirAsked，允许下次重新授权而非静默失灵
+    rt.dir = null;
+    rt.dirAsked = false;
+    log('文件夹写入失败，已重置目录授权并回退浏览器下载：', err?.message || err);
+    throw err;
+  }
+}
+
+/**
+ * 保存 Uint8Array / Blob / File 到本地：
+ * 1) 优先直写已授权的 File System Access 文件夹；
+ * 2) 否则创建受 Blob Registry 管理的 Object URL 并自动触发浏览器下载，同时在面板容器内追加可重试下载链接。
+ */
+async function saveMediaFile(data, filename, containerEl = null, opts = {}) {
+  const rt = opts.rt || runtime;
+  const blob = data instanceof Blob ? data : new Blob([data], { type: opts.mime || 'video/mp4' });
+
+  // 1) 尝试 File System Access 文件夹直存
+  if (rt.dir && !opts.forceBlob) {
+    let writable = null;
+    try {
+      const fh = await rt.dir.getFileHandle(filename, { create: true });
+      writable = await fh.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      writable = null;
+      rt.dirNote = `已保存到文件夹：${filename}`;
+      return { ok: true, method: 'fsa', filename, size: blob.size };
+    } catch (err) {
+      if (writable) {
+        try { await writable.abort(); } catch {}
+      }
+      // 修复 P0-8：正确复位目录句柄和询问标记
+      rt.dir = null;
+      rt.dirAsked = false;
+      log('文件夹保存失败，回退浏览器下载：', err?.message || err);
+    }
+  }
+
+  // 2) Blob URL 浏览器下载 + Shadow DOM 内可点击备份链接（绑定可选 onRevoke 资源回收回调）
+  const url = registerBlobUrl(URL.createObjectURL(blob), filename, blob.size, rt, {
+    onRevoke: opts.onRevoke,
+  });
+
+  if (typeof document !== 'undefined') {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.className = 'bh-saved-link';
+    a.textContent = `📥 ${filename} (${formatBytes(blob.size)})`;
+
+    const hostContainer = containerEl || getPanelRoot(rt)?.querySelector?.('#bh-saved-links');
+    if (hostContainer && typeof hostContainer.appendChild === 'function') {
+      hostContainer.appendChild(a);
+    } else {
+      a.style.display = 'none';
+      document.body?.appendChild(a);
+    }
+
+    if (!opts.noAutoClick) {
+      try { a.click(); } catch {}
+    }
+
+    if (!hostContainer) {
+      a.remove();
+    }
+  }
+
+  return { ok: true, method: 'blob', filename, size: blob.size, url };
+}
+
+exports.ensureSaveDirectory = ensureSaveDirectory;
+exports.writePartsToDirectory = writePartsToDirectory;
+exports.saveMediaFile = saveMediaFile;
+});
+
+// --- module: media/memory-guard.js ---
+__define("media/memory-guard.js", (exports, __require, module) => {
+// 浏览器内存与堆压力守卫（兼容 Chromium performance.memory 与 Firefox/Safari 回退）
+
+const { runtime } = __require("state/runtime-store.js");
+
+function getHeapStats(perf = globalThis.performance) {
+  const mem = perf?.memory;
+  if (!mem || !mem.jsHeapSizeLimit) return null;
+  const used = Number(mem.usedJSHeapSize || 0);
+  const limit = Number(mem.jsHeapSizeLimit || 0);
+  if (!(limit > 0)) return null;
+  return { used, limit, ratio: used / limit, free: Math.max(0, limit - used) };
+}
+
+/** 当前 JS 堆是否已超过指定水位线（非 Chromium 返回 false，不误杀合并） */
+function isHeapTight(threshold = 0.65, perf = globalThis.performance) {
+  const stats = getHeapStats(perf);
+  return !!(stats && stats.ratio > threshold);
+}
+
+/** 估算一次合并/缓冲在当前堆空间内是否安全（带 1.25x 安全冗余） */
+function hasHeadroomFor(bytes, multiplier = 1.25, rt = runtime, perf = globalThis.performance) {
+  const stats = getHeapStats(perf);
+  const needed = Math.max(0, Number(bytes) || 0) * multiplier;
+  if (stats) {
+    return stats.used + needed < stats.limit * 0.7;
+  }
+  // 非 Chromium 无法读取实时堆上限：按 mergeMax 保守判断
+  return needed <= (rt.mergeMax || 700 * 1024 * 1024);
+}
+
+/** 盲拉（无 Content-Length）时是否应立即转入 Blob/磁盘溢写以防爆内存 */
+function shouldUseNoHold(receivedBytes, totalBytes, rt = runtime, perf = globalThis.performance) {
+  const stats = getHeapStats(perf);
+  if (stats) {
+    const projected = stats.used + Math.max(receivedBytes, totalBytes || 0);
+    if (projected > stats.limit * 0.65) return true;
+  }
+  const holdCap = rt.mergeHold || rt.holdMax || 128 * 1024 * 1024;
+  return receivedBytes > holdCap || (totalBytes > 0 && totalBytes > holdCap * 2);
+}
+
+/** 跨浏览器读取存储配额与剩余空间（Chrome / Edge / Firefox 通用） */
+async function getStorageQuotaEstimate(nav = globalThis.navigator) {
+  try {
+    if (typeof nav?.storage?.estimate !== 'function') return null;
+    const est = await nav.storage.estimate();
+    const quota = Number(est?.quota || 0);
+    const usage = Number(est?.usage || 0);
+    if (!(quota > 0)) return null;
+    return {
+      usage,
+      quota,
+      free: Math.max(0, quota - usage),
+      ratio: usage / quota,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** 预检源磁盘/OPFS 剩余配额是否足够容纳目标体积（不支持 estimate API 时保守放行） */
+async function hasStorageHeadroomFor(bytes, multiplier = 1.15, nav = globalThis.navigator) {
+  const est = await getStorageQuotaEstimate(nav);
+  if (!est) return true;
+  const needed = Math.max(0, Number(bytes) || 0) * multiplier;
+  return est.free >= needed;
+}
+
+exports.getHeapStats = getHeapStats;
+exports.isHeapTight = isHeapTight;
+exports.hasHeadroomFor = hasHeadroomFor;
+exports.shouldUseNoHold = shouldUseNoHold;
+exports.getStorageQuotaEstimate = getStorageQuotaEstimate;
+exports.hasStorageHeadroomFor = hasStorageHeadroomFor;
+});
+
+// --- module: media/mp4-muxer.js ---
+__define("media/mp4-muxer.js", (exports, __require, module) => {
+// 纯前端零依赖 MP4 / fMP4 无损封装器
+// 修复与增强：
+// - P0-7: 多 mdat 累计偏移映射 + stco/co64 边界校验（杜绝偏移错乱）
+// - P1-4: Box 树级加密检测（消除 raw byte 扫描误报）、>4GB co64/largesize、tfdt 时间轴交错、非 mutation 拷贝
+
+const { LIMITS } = __require("shared/constants.js");
+
+function u32(buf, off) {
+  return ((buf[off] << 24) | (buf[off + 1] << 16) | (buf[off + 2] << 8) | buf[off + 3]) >>> 0;
+}
+
+function w32(buf, off, val) {
+  buf[off] = (val >>> 24) & 255;
+  buf[off + 1] = (val >>> 16) & 255;
+  buf[off + 2] = (val >>> 8) & 255;
+  buf[off + 3] = val & 255;
+}
+
+function u64(buf, off) {
+  return u32(buf, off) * 4294967296 + u32(buf, off + 4);
+}
+
+function w64(buf, off, val) {
+  const hi = Math.floor(val / 4294967296) >>> 0;
+  const lo = (val >>> 0);
+  w32(buf, off, hi);
+  w32(buf, off + 4, lo);
+}
+
+function fourcc(buf, off) {
+  return String.fromCharCode(buf[off], buf[off + 1], buf[off + 2], buf[off + 3]);
+}
+
+function writeFourcc(buf, off, tag) {
+  buf[off] = tag.charCodeAt(0);
+  buf[off + 1] = tag.charCodeAt(1);
+  buf[off + 2] = tag.charCodeAt(2);
+  buf[off + 3] = tag.charCodeAt(3);
+}
+
+/** 扫描指定区间内的全部 ISO BMFF Box */
+function scanBoxes(buf, start = 0, end = buf.length) {
+  const boxes = [];
+  let pos = start;
+  while (pos + 8 <= end) {
+    let size = u32(buf, pos);
+    const type = fourcc(buf, pos + 4);
+    let hdr = 8;
+    let openEnded = false;
+    if (size === 1) {
+      if (pos + 16 > end) break;
+      size = u64(buf, pos + 8);
+      hdr = 16;
+    } else if (size === 0) {
+      size = end - pos;
+      openEnded = true;
+    }
+    if (size < hdr || pos + size > end) break;
+    boxes.push({ type, pos, hdr, size, end: pos + size, openEnded });
+    pos += size;
+  }
+  return boxes;
+}
+
+function findBox(boxes, type) {
+  return boxes.find((b) => b.type === type) || null;
+}
+
+function makeBox(type, children) {
+  const payloadLen = children.reduce((sum, c) => sum + c.length, 0);
+  const total = 8 + payloadLen;
+  const out = new Uint8Array(total);
+  w32(out, 0, total);
+  writeFourcc(out, 4, type);
+  let off = 8;
+  for (const child of children) {
+    out.set(child, off);
+    off += child.length;
+  }
+  return out;
+}
+
+const utf8Encoder = typeof TextEncoder === 'function' ? new TextEncoder() : null;
+
+function encodeUtf8Bytes(str) {
+  const s = String(str || '');
+  if (utf8Encoder) return utf8Encoder.encode(s);
+  const arr = [];
+  for (let i = 0; i < s.length; i++) arr.push(s.charCodeAt(i) & 0xff);
+  return new Uint8Array(arr);
+}
+
+/**
+ * 构造标准 ISO BMFF `udta -> meta -> (hdlr + ilst)` 原生 MP4 元数据原子
+ * 支持 title (©nam)、artist (©ART)、album (©alb)、comment (©cmt)、year/day (©day)
+ * @param {{ title?: string, artist?: string, album?: string, comment?: string, year?: string } | null} [metadata]
+ * @returns {Uint8Array | null}
+ */
+function buildUdtaMetaBox(metadata) {
+  if (!metadata || typeof metadata !== 'object') return null;
+  /** @type {Array<[string, string]>} */
+  const rawPairs = [
+    ['\xA9nam', String(metadata.title || '').trim()],
+    ['\xA9ART', String(metadata.artist || '').trim()],
+    ['\xA9alb', String(metadata.album || '').trim()],
+    ['\xA9cmt', String(metadata.comment || '').trim()],
+    ['\xA9day', String(metadata.year || '').trim()],
+  ];
+  const pairs = rawPairs.filter(([, val]) => val.length > 0);
+  if (pairs.length === 0) return null;
+
+  const ilstItems = pairs.map(([tag, val]) => {
+    const textBytes = encodeUtf8Bytes(val.slice(0, 512));
+    const dataPayload = new Uint8Array(8 + textBytes.length);
+    w32(dataPayload, 0, 1); // data type = 1 (UTF-8)
+    w32(dataPayload, 4, 0); // locale = 0
+    dataPayload.set(textBytes, 8);
+    const dataBox = makeBox('data', [dataPayload]);
+    return makeBox(tag, [dataBox]);
+  });
+
+  // hdlr FullBox: version/flags(4) + pre_defined(4) + handler_type('mdir') + reserved('appl',0,0) + name('\0')
+  const hdlrPayload = new Uint8Array(25);
+  writeFourcc(hdlrPayload, 8, 'mdir');
+  writeFourcc(hdlrPayload, 12, 'appl');
+  const hdlrBox = makeBox('hdlr', [hdlrPayload]);
+  const ilstBox = makeBox('ilst', ilstItems);
+
+  // meta FullBox: 4 字节 version/flags=0 前缀 + hdlr + ilst
+  const metaFullFlags = new Uint8Array(4);
+  const metaBox = makeBox('meta', [metaFullFlags, hdlrBox, ilstBox]);
+  return makeBox('udta', [metaBox]);
+}
+
+/**
+ * 递归按 Box 结构检测加密标记（sinf / schm / pssh / encv / enca），
+ * 避免原始字节串扫描把视频标题或自定义 metadata 里的字符误判为 DRM。
+ */
+function hasEncryptedBox(buf, start = 0, end = buf.length, depth = 0) {
+  if (depth > 8) return false;
+  const CONTAINER_TYPES = new Set(['moov', 'trak', 'mdia', 'minf', 'stbl', 'edts', 'mvex', 'moof', 'traf']);
+  const boxes = scanBoxes(buf, start, end);
+  for (const b of boxes) {
+    if (b.type === 'pssh' || b.type === 'sinf' || b.type === 'schm' || b.type === 'encv' || b.type === 'enca') {
+      return true;
+    }
+    if (b.type === 'stsd') {
+      // stsd 为 FullBox：4B version+flags + 4B entry_count，之后为 sample entry boxes
+      const entryStart = b.pos + b.hdr + 8;
+      if (entryStart < b.end) {
+        const entries = scanBoxes(buf, entryStart, b.end);
+        for (const e of entries) {
+          if (e.type === 'encv' || e.type === 'enca') return true;
+          // sample entry 头部按视频/音频不同，但可扫描其中常见位置是否嵌有 sinf
+          const subStart = e.type.startsWith('avc') || e.type.startsWith('hev') || e.type.startsWith('hvc') || e.type === 'av01'
+            ? e.pos + e.hdr + 78
+            : e.pos + e.hdr + 28;
+          if (subStart + 8 <= e.end && hasEncryptedBox(buf, subStart, e.end, depth + 1)) return true;
+        }
+      }
+      continue;
+    }
+    if (CONTAINER_TYPES.has(b.type)) {
+      if (hasEncryptedBox(buf, b.pos + b.hdr, b.end, depth + 1)) return true;
+    }
+  }
+  return false;
+}
+
+/** 读取 trak 内 mdhd 的 timescale，用于 fMP4 tfdt 时间轴对齐 */
+function readTrakTimescale(trakBytes) {
+  const mdia = findBox(scanBoxes(trakBytes, 8, trakBytes.length), 'mdia');
+  if (!mdia) return 1000;
+  const mdhd = findBox(scanBoxes(trakBytes, mdia.pos + mdia.hdr, mdia.end), 'mdhd');
+  if (!mdhd) return 1000;
+  const ver = trakBytes[mdhd.pos + mdhd.hdr];
+  if (ver === 1 && mdhd.pos + mdhd.hdr + 24 <= mdhd.end) {
+    return u32(trakBytes, mdhd.pos + mdhd.hdr + 20) || 1000;
+  }
+  if (ver === 0 && mdhd.pos + mdhd.hdr + 16 <= mdhd.end) {
+    return u32(trakBytes, mdhd.pos + mdhd.hdr + 12) || 1000;
+  }
+  return 1000;
+}
+
+function readTrakId(trakBytes) {
+  const tkhd = findBox(scanBoxes(trakBytes, 8, trakBytes.length), 'tkhd');
+  if (!tkhd) return 0;
+  const ver = trakBytes[tkhd.pos + tkhd.hdr];
+  const off = tkhd.pos + tkhd.hdr + (ver === 1 ? 20 : 12);
+  return off + 4 <= tkhd.end ? u32(trakBytes, off) : 0;
+}
+
+function setTrakId(trakBytes, newId) {
+  const tkhd = findBox(scanBoxes(trakBytes, 8, trakBytes.length), 'tkhd');
+  if (!tkhd) return false;
+  const ver = trakBytes[tkhd.pos + tkhd.hdr];
+  const off = tkhd.pos + tkhd.hdr + (ver === 1 ? 20 : 12);
+  if (off + 4 > tkhd.end) return false;
+  w32(trakBytes, off, newId);
+  return true;
+}
+
+function setMvhdNextTrackId(mvhdBytes, nextId) {
+  const ver = mvhdBytes[8];
+  const off = ver === 1 ? 108 : 96;
+  if (off + 4 <= mvhdBytes.length) {
+    w32(mvhdBytes, off, nextId);
+  }
+}
+
+function patchTrexTrackId(trexBytes, newId) {
+  if (trexBytes.length >= 16) {
+    w32(trexBytes, 12, newId);
+  }
+}
+
+/** 重写 moof 内 traf->tfhd 的 track_ID，并校验/重写 base-data-offset 与 trun 相对偏移 */
+function patchMoof(moofSlice, newTrackId, mdatRelOffset, bdoCtx = null) {
+  const moof = new Uint8Array(moofSlice);
+  const moofBoxes = scanBoxes(moof, 8, moof.length);
+  for (const traf of moofBoxes) {
+    if (traf.type !== 'traf') continue;
+    const trafBoxes = scanBoxes(moof, traf.pos + traf.hdr, traf.end);
+    let tfhdFlags = 0;
+    for (const tb of trafBoxes) {
+      if (tb.type === 'tfhd' && tb.pos + tb.hdr + 8 <= tb.end) {
+        const p = tb.pos + tb.hdr;
+        tfhdFlags = (moof[p + 1] << 16) | (moof[p + 2] << 8) | moof[p + 3];
+        if (newTrackId != null) {
+          w32(moof, p + 4, newTrackId);
+        }
+        if (tfhdFlags & 0x000001) {
+          // 64 位绝对 base-data-offset (0x000001)：若旧偏移位于当前 [oldMoofPos, oldMdatEnd] 区间则精确重写，越界安全降级
+          if (
+            p + 16 > tb.end ||
+            !bdoCtx ||
+            bdoCtx.oldMoofPos == null ||
+            bdoCtx.oldMdatEnd == null ||
+            bdoCtx.newMoofPos == null
+          ) {
+            return null;
+          }
+          const oldBase = u64(moof, p + 8);
+          if (oldBase < bdoCtx.oldMoofPos || oldBase > bdoCtx.oldMdatEnd) {
+            return null;
+          }
+          const relFromMoof = oldBase - bdoCtx.oldMoofPos;
+          const mdatShift = bdoCtx.oldMoofEnd != null && oldBase > bdoCtx.oldMoofEnd ? (mdatRelOffset || 0) : 0;
+          w64(moof, p + 8, bdoCtx.newMoofPos + relFromMoof + mdatShift);
+        } else if ((tfhdFlags & 0x020000) === 0) {
+          // 置位 default-base-is-moof (0x020000)，确保 trun 相对偏移以 moof 为基准
+          const updated = tfhdFlags | 0x020000;
+          moof[p + 1] = (updated >>> 16) & 255;
+          moof[p + 2] = (updated >>> 8) & 255;
+          moof[p + 3] = updated & 255;
+          tfhdFlags = updated;
+        }
+      }
+      if (tb.type === 'trun' && mdatRelOffset != null && tb.pos + tb.hdr + 12 <= tb.end) {
+        const p = tb.pos + tb.hdr;
+        const trunFlags = (moof[p + 1] << 16) | (moof[p + 2] << 8) | moof[p + 3];
+        if (trunFlags & 0x000001) {
+          // data-offset-present: 若原 moof 到 mdat 之间存在额外 box 变动则按偏移调整
+          const cur = (u32(moof, p + 8) << 0); // signed int32
+          if (cur !== 0 && mdatRelOffset !== 0) {
+            w32(moof, p + 8, (cur + mdatRelOffset) >>> 0);
+          }
+        }
+      }
+    }
+  }
+  return moof;
+}
+
+/** 读取 moof 中第一个 traf->tfdt 的解码时间戳（秒） */
+function readMoofDecodeSec(buf, moofBox, timescale) {
+  const traf = findBox(scanBoxes(buf, moofBox.pos + moofBox.hdr, moofBox.end), 'traf');
+  if (!traf) return null;
+  const tfdt = findBox(scanBoxes(buf, traf.pos + traf.hdr, traf.end), 'tfdt');
+  if (!tfdt || tfdt.pos + tfdt.hdr + 8 > tfdt.end) return null;
+  const p = tfdt.pos + tfdt.hdr;
+  const ver = buf[p];
+  const baseTime = ver === 1 && p + 12 <= tfdt.end ? u64(buf, p + 4) : u32(buf, p + 4);
+  return baseTime / (timescale || 1000);
+}
+
+/** 构造安全的 mdat 片段（对 size===0 自动克隆头部写实真实长度，绝不原地污染调用方缓冲区） */
+function safeMdatSlice(buf, box) {
+  if (!box.openEnded) {
+    return [buf.subarray(box.pos, box.end)];
+  }
+  const actualSize = box.end - box.pos;
+  if (actualSize > 0xffffffff) {
+    const hdr = new Uint8Array(16);
+    w32(hdr, 0, 1);
+    writeFourcc(hdr, 4, 'mdat');
+    w64(hdr, 8, actualSize + 8);
+    return [hdr, buf.subarray(box.pos + 8, box.end)];
+  }
+  const hdr = new Uint8Array(8);
+  w32(hdr, 0, actualSize);
+  writeFourcc(hdr, 4, 'mdat');
+  return [hdr, buf.subarray(box.pos + 8, box.end)];
+}
+
+/** 构建单个源文件的多 mdat 累计偏移映射表（修复 P0-7） */
+function buildMdatSegments(boxes, dstPayloadStart) {
+  const segments = [];
+  let cursor = dstPayloadStart;
+  for (const b of boxes) {
+    if (b.type !== 'mdat') continue;
+    const srcStart = b.pos + b.hdr;
+    const srcEnd = b.end;
+    const len = srcEnd - srcStart;
+    segments.push({ srcStart, srcEnd, dstStart: cursor, len });
+    cursor += len;
+  }
+  return { segments, nextCursor: cursor };
+}
+
+function mapSourceOffset(segments, oldOff) {
+  for (const seg of segments) {
+    if (oldOff >= seg.srcStart && oldOff <= seg.srcEnd) {
+      return seg.dstStart + (oldOff - seg.srcStart);
+    }
+  }
+  return -1;
+}
+
+/** 检查 trak 内 stco/co64 是否需要升级为 co64（任意目标偏移 > 4GB 时自动升级） */
+function patchTrakOffsets(trakBytes, segments) {
+  // 先计算每个 stco/co64 的新偏移并做边界校验
+  const patches = [];
+  let needUpgradeToCo64 = false;
+
+  function inspect(buf, start, end) {
+    const boxes = scanBoxes(buf, start, end);
+    for (const b of boxes) {
+      if (b.type === 'mdia' || b.type === 'minf' || b.type === 'stbl') {
+        if (!inspect(buf, b.pos + b.hdr, b.end)) return false;
+      } else if (b.type === 'stco') {
+        const countOff = b.pos + b.hdr + 4;
+        if (countOff + 4 > b.end) return false;
+        const count = u32(buf, countOff);
+        if (countOff + 4 + count * 4 > b.end) return false;
+        const mapped = [];
+        for (let i = 0; i < count; i++) {
+          const oldOff = u32(buf, countOff + 4 + i * 4);
+          const nextOff = mapSourceOffset(segments, oldOff);
+          if (nextOff < 0) return false;
+          if (nextOff > 0xffffffff) needUpgradeToCo64 = true;
+          mapped.push(nextOff);
+        }
+        patches.push({ type: 'stco', box: b, mapped });
+      } else if (b.type === 'co64') {
+        const countOff = b.pos + b.hdr + 4;
+        if (countOff + 4 > b.end) return false;
+        const count = u32(buf, countOff);
+        if (countOff + 4 + count * 8 > b.end) return false;
+        const mapped = [];
+        for (let i = 0; i < count; i++) {
+          const oldOff = u64(buf, countOff + 4 + i * 8);
+          const nextOff = mapSourceOffset(segments, oldOff);
+          if (nextOff < 0) return false;
+          mapped.push(nextOff);
+        }
+        patches.push({ type: 'co64', box: b, mapped });
+      }
+    }
+    return true;
+  }
+
+  if (!inspect(trakBytes, 8, trakBytes.length)) {
+    return { ok: false, why: 'bad-offset' };
+  }
+
+  if (!needUpgradeToCo64) {
+    const out = new Uint8Array(trakBytes);
+    for (const p of patches) {
+      const base = p.box.pos + p.box.hdr + 8;
+      if (p.type === 'stco') {
+        for (let i = 0; i < p.mapped.length; i++) w32(out, base + i * 4, p.mapped[i]);
+      } else {
+        for (let i = 0; i < p.mapped.length; i++) w64(out, base + i * 8, p.mapped[i]);
+      }
+    }
+    return { ok: true, bytes: out, upgraded: false };
+  }
+
+  // >4GB 路径：递归重建容器，将 stco 替换为 co64（每项多 4 字节）
+  function rebuildContainer(buf, start, end, type) {
+    const children = [];
+    for (const b of scanBoxes(buf, start, end)) {
+      if (b.type === 'mdia' || b.type === 'minf' || b.type === 'stbl') {
+        children.push(rebuildContainer(buf, b.pos + b.hdr, b.end, b.type));
+      } else if (b.type === 'stco') {
+        const entry = patches.find((p) => p.box.pos === b.pos);
+        const count = entry.mapped.length;
+        const co64 = new Uint8Array(16 + count * 8);
+        w32(co64, 0, co64.length);
+        writeFourcc(co64, 4, 'co64');
+        w32(co64, 8, 0); // version+flags
+        w32(co64, 12, count);
+        for (let i = 0; i < count; i++) w64(co64, 16 + i * 8, entry.mapped[i]);
+        children.push(co64);
+      } else if (b.type === 'co64') {
+        const entry = patches.find((p) => p.box.pos === b.pos);
+        const copy = new Uint8Array(buf.subarray(b.pos, b.end));
+        for (let i = 0; i < entry.mapped.length; i++) w64(copy, b.hdr + 8 + i * 8, entry.mapped[i]);
+        children.push(copy);
+      } else {
+        children.push(buf.subarray(b.pos, b.end));
+      }
+    }
+    return makeBox(type, children);
+  }
+
+  return { ok: true, bytes: rebuildContainer(trakBytes, 8, trakBytes.length, 'trak'), upgraded: true };
+}
+
+/** 提取单个 fMP4 的 (moof + 可选中间 box + mdat) 片段组 */
+function extractFragments(buf, boxes, timescale) {
+  const frags = [];
+  for (let i = 0; i < boxes.length; i++) {
+    if (boxes[i].type !== 'moof') continue;
+    const moofBox = boxes[i];
+    const extras = [];
+    let mdatBox = null;
+    let j = i + 1;
+    while (j < boxes.length && boxes[j].type !== 'moof') {
+      if (boxes[j].type === 'mdat') {
+        mdatBox = boxes[j];
+        break;
+      }
+      extras.push(boxes[j]);
+      j++;
+    }
+    if (!mdatBox) return null;
+    const decodeSec = readMoofDecodeSec(buf, moofBox, timescale);
+    frags.push({ moofBox, extras, mdatBox, decodeSec, seq: frags.length });
+    i = j;
+  }
+  return frags;
+}
+
+/**
+ * 纯 JS 无损合流视频与音频 MP4/fMP4。
+ * @param {Uint8Array} videoU8
+ * @param {Uint8Array} audioU8
+ * @param {Record<string, any>} [opts] { wantParts, deferBlob, maxBytes }
+ * @returns {{ ok: boolean, blob?: Blob, parts?: Uint8Array[], size?: number, vCut?: number, why?: string }}
+ */
+function muxMp4(videoU8, audioU8, opts = {}) {
+  try {
+    if (!(videoU8 instanceof Uint8Array) || !(audioU8 instanceof Uint8Array)) {
+      return { ok: false, why: 'invalid-input' };
+    }
+    const maxBytes = opts.maxBytes ?? LIMITS.JS_MERGE_MAX;
+    if (maxBytes > 0 && videoU8.byteLength + audioU8.byteLength > maxBytes) {
+      return { ok: false, why: 'too-large' };
+    }
+
+    const vTop = scanBoxes(videoU8);
+    const aTop = scanBoxes(audioU8);
+    const vMoov = findBox(vTop, 'moov');
+    const aMoov = findBox(aTop, 'moov');
+    if (!vMoov || !aMoov) return { ok: false, why: 'no-moov' };
+
+    // Box 树级加密检测（消除 raw byte 误报）
+    if (
+      hasEncryptedBox(videoU8, vMoov.pos + vMoov.hdr, vMoov.end) ||
+      hasEncryptedBox(audioU8, aMoov.pos + aMoov.hdr, aMoov.end) ||
+      vTop.some((b) => b.type === 'pssh') ||
+      aTop.some((b) => b.type === 'pssh')
+    ) {
+      return { ok: false, why: 'encrypted' };
+    }
+
+    const vMoovKids = scanBoxes(videoU8, vMoov.pos + vMoov.hdr, vMoov.end);
+    const aMoovKids = scanBoxes(audioU8, aMoov.pos + aMoov.hdr, aMoov.end);
+    const vMvhd = findBox(vMoovKids, 'mvhd');
+    const vTrak = findBox(vMoovKids, 'trak');
+    const aTrak = findBox(aMoovKids, 'trak');
+    if (!vMvhd || !vTrak || !aTrak) return { ok: false, why: 'no-trak' };
+
+    const vFtyp = findBox(vTop, 'ftyp');
+    const ftypOut = vFtyp
+      ? videoU8.subarray(vFtyp.pos, vFtyp.end)
+      : (() => {
+          const b = new Uint8Array(24);
+          w32(b, 0, 24);
+          writeFourcc(b, 4, 'ftyp');
+          writeFourcc(b, 8, 'isom');
+          w32(b, 12, 512);
+          writeFourcc(b, 16, 'isom');
+          writeFourcc(b, 20, 'iso6');
+          return b;
+        })();
+
+    const mvhdCopy = new Uint8Array(videoU8.subarray(vMvhd.pos, vMvhd.end));
+    const vTrakCopy = new Uint8Array(videoU8.subarray(vTrak.pos, vTrak.end));
+    const aTrakCopy = new Uint8Array(audioU8.subarray(aTrak.pos, aTrak.end));
+
+    const vTrackId = readTrakId(vTrakCopy) || 1;
+    const aTrackId = vTrackId === 1 ? 2 : 1;
+    setTrakId(aTrakCopy, aTrackId);
+    setMvhdNextTrackId(mvhdCopy, Math.max(vTrackId, aTrackId) + 1);
+
+    const udtaMetaBox = buildUdtaMetaBox(opts.metadata);
+    const isFragmented = vTop.some((b) => b.type === 'moof') || aTop.some((b) => b.type === 'moof');
+
+    // =========================================================================
+    // 路径 A：Fragmented MP4（moof + mdat）
+    // =========================================================================
+    if (isFragmented) {
+      const vMvex = findBox(vMoovKids, 'mvex');
+      const aMvex = findBox(aMoovKids, 'mvex');
+      const mvexKids = [];
+      if (vMvex) {
+        for (const b of scanBoxes(videoU8, vMvex.pos + vMvex.hdr, vMvex.end)) {
+          mvexKids.push(new Uint8Array(videoU8.subarray(b.pos, b.end)));
+        }
+      }
+      if (aMvex) {
+        for (const b of scanBoxes(audioU8, aMvex.pos + aMvex.hdr, aMvex.end)) {
+          if (b.type === 'trex') {
+            const trexCopy = new Uint8Array(audioU8.subarray(b.pos, b.end));
+            patchTrexTrackId(trexCopy, aTrackId);
+            mvexKids.push(trexCopy);
+          }
+        }
+      }
+
+      /** @type {Uint8Array[]} */
+      const moovChildren = [mvhdCopy, vTrakCopy, aTrakCopy];
+      if (mvexKids.length) moovChildren.push(makeBox('mvex', mvexKids));
+      if (udtaMetaBox) moovChildren.push(udtaMetaBox);
+      const newMoov = makeBox('moov', moovChildren);
+
+      const vScale = readTrakTimescale(vTrakCopy);
+      const aScale = readTrakTimescale(aTrakCopy);
+      const vFrags = extractFragments(videoU8, vTop, vScale);
+      const aFrags = extractFragments(audioU8, aTop, aScale);
+      // 严禁混合分片/非分片轨道静默产出无声视频（必须音视频两轨均含有效片段）
+      if (!vFrags || !aFrags || !vFrags.length || !aFrags.length) {
+        return { ok: false, why: 'bad-moof' };
+      }
+
+      const canInterleave =
+        vFrags.every((f) => f.decodeSec != null) && aFrags.every((f) => f.decodeSec != null);
+
+      const parts = [ftypOut, newMoov];
+      let outCursor = ftypOut.byteLength + newMoov.byteLength;
+      const pushFrag = (buf, frag, overrideTrackId) => {
+        const headerGrowth = frag.mdatBox.openEnded && frag.mdatBox.end - frag.mdatBox.pos > 0xffffffff ? 8 : 0;
+        const moofBytes = patchMoof(
+          buf.subarray(frag.moofBox.pos, frag.moofBox.end),
+          overrideTrackId,
+          headerGrowth,
+          {
+            oldMoofPos: frag.moofBox.pos,
+            oldMoofEnd: frag.moofBox.end,
+            oldMdatEnd: frag.mdatBox.end,
+            newMoofPos: outCursor,
+          }
+        );
+        if (!moofBytes) return false;
+        parts.push(moofBytes);
+        outCursor += moofBytes.byteLength;
+        for (const ex of frag.extras) {
+          const slice = buf.subarray(ex.pos, ex.end);
+          parts.push(slice);
+          outCursor += slice.byteLength;
+        }
+        for (const chunk of safeMdatSlice(buf, frag.mdatBox)) {
+          parts.push(chunk);
+          outCursor += chunk.byteLength;
+        }
+        return true;
+      };
+
+      let vCut = 0;
+      if (canInterleave) {
+        let vi = 0;
+        let ai = 0;
+        while (vi < vFrags.length || ai < aFrags.length) {
+          const okFrag =
+            vi < vFrags.length && (ai >= aFrags.length || vFrags[vi].decodeSec <= aFrags[ai].decodeSec)
+              ? pushFrag(videoU8, vFrags[vi++], null)
+              : pushFrag(audioU8, aFrags[ai++], aTrackId);
+          if (!okFrag) return { ok: false, why: 'tfhd-base-data-offset' };
+        }
+        vCut = parts.length;
+      } else {
+        for (const vf of vFrags) {
+          if (!pushFrag(videoU8, vf, null)) return { ok: false, why: 'tfhd-base-data-offset' };
+        }
+        vCut = parts.length;
+        for (const af of aFrags) {
+          if (!pushFrag(audioU8, af, aTrackId)) return { ok: false, why: 'tfhd-base-data-offset' };
+        }
+      }
+
+      const size = parts.reduce((s, p) => s + p.byteLength, 0);
+      if (opts.wantParts || opts.deferBlob) return { ok: true, parts, vCut, size };
+      return { ok: true, blob: new Blob(parts, { type: 'video/mp4' }), size };
+    }
+
+    // =========================================================================
+    // 路径 B：标准 MP4（moov + 一个或多个 mdat），支持多 mdat 累计映射与 >4GB co64
+    // =========================================================================
+    const vMdats = vTop.filter((b) => b.type === 'mdat');
+    const aMdats = aTop.filter((b) => b.type === 'mdat');
+    if (!vMdats.length || !aMdats.length) return { ok: false, why: 'no-mdat' };
+
+    const vPayloadBytes = vMdats.reduce((s, b) => s + (b.end - (b.pos + b.hdr)), 0);
+    const aPayloadBytes = aMdats.reduce((s, b) => s + (b.end - (b.pos + b.hdr)), 0);
+    const totalPayload = vPayloadBytes + aPayloadBytes;
+    const useLargeMdat = totalPayload + 8 > 0xffffffff;
+    const mdatHdrLen = useLargeMdat ? 16 : 8;
+
+    // 多轮定长收敛（最多 4 轮）：处理音/视频轨级联 stco->co64 升级与可选 udta/meta/ilst 导致的 moov 尺寸变化
+    const baseMoovKids = udtaMetaBox ? [mvhdCopy, vTrakCopy, aTrakCopy, udtaMetaBox] : [mvhdCopy, vTrakCopy, aTrakCopy];
+    let finalMoov = makeBox('moov', baseMoovKids);
+    let converged = false;
+    for (let pass = 0; pass < 4; pass++) {
+      const mdatPayloadStart = ftypOut.byteLength + finalMoov.byteLength + mdatHdrLen;
+      const vMap = buildMdatSegments(vTop, mdatPayloadStart);
+      const aMap = buildMdatSegments(aTop, vMap.nextCursor);
+
+      const vPatched = patchTrakOffsets(vTrakCopy, vMap.segments);
+      if (!vPatched.ok) return { ok: false, why: vPatched.why };
+      const aPatched = patchTrakOffsets(aTrakCopy, aMap.segments);
+      if (!aPatched.ok) return { ok: false, why: aPatched.why };
+
+      const nextKids = udtaMetaBox
+        ? [mvhdCopy, vPatched.bytes, aPatched.bytes, udtaMetaBox]
+        : [mvhdCopy, vPatched.bytes, aPatched.bytes];
+      const candidateMoov = makeBox('moov', nextKids);
+      const sizeChanged = candidateMoov.byteLength !== finalMoov.byteLength;
+      finalMoov = candidateMoov;
+      if (!sizeChanged) {
+        converged = true;
+        break;
+      }
+    }
+    if (!converged) return { ok: false, why: 'moov-convergence' };
+
+    const mdatHdr = new Uint8Array(mdatHdrLen);
+    if (useLargeMdat) {
+      w32(mdatHdr, 0, 1);
+      writeFourcc(mdatHdr, 4, 'mdat');
+      w64(mdatHdr, 8, totalPayload + 16);
+    } else {
+      w32(mdatHdr, 0, totalPayload + 8);
+      writeFourcc(mdatHdr, 4, 'mdat');
+    }
+
+    const parts = [ftypOut, finalMoov, mdatHdr];
+    for (const b of vMdats) parts.push(videoU8.subarray(b.pos + b.hdr, b.end));
+    const vCut = parts.length;
+    for (const b of aMdats) parts.push(audioU8.subarray(b.pos + b.hdr, b.end));
+
+    const size = parts.reduce((s, p) => s + p.byteLength, 0);
+    if (opts.wantParts || opts.deferBlob) return { ok: true, parts, vCut, size };
+    return { ok: true, blob: new Blob(parts, { type: 'video/mp4' }), size };
+  } catch (err) {
+    return { ok: false, why: err?.message || String(err) };
+  }
+}
+
+exports.scanBoxes = scanBoxes;
+exports.buildUdtaMetaBox = buildUdtaMetaBox;
+exports.hasEncryptedBox = hasEncryptedBox;
+exports.muxMp4 = muxMp4;
+});
+
+// --- module: media/streaming-muxer.js ---
+__define("media/streaming-muxer.js", (exports, __require, module) => {
+// >4 GB 流式 64 位 co64 / largesize MP4 无损合流器（零第三方依赖、恒定低内存）
+// 仅在内存中驻留 initSegment（ftyp + moov）与单个当前流块，支持 4.5 GB+ 超大文件逐块直写磁盘
+
+const { buildUdtaMetaBox, hasEncryptedBox, scanBoxes } = __require("media/mp4-muxer.js");
+
+/** 32 位 stco 偏移上限（4 GiB - 1），超过该阈值必须使用 64 位 co64 */
+const CO64_THRESHOLD_BYTES = 0xffffffff;
+
+const MAX_UINT64 = 0xffffffffffffffffn;
+const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
+const MDAT_LARGE_HEADER_BYTES = 16;
+
+function toDataView(buf) {
+  if (buf instanceof DataView) return buf;
+  if (ArrayBuffer.isView(buf)) {
+    return new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  }
+  throw new TypeError('expected DataView or TypedArray');
+}
+
+function toBigIntValue(value, label = 'value') {
+  if (typeof value === 'bigint') return value;
+  if (typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value)) {
+    return BigInt(value);
+  }
+  throw new RangeError(`invalid integer ${label}: ${String(value)}`);
+}
+
+function writeFourcc(buf, offset, tag) {
+  buf[offset] = tag.charCodeAt(0);
+  buf[offset + 1] = tag.charCodeAt(1);
+  buf[offset + 2] = tag.charCodeAt(2);
+  buf[offset + 3] = tag.charCodeAt(3);
+}
+
+function makeBox(type, children) {
+  const payloadLen = children.reduce((sum, c) => sum + c.byteLength, 0);
+  const total = 8 + payloadLen;
+  if (total > CO64_THRESHOLD_BYTES) {
+    throw new RangeError(`box ${type} exceeds 32-bit container limit`);
+  }
+  const out = new Uint8Array(total);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(0, total, false);
+  writeFourcc(out, 4, type);
+  let off = 8;
+  for (const child of children) {
+    out.set(child, off);
+    off += child.byteLength;
+  }
+  return out;
+}
+
+function findBox(boxes, type) {
+  return boxes.find((b) => b.type === type) || null;
+}
+
+function readUint64BEBigInt(dv, offset) {
+  const view = toDataView(dv);
+  const hi = BigInt(view.getUint32(offset, false));
+  const lo = BigInt(view.getUint32(offset + 4, false));
+  return (hi << 32n) | lo;
+}
+
+/**
+ * 以 BigInt 精确写入 64 位无符号大端整数（支持 >4 GiB 至 2^64-1）
+ * @param {DataView | Uint8Array} dv
+ * @param {number} offset
+ * @param {number | bigint} value
+ */
+function writeUint64BE(dv, offset, value) {
+  const view = toDataView(dv);
+  const big = toBigIntValue(value, 'uint64');
+  if (big < 0n || big > MAX_UINT64) {
+    throw new RangeError(`uint64 out of range: ${big.toString()}`);
+  }
+  const hi = Number((big >> 32n) & 0xffffffffn);
+  const lo = Number(big & 0xffffffffn);
+  view.setUint32(offset, hi, false);
+  view.setUint32(offset + 4, lo, false);
+}
+
+/**
+ * 以 BigInt 精确读取 64 位无符号大端整数（支持 >4 GiB 至 Number.MAX_SAFE_INTEGER）
+ * @param {DataView | Uint8Array} dv
+ * @param {number} offset
+ * @returns {number}
+ */
+function readUint64BE(dv, offset) {
+  const big = readUint64BEBigInt(dv, offset);
+  if (big > MAX_SAFE_BIGINT) {
+    throw new RangeError(`uint64 exceeds Number.MAX_SAFE_INTEGER: ${big.toString()}`);
+  }
+  return Number(big);
+}
+
+/**
+ * 将 32 位 stco 载荷（version/flags + entry_count + 4B*N）升级为完整 64 位 co64 Box
+ * @param {Uint8Array} stcoPayload
+ * @param {bigint | number} deltaBigInt
+ * @returns {Uint8Array}
+ */
+function upgradeStcoToCo64(stcoPayload, deltaBigInt) {
+  if (!(stcoPayload instanceof Uint8Array) || stcoPayload.byteLength < 8) {
+    throw new Error('invalid stco payload');
+  }
+  const srcDv = toDataView(stcoPayload);
+  const count = srcDv.getUint32(4, false);
+  if (8 + count * 4 > stcoPayload.byteLength) {
+    throw new Error('truncated stco payload');
+  }
+  const delta = toBigIntValue(deltaBigInt ?? 0n, 'delta');
+  const boxSize = 16 + count * 8;
+  const out = new Uint8Array(boxSize);
+  const outDv = new DataView(out.buffer);
+  outDv.setUint32(0, boxSize, false);
+  writeFourcc(out, 4, 'co64');
+  outDv.setUint32(8, 0, false); // version=0, flags=0
+  outDv.setUint32(12, count, false);
+
+  for (let i = 0; i < count; i++) {
+    const oldOff = BigInt(srcDv.getUint32(8 + i * 4, false));
+    const nextOff = oldOff + delta;
+    if (nextOff < 0n) {
+      throw new RangeError(`negative co64 offset at index ${i}`);
+    }
+    writeUint64BE(outDv, 16 + i * 8, nextOff);
+  }
+  return out;
+}
+
+/**
+ * 按 64 位 BigInt 偏移增量重写已有 co64 载荷（version/flags + entry_count + 8B*N）为完整 co64 Box
+ * @param {Uint8Array} co64Payload
+ * @param {bigint | number} deltaBigInt
+ * @returns {Uint8Array}
+ */
+function rewriteCo64(co64Payload, deltaBigInt) {
+  if (!(co64Payload instanceof Uint8Array) || co64Payload.byteLength < 8) {
+    throw new Error('invalid co64 payload');
+  }
+  const srcDv = toDataView(co64Payload);
+  const count = srcDv.getUint32(4, false);
+  if (8 + count * 8 > co64Payload.byteLength) {
+    throw new Error('truncated co64 payload');
+  }
+  const delta = toBigIntValue(deltaBigInt ?? 0n, 'delta');
+  const boxSize = 16 + count * 8;
+  const out = new Uint8Array(boxSize);
+  const outDv = new DataView(out.buffer);
+  outDv.setUint32(0, boxSize, false);
+  writeFourcc(out, 4, 'co64');
+  outDv.setUint32(8, 0, false); // version=0, flags=0
+  outDv.setUint32(12, count, false);
+
+  for (let i = 0; i < count; i++) {
+    const oldOff = readUint64BEBigInt(srcDv, 8 + i * 8);
+    const nextOff = oldOff + delta;
+    if (nextOff < 0n) {
+      throw new RangeError(`negative co64 offset at index ${i}`);
+    }
+    writeUint64BE(outDv, 16 + i * 8, nextOff);
+  }
+  return out;
+}
+
+function readTrakId(trakBytes) {
+  const top = scanBoxes(trakBytes, 0, trakBytes.byteLength);
+  const trakBox = top[0];
+  if (!trakBox || trakBox.type !== 'trak') return 0;
+  const tkhd = findBox(scanBoxes(trakBytes, trakBox.pos + trakBox.hdr, trakBox.end), 'tkhd');
+  if (!tkhd) return 0;
+  const ver = trakBytes[tkhd.pos + tkhd.hdr];
+  const off = tkhd.pos + tkhd.hdr + (ver === 1 ? 20 : 12);
+  if (off + 4 > tkhd.end) return 0;
+  return toDataView(trakBytes).getUint32(off, false);
+}
+
+function patchTkhdTrackId(tkhdBytes, hdrLen, newTrackId) {
+  const copy = new Uint8Array(tkhdBytes);
+  if (newTrackId != null && Number.isInteger(newTrackId) && newTrackId > 0) {
+    const ver = copy[hdrLen];
+    const idOff = hdrLen + (ver === 1 ? 20 : 12);
+    if (idOff + 4 <= copy.byteLength) {
+      toDataView(copy).setUint32(idOff, newTrackId >>> 0, false);
+    }
+  }
+  return copy;
+}
+
+function patchMvhdNextTrackId(mvhdBytes, hdrLen, nextId) {
+  const copy = new Uint8Array(mvhdBytes);
+  const ver = copy[hdrLen];
+  const off = hdrLen + (ver === 1 ? 108 : 96);
+  if (off + 4 <= copy.byteLength) {
+    toDataView(copy).setUint32(off, nextId >>> 0, false);
+  }
+  return copy;
+}
+
+/**
+ * 递归重写单个 trak Box：更新 tkhd.track_ID，将 stbl 内的 stco 升级为 co64（或重写既有 co64），
+ * 原样保留 edts/elst 与其余全部采样表，并精确重算所有父容器 Box 长度
+ * @param {Uint8Array} trakBytes
+ * @param {bigint | number} deltaBigInt
+ * @param {number | null} [newTrackId]
+ * @returns {Uint8Array}
+ */
+function rewriteTrakToCo64(trakBytes, deltaBigInt, newTrackId = null) {
+  if (!(trakBytes instanceof Uint8Array) || trakBytes.byteLength < 8) {
+    throw new Error('invalid trak box');
+  }
+  const top = scanBoxes(trakBytes, 0, trakBytes.byteLength);
+  const root = top[0];
+  if (!root || root.type !== 'trak') {
+    throw new Error('expected trak box');
+  }
+  const delta = toBigIntValue(deltaBigInt ?? 0n, 'delta');
+
+  function rebuildBox(buf, start, end, type) {
+    /** @type {Uint8Array[]} */
+    const children = [];
+    for (const b of scanBoxes(buf, start, end)) {
+      if (type === 'trak' && b.type === 'tkhd') {
+        children.push(patchTkhdTrackId(buf.subarray(b.pos, b.end), b.hdr, newTrackId));
+      } else if (
+        (type === 'trak' && b.type === 'mdia') ||
+        (type === 'mdia' && b.type === 'minf') ||
+        (type === 'minf' && b.type === 'stbl')
+      ) {
+        children.push(rebuildBox(buf, b.pos + b.hdr, b.end, b.type));
+      } else if (type === 'stbl' && b.type === 'stco') {
+        children.push(upgradeStcoToCo64(buf.subarray(b.pos + b.hdr, b.end), delta));
+      } else if (type === 'stbl' && b.type === 'co64') {
+        children.push(rewriteCo64(buf.subarray(b.pos + b.hdr, b.end), delta));
+      } else {
+        // 完整保留 edts/elst、stsd、stts、ctts、stsc、stsz、stss 等所有无关子 Box
+        children.push(buf.subarray(b.pos, b.end));
+      }
+    }
+    return makeBox(type, children);
+  }
+
+  return rebuildBox(trakBytes, root.pos + root.hdr, root.end, 'trak');
+}
+
+function findMinChunkOffset(trakBytes) {
+  /** @type {bigint | null} */
+  let minOff = null;
+  function walk(buf, start, end) {
+    for (const b of scanBoxes(buf, start, end)) {
+      if (b.type === 'trak' || b.type === 'mdia' || b.type === 'minf' || b.type === 'stbl') {
+        walk(buf, b.pos + b.hdr, b.end);
+      } else if (b.type === 'stco') {
+        const p = b.pos + b.hdr;
+        if (p + 8 > b.end) continue;
+        const dv = toDataView(buf);
+        const cnt = dv.getUint32(p + 4, false);
+        for (let i = 0; i < cnt && p + 8 + (i + 1) * 4 <= b.end; i++) {
+          const val = BigInt(dv.getUint32(p + 8 + i * 4, false));
+          if (minOff === null || val < minOff) minOff = val;
+        }
+      } else if (b.type === 'co64') {
+        const p = b.pos + b.hdr;
+        if (p + 8 > b.end) continue;
+        const dv = toDataView(buf);
+        const cnt = dv.getUint32(p + 4, false);
+        for (let i = 0; i < cnt && p + 8 + (i + 1) * 8 <= b.end; i++) {
+          const val = readUint64BEBigInt(dv, p + 8 + i * 8);
+          if (minOff === null || val < minOff) minOff = val;
+        }
+      }
+    }
+  }
+  walk(trakBytes, 0, trakBytes.byteLength);
+  return minOff;
+}
+
+function inferSourceMdatOffset(initBuf, trakBytes) {
+  const top = scanBoxes(initBuf, 0, initBuf.byteLength);
+  const mdat = findBox(top, 'mdat');
+  if (mdat) return BigInt(mdat.pos + mdat.hdr);
+
+  const minOff = findMinChunkOffset(trakBytes);
+  if (minOff === null || minOff === 0n) return 0n;
+
+  const initLen = BigInt(initBuf.byteLength);
+  if (minOff === initLen + 16n) return initLen + 16n;
+  if (minOff >= initLen + 8n) return initLen + 8n;
+  return minOff;
+}
+
+function extractOrBuildFtyp(initBuf) {
+  const top = scanBoxes(initBuf, 0, initBuf.byteLength);
+  const ftyp = findBox(top, 'ftyp');
+  if (ftyp) return new Uint8Array(initBuf.subarray(ftyp.pos, ftyp.end));
+  const out = new Uint8Array(24);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(0, 24, false);
+  writeFourcc(out, 4, 'ftyp');
+  writeFourcc(out, 8, 'isom');
+  dv.setUint32(12, 512, false);
+  writeFourcc(out, 16, 'isom');
+  writeFourcc(out, 20, 'iso6');
+  return out;
+}
+
+/**
+ * 构造流式 64 位 co64 合流所需的 moov Box（支持直接给定目标偏移或按 videoMdatSize 自动两轮定长收敛）
+ * @param {Uint8Array} videoInit
+ * @param {Uint8Array} audioInit
+ * @param {{
+ *   videoMdatOffset?: number | bigint | null,
+ *   audioMdatOffset?: number | bigint | null,
+ *   videoSrcMdatOffset?: number | bigint | null,
+ *   audioSrcMdatOffset?: number | bigint | null,
+ *   videoMdatSize?: number | bigint | null,
+ *   metadata?: Record<string, any> | null,
+ * }} [options]
+ * @returns {Uint8Array}
+ */
+function buildStreamingMoov(videoInit, audioInit, options = {}) {
+  if (!(videoInit instanceof Uint8Array) || !(audioInit instanceof Uint8Array)) {
+    throw new TypeError('invalid initSegment');
+  }
+  const {
+    videoMdatOffset = null,
+    audioMdatOffset = null,
+    videoSrcMdatOffset = null,
+    audioSrcMdatOffset = null,
+    videoMdatSize = null,
+    metadata = null,
+  } = options || {};
+
+  const vTop = scanBoxes(videoInit, 0, videoInit.byteLength);
+  const aTop = scanBoxes(audioInit, 0, audioInit.byteLength);
+  const vMoov = findBox(vTop, 'moov');
+  const aMoov = findBox(aTop, 'moov');
+  if (!vMoov || !aMoov) {
+    throw new Error('no-moov');
+  }
+
+  if (hasEncryptedBox(videoInit, 0, videoInit.byteLength) || hasEncryptedBox(audioInit, 0, audioInit.byteLength)) {
+    throw new Error('encrypted');
+  }
+
+  const vMoovKids = scanBoxes(videoInit, vMoov.pos + vMoov.hdr, vMoov.end);
+  const aMoovKids = scanBoxes(audioInit, aMoov.pos + aMoov.hdr, aMoov.end);
+  const vMvhd = findBox(vMoovKids, 'mvhd');
+  const vTrak = findBox(vMoovKids, 'trak');
+  const aTrak = findBox(aMoovKids, 'trak');
+  if (!vMvhd || !vTrak || !aTrak) {
+    throw new Error('no-trak');
+  }
+
+  const vTrakSlice = videoInit.subarray(vTrak.pos, vTrak.end);
+  const aTrakSlice = audioInit.subarray(aTrak.pos, aTrak.end);
+
+  const vTrackId = readTrakId(vTrakSlice) || 1;
+  const rawATrackId = readTrakId(aTrakSlice) || 2;
+  const aTrackId = rawATrackId === vTrackId ? (vTrackId === 1 ? 2 : 1) : rawATrackId;
+  const mvhdPatched = patchMvhdNextTrackId(
+    videoInit.subarray(vMvhd.pos, vMvhd.end),
+    vMvhd.hdr,
+    Math.max(vTrackId, aTrackId) + 1
+  );
+  const udtaMetaBox = buildUdtaMetaBox(metadata);
+
+  const assembleMoov = (vDelta, aDelta) => {
+    const vTrakCo64 = rewriteTrakToCo64(vTrakSlice, vDelta, vTrackId);
+    const aTrakCo64 = rewriteTrakToCo64(aTrakSlice, aDelta, aTrackId);
+    /** @type {Uint8Array[]} */
+    const kids = [mvhdPatched, vTrakCo64, aTrakCo64];
+    if (udtaMetaBox) kids.push(udtaMetaBox);
+    return makeBox('moov', kids);
+  };
+
+  // 第 1 轮：占位偏移 0n 升级 stco -> co64，测得精确不变的 moov 字节长度
+  const placeholderMoov = assembleMoov(0n, 0n);
+
+  const vSrc =
+    videoSrcMdatOffset != null ? toBigIntValue(videoSrcMdatOffset, 'videoSrcMdatOffset') : inferSourceMdatOffset(videoInit, vTrakSlice);
+  const aSrc =
+    audioSrcMdatOffset != null ? toBigIntValue(audioSrcMdatOffset, 'audioSrcMdatOffset') : inferSourceMdatOffset(audioInit, aTrakSlice);
+
+  /** @type {bigint} */
+  let targetVOffset;
+  /** @type {bigint} */
+  let targetAOffset;
+  if (videoMdatOffset != null && audioMdatOffset != null) {
+    targetVOffset = toBigIntValue(videoMdatOffset, 'videoMdatOffset');
+    targetAOffset = toBigIntValue(audioMdatOffset, 'audioMdatOffset');
+  } else if (videoMdatSize != null) {
+    const ftypOut = extractOrBuildFtyp(videoInit);
+    const mdatStartOffset = BigInt(ftypOut.byteLength) + BigInt(placeholderMoov.byteLength);
+    targetVOffset = mdatStartOffset + BigInt(MDAT_LARGE_HEADER_BYTES);
+    targetAOffset = targetVOffset + toBigIntValue(videoMdatSize, 'videoMdatSize');
+  } else {
+    throw new Error('missing-mdat-offset');
+  }
+
+  // 第 2 轮：写入最终 64 位偏移并校验 moov 长度严格不变（co64 项宽恒定 8 字节）
+  const finalMoov = assembleMoov(targetVOffset - vSrc, targetAOffset - aSrc);
+  if (finalMoov.byteLength !== placeholderMoov.byteLength) {
+    throw new Error('moov-size-drift');
+  }
+  return finalMoov;
+}
+
+/**
+ * 从标准内存 MP4 缓冲区提取流式合流所需的轨道描述（支持 32 位与 64 位 largesize mdat）
+ * @param {Uint8Array} mp4Bytes
+ * @param {{ chunkSize?: number }} [opts]
+ */
+function extractTrackForStreaming(mp4Bytes, opts = {}) {
+  if (!(mp4Bytes instanceof Uint8Array) || mp4Bytes.byteLength < 8) {
+    throw new Error('invalid mp4 buffer');
+  }
+  const top = scanBoxes(mp4Bytes, 0, mp4Bytes.byteLength);
+  const ftyp = findBox(top, 'ftyp');
+  const moov = findBox(top, 'moov');
+  const mdat = findBox(top, 'mdat');
+  if (!moov) throw new Error('no-moov');
+  if (!mdat) throw new Error('no-mdat');
+
+  const ftypSlice = ftyp ? mp4Bytes.subarray(ftyp.pos, ftyp.end) : null;
+  const moovSlice = mp4Bytes.subarray(moov.pos, moov.end);
+  const initLen = (ftypSlice ? ftypSlice.byteLength : 0) + moovSlice.byteLength;
+  const initSegment = new Uint8Array(initLen);
+  let off = 0;
+  if (ftypSlice) {
+    initSegment.set(ftypSlice, off);
+    off += ftypSlice.byteLength;
+  }
+  initSegment.set(moovSlice, off);
+
+  const mdatDataOffset = mdat.pos + mdat.hdr;
+  const mdatEnd = mdat.end;
+  const mdatSize = mdatEnd - mdatDataOffset;
+  const step = Math.max(1024, Number(opts?.chunkSize) || 65536);
+
+  async function* readMdatChunks() {
+    for (let cursor = mdatDataOffset; cursor < mdatEnd; cursor += step) {
+      yield mp4Bytes.subarray(cursor, Math.min(cursor + step, mdatEnd));
+    }
+  }
+
+  return {
+    initSegment,
+    mdatDataOffset,
+    mdatSize,
+    readMdatChunks,
+  };
+}
+
+function isValidTrack(track) {
+  return (
+    track &&
+    typeof track === 'object' &&
+    track.initSegment instanceof Uint8Array &&
+    typeof track.mdatSize === 'number' &&
+    Number.isFinite(track.mdatSize) &&
+    Number.isInteger(track.mdatSize) &&
+    track.mdatSize >= 0 &&
+    typeof track.readMdatChunks === 'function'
+  );
+}
+
+function toUint8Chunk(chunk) {
+  if (chunk instanceof Uint8Array) return chunk;
+  if (ArrayBuffer.isView(chunk)) {
+    return new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+  }
+  if (chunk instanceof ArrayBuffer) {
+    return new Uint8Array(chunk);
+  }
+  throw new TypeError('invalid mdat chunk');
+}
+
+async function safeAbortWritable(writable) {
+  try {
+    if (writable && typeof writable.abort === 'function') {
+      await writable.abort();
+    }
+  } catch {}
+}
+
+/**
+ * 恒定低内存流式 64 位 co64 MP4 合流器：
+ * 顺序写出 ftyp -> co64 moov -> 16 字节 64 位 mdat largesize 头部 -> 视频流块 -> 音频流块 -> close()
+ * 绝不在内存中全量缓存 mdat，适用于 4.5 GB+ 超大视频无损合流
+ * @param {{
+ *   videoTrack: { initSegment: Uint8Array, mdatDataOffset?: number, mdatSize: number, readMdatChunks: () => AsyncIterable<Uint8Array> | Iterable<Uint8Array> },
+ *   audioTrack: { initSegment: Uint8Array, mdatDataOffset?: number, mdatSize: number, readMdatChunks: () => AsyncIterable<Uint8Array> | Iterable<Uint8Array> },
+ *   writable: { write: (chunk: Uint8Array) => Promise<any> | any, close: () => Promise<any> | any, abort?: () => Promise<any> | any },
+ *   metadata?: Record<string, any> | null,
+ *   onProgress?: ((info: { phase: 'video' | 'audio', writtenBytes: number, totalBytes: number, percent: number }) => void) | null,
+ *   signal?: AbortSignal | null,
+ * }} params
+ */
+async function streamMuxCo64Mp4({
+  videoTrack,
+  audioTrack,
+  writable,
+  metadata = null,
+  onProgress = null,
+  signal = null,
+} = /** @type {any} */ ({})) {
+  if (
+    !isValidTrack(videoTrack) ||
+    !isValidTrack(audioTrack) ||
+    !writable ||
+    typeof writable.write !== 'function' ||
+    typeof writable.close !== 'function'
+  ) {
+    return { ok: false, why: 'invalid-input' };
+  }
+
+  if (signal?.aborted) {
+    await safeAbortWritable(writable);
+    return { ok: false, cancelled: true, why: 'aborted' };
+  }
+
+  try {
+    if (
+      hasEncryptedBox(videoTrack.initSegment, 0, videoTrack.initSegment.byteLength) ||
+      hasEncryptedBox(audioTrack.initSegment, 0, audioTrack.initSegment.byteLength)
+    ) {
+      await safeAbortWritable(writable);
+      return { ok: false, why: 'encrypted' };
+    }
+
+    const ftypOut = extractOrBuildFtyp(videoTrack.initSegment);
+    const videoMdatSizeBig = BigInt(videoTrack.mdatSize);
+    const audioMdatSizeBig = BigInt(audioTrack.mdatSize);
+
+    const moovOut = buildStreamingMoov(videoTrack.initSegment, audioTrack.initSegment, {
+      videoSrcMdatOffset: videoTrack.mdatDataOffset ?? null,
+      audioSrcMdatOffset: audioTrack.mdatDataOffset ?? null,
+      videoMdatSize: videoMdatSizeBig,
+      metadata,
+    });
+
+    const mdatStartOffsetBig = BigInt(ftypOut.byteLength) + BigInt(moovOut.byteLength);
+    const mdatBoxSizeBig = BigInt(MDAT_LARGE_HEADER_BYTES) + videoMdatSizeBig + audioMdatSizeBig;
+    const videoDataOffsetBig = mdatStartOffsetBig + BigInt(MDAT_LARGE_HEADER_BYTES);
+    const audioDataOffsetBig = videoDataOffsetBig + videoMdatSizeBig;
+    const totalBytesBig = mdatStartOffsetBig + mdatBoxSizeBig;
+
+    // 16 字节 64 位 largesize mdat 头部：[0,0,0,1, 'm','d','a','t', uint64BE(mdatBoxSize)]
+    const mdatHdr = new Uint8Array(MDAT_LARGE_HEADER_BYTES);
+    const mdatDv = new DataView(mdatHdr.buffer);
+    mdatDv.setUint32(0, 1, false);
+    writeFourcc(mdatHdr, 4, 'mdat');
+    writeUint64BE(mdatDv, 8, mdatBoxSizeBig);
+
+    await writable.write(ftypOut);
+    await writable.write(moovOut);
+    await writable.write(mdatHdr);
+
+    let writtenTotal = BigInt(ftypOut.byteLength + moovOut.byteLength + MDAT_LARGE_HEADER_BYTES);
+
+    const emitProgress = (phase) => {
+      if (typeof onProgress !== 'function') return;
+      try {
+        const pct = totalBytesBig > 0n ? Math.min(100, Number((writtenTotal * 100n) / totalBytesBig)) : 100;
+        onProgress({
+          phase,
+          writtenBytes: Number(writtenTotal),
+          totalBytes: Number(totalBytesBig),
+          percent: pct,
+        });
+      } catch {}
+    };
+
+    // 逐块流式写出视频 mdat 载荷（绝不合并缓存）
+    let videoWritten = 0n;
+    for await (const rawChunk of videoTrack.readMdatChunks()) {
+      if (signal?.aborted) {
+        await safeAbortWritable(writable);
+        return { ok: false, cancelled: true, why: 'aborted' };
+      }
+      const chunk = toUint8Chunk(rawChunk);
+      if (chunk.byteLength === 0) continue;
+      await writable.write(chunk);
+      videoWritten += BigInt(chunk.byteLength);
+      writtenTotal += BigInt(chunk.byteLength);
+      emitProgress('video');
+    }
+    if (videoWritten !== videoMdatSizeBig) {
+      await safeAbortWritable(writable);
+      return { ok: false, why: 'size-mismatch' };
+    }
+
+    // 逐块流式写出音频 mdat 载荷
+    let audioWritten = 0n;
+    for await (const rawChunk of audioTrack.readMdatChunks()) {
+      if (signal?.aborted) {
+        await safeAbortWritable(writable);
+        return { ok: false, cancelled: true, why: 'aborted' };
+      }
+      const chunk = toUint8Chunk(rawChunk);
+      if (chunk.byteLength === 0) continue;
+      await writable.write(chunk);
+      audioWritten += BigInt(chunk.byteLength);
+      writtenTotal += BigInt(chunk.byteLength);
+      emitProgress('audio');
+    }
+    if (audioWritten !== audioMdatSizeBig) {
+      await safeAbortWritable(writable);
+      return { ok: false, why: 'size-mismatch' };
+    }
+
+    if (signal?.aborted) {
+      await safeAbortWritable(writable);
+      return { ok: false, cancelled: true, why: 'aborted' };
+    }
+
+    await writable.close();
+
+    return {
+      ok: true,
+      totalBytes: Number(totalBytesBig),
+      co64Used: true,
+      mdatStartOffset: Number(mdatStartOffsetBig),
+      mdatBoxSize: Number(mdatBoxSizeBig),
+      videoDataOffset: Number(videoDataOffsetBig),
+      audioDataOffset: Number(audioDataOffsetBig),
+    };
+  } catch (err) {
+    await safeAbortWritable(writable);
+    if (signal?.aborted || err?.name === 'AbortError') {
+      return { ok: false, cancelled: true, why: 'aborted' };
+    }
+    return { ok: false, why: err?.message || String(err) };
+  }
+}
+
+exports.CO64_THRESHOLD_BYTES = CO64_THRESHOLD_BYTES;
+exports.writeUint64BE = writeUint64BE;
+exports.readUint64BE = readUint64BE;
+exports.upgradeStcoToCo64 = upgradeStcoToCo64;
+exports.rewriteCo64 = rewriteCo64;
+exports.rewriteTrakToCo64 = rewriteTrakToCo64;
+exports.buildStreamingMoov = buildStreamingMoov;
+exports.extractTrackForStreaming = extractTrackForStreaming;
+exports.streamMuxCo64Mp4 = streamMuxCo64Mp4;
+});
+
+// --- module: media/ffmpeg-client.js ---
+__define("media/ffmpeg-client.js", (exports, __require, module) => {
+// FFmpeg WASM 客户端（默认退居二线，按需启用）
+// 修复 P1-5: 挂载 worker.onerror / onmessageerror，拒绝所有悬挂 Promise，杜绝静默永久挂死
+
+const { FFMPEG_FILES } = __require("shared/constants.js");
+const { log } = __require("shared/logger.js");
+const { isOomErrorMessage } = __require("shared/utils.js");
+const { runtime } = __require("state/runtime-store.js");
+
+class FFmpegClient {
+  constructor() {
+    this.worker = null;
+    this.pending = new Map();
+    this.nextId = 1;
+    this.loaded = false;
+    this.onLog = null;
+    this.onProgress = null;
+  }
+
+  _rejectAll(reason) {
+    const err = reason instanceof Error ? reason : new Error(String(reason || 'FFmpeg worker crashed'));
+    for (const entry of this.pending.values()) {
+      try { entry.reject(err); } catch {}
+    }
+    this.pending.clear();
+  }
+
+  _send(type, data, transfer = []) {
+    if (!this.worker) return Promise.reject(new Error('FFmpeg worker 未初始化'));
+    return new Promise((resolve, reject) => {
+      const id = this.nextId++;
+      this.pending.set(id, { resolve, reject });
+      try {
+        this.worker.postMessage({ id, type, data }, transfer);
+      } catch (err) {
+        this.pending.delete(id);
+        reject(err);
+      }
+    });
+  }
+
+  async load(config = {}) {
+    if (this.loaded && this.worker) return true;
+    const workerUrl = config.classWorkerURL;
+    if (!workerUrl) throw new Error('缺少 FFmpeg worker 地址');
+
+    this.worker = new Worker(workerUrl);
+    this.worker.onmessage = (ev) => {
+      const { id, type, data } = ev.data || {};
+      if (type === 'LOG') {
+        try { this.onLog?.(data); } catch {}
+        return;
+      }
+      if (type === 'PROGRESS') {
+        try { this.onProgress?.(data); } catch {}
+        return;
+      }
+      const entry = this.pending.get(id);
+      if (!entry) return;
+      this.pending.delete(id);
+      if (type === 'ERROR') {
+        entry.reject(new Error(typeof data === 'string' ? data : data?.message || 'FFmpeg error'));
+      } else {
+        entry.resolve(data);
+      }
+    };
+    this.worker.onerror = (ev) => {
+      this.loaded = false;
+      this._rejectAll(new Error(`FFmpeg worker 运行错误: ${ev?.message || 'unknown'}`));
+    };
+    this.worker.onmessageerror = () => {
+      this.loaded = false;
+      this._rejectAll(new Error('FFmpeg worker 消息反序列化失败'));
+    };
+
+    try {
+      await this._send('LOAD', {
+        coreURL: config.coreURL,
+        wasmURL: config.wasmURL,
+        workerURL: config.workerURL,
+      });
+      this.loaded = true;
+      return true;
+    } catch (err) {
+      this.terminate();
+      throw err;
+    }
+  }
+
+  writeFile(path, data) {
+    const u8 = data instanceof Uint8Array ? data : new Uint8Array(data);
+    return this._send('WRITE_FILE', { path, data: u8 }, [u8.buffer]);
+  }
+
+  readFile(path) {
+    return this._send('READ_FILE', { path });
+  }
+
+  deleteFile(path) {
+    return this._send('DELETE_FILE', { path });
+  }
+
+  exec(args, timeout = -1) {
+    return this._send('EXEC', { args, timeout });
+  }
+
+  terminate() {
+    this.loaded = false;
+    this._rejectAll(new Error('FFmpeg worker 已终止'));
+    if (this.worker) {
+      try { this.worker.terminate(); } catch {}
+      this.worker = null;
+    }
+  }
+}
+
+function terminateFfmpeg(rt = runtime) {
+  if (rt.ffmpegInstance) {
+    try { rt.ffmpegInstance.terminate(); } catch {}
+    rt.ffmpegInstance = null;
+  }
+  rt.ffmpegUsedFiles?.clear?.();
+}
+
+function revokeFfmpegCoreUrls(rt = runtime) {
+  if (!rt.ffmpegCore) return;
+  for (const key of ['classWorkerURL', 'coreURL', 'wasmURL']) {
+    if (rt.ffmpegCore[key]) {
+      try { URL.revokeObjectURL(rt.ffmpegCore[key]); } catch {}
+    }
+  }
+  rt.ffmpegCore = null;
+}
+
+async function fetchToBlobUrl(url, mime) {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`加载资源失败: ${url} (${resp.status})`);
+  const buf = await resp.arrayBuffer();
+  return URL.createObjectURL(new Blob([buf], { type: mime }));
+}
+
+/** 释放并缓存 FFmpeg 核心 Blob URL（失败绝不缓存，防止永久不可恢复） */
+async function resolveFfmpegAssets(rt = runtime) {
+  if (rt.ffmpegCore) return rt.ffmpegCore;
+  const base = rt.extBaseUrl || '';
+  if (!base) throw new Error('未找到扩展资源基准路径');
+
+  const [classWorkerURL, coreURL, wasmURL] = await Promise.all([
+    fetchToBlobUrl(base + FFMPEG_FILES.worker, 'text/javascript'),
+    fetchToBlobUrl(base + FFMPEG_FILES.core, 'text/javascript'),
+    fetchToBlobUrl(base + FFMPEG_FILES.wasm, 'application/wasm'),
+  ]);
+  rt.ffmpegCore = { classWorkerURL, coreURL, wasmURL };
+  return rt.ffmpegCore;
+}
+
+async function loadFfmpeg(rt = runtime, onStatus) {
+  if (rt.ffmpegInstance && rt.ffmpegInstance.loaded) return rt.ffmpegInstance;
+  onStatus?.('正在加载本地 FFmpeg 引擎…');
+  const assets = await resolveFfmpegAssets(rt);
+  const client = new FFmpegClient();
+  client.onLog = (entry) => {
+    if (entry?.message) log('[ffmpeg]', entry.message);
+  };
+  await client.load(assets);
+  rt.ffmpegInstance = client;
+  return client;
+}
+
+/**
+ * 使用 FFmpeg WASM 无损封装音视频；
+ * - 结束后始终清理 MEMFS 并 terminate 回收线性内存
+ * - 若遇 OOM 且总大小 <= wasmRetryMax (80MB)，重建 worker 重试一次
+ */
+async function mergeWithFfmpeg(videoU8, audioU8, rt = runtime, onStatus) {
+  const totalBytes = (videoU8?.byteLength || 0) + (audioU8?.byteLength || 0);
+  const runOnce = async (vBuf, aBuf) => {
+    const ff = await loadFfmpeg(rt, onStatus);
+    const vName = 'input_v.m4s';
+    const aName = 'input_a.m4s';
+    const outName = 'output.mp4';
+    try {
+      await ff.writeFile(vName, new Uint8Array(vBuf));
+      await ff.writeFile(aName, new Uint8Array(aBuf));
+      const rc = await ff.exec(['-i', vName, '-i', aName, '-c', 'copy', '-movflags', 'faststart', outName]);
+      if (rc !== 0) throw new Error(`FFmpeg 退出码异常 (${rc})`);
+      const out = await ff.readFile(outName);
+      return out instanceof Uint8Array ? out : new Uint8Array(out);
+    } finally {
+      await ff.deleteFile(vName).catch(() => {});
+      await ff.deleteFile(aName).catch(() => {});
+      await ff.deleteFile(outName).catch(() => {});
+      terminateFfmpeg(rt);
+    }
+  };
+
+  try {
+    return await runOnce(videoU8, audioU8);
+  } catch (err) {
+    terminateFfmpeg(rt);
+    if (!rt.oomRetrying && isOomErrorMessage(err?.message || err) && totalBytes <= rt.wasmRetryMax) {
+      rt.oomRetrying = true;
+      onStatus?.('FFmpeg 内存不足，正在重建重试一次…');
+      try {
+        return await runOnce(videoU8, audioU8);
+      } finally {
+        rt.oomRetrying = false;
+      }
+    }
+    throw err;
+  }
+}
+
+exports.FFmpegClient = FFmpegClient;
+exports.terminateFfmpeg = terminateFfmpeg;
+exports.revokeFfmpegCoreUrls = revokeFfmpegCoreUrls;
+exports.loadFfmpeg = loadFfmpeg;
+exports.mergeWithFfmpeg = mergeWithFfmpeg;
+});
+
+// --- module: persistence/nomerge-store.js ---
+__define("persistence/nomerge-store.js", (exports, __require, module) => {
+// 大文件「分开保存」记忆层（内存 + sessionStorage + localStorage + IndexedDB，零 HTTP Cookie 污染）
+
+const { STORAGE_KEYS } = __require("shared/constants.js");
+const { stripIndexPrefix } = __require("shared/filename.js");
+const { getLSJson, getSSJson, idbRead, idbWrite, removeLS, removeSS, setLSJson, setSSJson } = __require("shared/storage.js");
+
+
+
+
+
+
+
+
+
+const { runtime } = __require("state/runtime-store.js");
+
+const IDB_KEY = 'nomerge_map';
+const MAX_ENTRIES = 200;
+
+function pruneMap(map, keepKeys = []) {
+  const keys = Object.keys(map);
+  if (keys.length <= MAX_ENTRIES) return map;
+  const keepSet = new Set(keepKeys);
+  const sorted = keys
+    .filter((k) => !keepSet.has(k))
+    .map((k) => [k, Number(map[k]) || 0])
+    .sort((a, b) => Number(a[1]) - Number(b[1]));
+  const toDrop = keys.length - MAX_ENTRIES;
+  for (let i = 0; i < toDrop && i < sorted.length; i++) {
+    delete map[sorted[i][0]];
+  }
+  return map;
+}
+
+function loadSyncMap() {
+  const ss = getSSJson(STORAGE_KEYS.NOMERGE, {}) || {};
+  const ls = getLSJson(STORAGE_KEYS.NOMERGE, {}) || {};
+  return Object.assign(Object.create(null), ls, ss);
+}
+
+function matchInMap(map, name, bare) {
+  if (!map || typeof map !== 'object') return false;
+  if (Object.hasOwn(map, name) && map[name]) return true;
+  if (bare && bare !== name && Object.hasOwn(map, bare) && map[bare]) return true;
+  if (bare) {
+    for (const k of Object.keys(map)) {
+      if (map[k] && stripIndexPrefix(k) === bare) return true;
+    }
+  }
+  return false;
+}
+
+/** 同步检查该集是否已被记入“上次放不下，改为分开保存” */
+function isNoMergeRememberedSync(name, rt = runtime) {
+  const key = String(name || '');
+  if (!key) return false;
+  const bare = stripIndexPrefix(key);
+  if (matchInMap(rt.noMerge, key, bare)) return true;
+  const syncMap = loadSyncMap();
+  if (matchInMap(syncMap, key, bare)) {
+    rt.noMerge[key] = Date.now();
+    if (bare && bare !== key) rt.noMerge[bare] = Date.now();
+    return true;
+  }
+  return false;
+}
+
+/** 完整异步检查（含 IndexedDB 回退） */
+async function isNoMergeRemembered(name, rt = runtime) {
+  if (isNoMergeRememberedSync(name, rt)) return true;
+  const key = String(name || '');
+  const bare = stripIndexPrefix(key);
+  const dbMap = await idbRead(IDB_KEY);
+  if (matchInMap(dbMap, key, bare)) {
+    rt.noMerge[key] = Date.now();
+    if (bare && bare !== key) rt.noMerge[bare] = Date.now();
+    return true;
+  }
+  return false;
+}
+
+/** 标记某集需要分开保存（合并前预标记，或 OOM 后持久记忆） */
+async function markNoMerge(name, rt = runtime) {
+  const key = String(name || '');
+  if (!key) return;
+  const bare = stripIndexPrefix(key);
+  const now = Date.now();
+
+  rt.noMerge[key] = now;
+  if (bare && bare !== key) rt.noMerge[bare] = now;
+
+  const map = loadSyncMap();
+  map[key] = now;
+  if (bare && bare !== key) map[bare] = now;
+  pruneMap(map, [key, bare]);
+
+  setSSJson(STORAGE_KEYS.NOMERGE, map);
+  if (!setLSJson(STORAGE_KEYS.NOMERGE, map)) {
+    // localStorage 满时降级写入仅含当前集，并落盘 IndexedDB
+    const slim = { [key]: now };
+    if (bare && bare !== key) slim[bare] = now;
+    setLSJson(STORAGE_KEYS.NOMERGE, slim);
+    await idbWrite(IDB_KEY, map);
+  }
+}
+
+/** 合并成功后清除该集的分开保存记忆 */
+async function forgetNoMerge(name, rt = runtime) {
+  const key = String(name || '');
+  if (!key) return;
+  const bare = stripIndexPrefix(key);
+
+  const removeFrom = (obj) => {
+    if (!obj || typeof obj !== 'object') return;
+    delete obj[key];
+    if (bare) {
+      delete obj[bare];
+      for (const k of Object.keys(obj)) {
+        if (stripIndexPrefix(k) === bare) delete obj[k];
+      }
+    }
+  };
+
+  removeFrom(rt.noMerge);
+
+  const ss = getSSJson(STORAGE_KEYS.NOMERGE, {});
+  removeFrom(ss);
+  if (Object.keys(ss).length) setSSJson(STORAGE_KEYS.NOMERGE, ss);
+  else removeSS(STORAGE_KEYS.NOMERGE);
+
+  const ls = getLSJson(STORAGE_KEYS.NOMERGE, {});
+  removeFrom(ls);
+  if (Object.keys(ls).length) setLSJson(STORAGE_KEYS.NOMERGE, ls);
+  else removeLS(STORAGE_KEYS.NOMERGE);
+
+  const dbMap = await idbRead(IDB_KEY);
+  if (dbMap && typeof dbMap === 'object') {
+    removeFrom(dbMap);
+    await idbWrite(IDB_KEY, Object.keys(dbMap).length ? dbMap : undefined);
+  }
+}
+
+/** 清空全部分开保存标记（供面板「清空记录」恢复合并路径） */
+async function clearAllNoMerge(rt = runtime) {
+  rt.noMerge = Object.create(null);
+  removeSS(STORAGE_KEYS.NOMERGE);
+  removeLS(STORAGE_KEYS.NOMERGE);
+  await idbWrite(IDB_KEY, undefined);
+}
+
+exports.isNoMergeRememberedSync = isNoMergeRememberedSync;
+exports.isNoMergeRemembered = isNoMergeRemembered;
+exports.markNoMerge = markNoMerge;
+exports.forgetNoMerge = forgetNoMerge;
+exports.clearAllNoMerge = clearAllNoMerge;
+});
+
+// --- module: persistence/partial-store.js ---
+__define("persistence/partial-store.js", (exports, __require, module) => {
+// 断点续传记录管理（按 bvid|cid 隔离键，与落盘 spillName 解耦，自动 7 天 TTL 清理）
+
+const { LIMITS, STORAGE_KEYS } = __require("shared/constants.js");
+const { getLSJson, removeLS, setLSJson } = __require("shared/storage.js");
+
+/** 构造隔离的续传键（避免不同视频同名集共享同一断点） */
+function buildPartialKey(owner, filename) {
+  return owner ? `${owner}|${filename}` : String(filename || '');
+}
+
+function readRawMap() {
+  const saved = getLSJson(STORAGE_KEYS.PARTIAL, null);
+  const normalized = Object.create(null);
+  if (!saved || typeof saved !== 'object') return normalized;
+  // 兼容旧单条格式 { name, bytes }
+  if (saved.name && Number(saved.bytes) > 0) {
+    normalized[saved.name] = { bytes: Number(saved.bytes), ts: Date.now() };
+    return normalized;
+  }
+  const now = Date.now();
+  for (const [k, val] of Object.entries(saved)) {
+    if (typeof val === 'number' && val > 0) {
+      normalized[k] = { bytes: val, ts: now };
+    } else if (val && typeof val === 'object' && Number(val.bytes) > 0) {
+      const ts = Number(val.ts) || now;
+      if (now - ts <= LIMITS.PARTIAL_TTL_MS) {
+        normalized[k] = { bytes: Number(val.bytes), ts };
+      }
+    }
+  }
+  return normalized;
+}
+
+function writeRawMap(map) {
+  const keys = Object.keys(map);
+  if (keys.length === 0) {
+    removeLS(STORAGE_KEYS.PARTIAL);
+    return true;
+  }
+  return setLSJson(STORAGE_KEYS.PARTIAL, map);
+}
+
+function getPartialBytes(key) {
+  if (!key) return 0;
+  const map = readRawMap();
+  return Number(map[key]?.bytes) || 0;
+}
+
+function savePartialBytes(key, bytes) {
+  if (!key || !(bytes > 0)) return false;
+  const map = readRawMap();
+  map[key] = { bytes: Math.floor(bytes), ts: Date.now() };
+  return writeRawMap(map);
+}
+
+function clearPartialBytes(key) {
+  if (!key) return false;
+  const map = readRawMap();
+  if (!Object.hasOwn(map, key)) return false;
+  delete map[key];
+  return writeRawMap(map);
+}
+
+function clearAllPartials() {
+  return removeLS(STORAGE_KEYS.PARTIAL);
+}
+
+exports.buildPartialKey = buildPartialKey;
+exports.getPartialBytes = getPartialBytes;
+exports.savePartialBytes = savePartialBytes;
+exports.clearPartialBytes = clearPartialBytes;
+exports.clearAllPartials = clearAllPartials;
+});
+
+// --- module: download/stream-fetcher.js ---
+__define("download/stream-fetcher.js", (exports, __require, module) => {
+// 核心流式拉取器：Range 206 断点续传、20s 卡死超时、AbortController 秒级中断、
+// 备用 CDN (backup_url) 自动故障转移、403/410 URL 刷新回调、EWMA 实时网速/ETA 与 250ms 进度节流
+
+const { LIMITS } = __require("shared/constants.js");
+const { log } = __require("shared/logger.js");
+const { cancellableSleep, isHttpUrl, isOomErrorMessage, normalizeHttpsUrl } = __require("shared/utils.js");
+const { runtime } = __require("state/runtime-store.js");
+const { shouldUseNoHold } = __require("media/memory-guard.js");
+const { buildPartialKey, clearPartialBytes, getPartialBytes, savePartialBytes } = __require("persistence/partial-store.js");
+
+
+
+
+
+
+function isAbortError(err, signal) {
+  return !!(
+    signal?.aborted ||
+    err?.name === 'AbortError' ||
+    /aborted|已取消/i.test(String(err?.message || ''))
+  );
+}
+
+/** 构造候选 URL 队列（主链接 + 全部有效 backup_url，去重） */
+function collectCandidateUrls(item) {
+  const list = [];
+  const push = (u) => {
+    const clean = normalizeHttpsUrl(u);
+    if (isHttpUrl(clean) && !list.includes(clean)) list.push(clean);
+  };
+  if (typeof item === 'string') {
+    push(item);
+  } else if (item && typeof item === 'object') {
+    push(item.url || item.base_url || item.baseUrl);
+    for (const b of item.backups || item.backup_url || item.backupUrl || []) push(b);
+  }
+  return list;
+}
+
+/**
+ * 带断点续传、CDN 故障转移与实时网速估算的流式下载器。
+ * 返回：{ ok, u8?, blob?, spilled?, size, cancelled?, error?, url? }
+ */
+async function fetchStreamWithResume(item, onProgress, opts = {}) {
+  const rt = opts.rt || runtime;
+  const fetchFn = opts.fetchFn || globalThis.window?.fetch || globalThis.fetch;
+  const signal = opts.signal || null;
+  const isCancelled = opts.isCancelled || (() => !!signal?.aborted);
+  const maxAttempts = opts.maxAttempts ?? 5;
+  const stallMs = opts.stallMs ?? LIMITS.STALL_MS;
+  const onRefreshUrl = typeof opts.onRefreshUrl === 'function' ? opts.onRefreshUrl : null;
+
+  let urls = collectCandidateUrls(item);
+  if (urls.length === 0) {
+    return { ok: false, error: '无效的下载链接（非 HTTP/HTTPS）' };
+  }
+
+  let urlIndex = 0;
+  let refreshedOnce = false;
+  let totalBytes = Number(item?.size || opts.expectedSize || 0);
+  let received = 0;
+
+  // 若开启磁盘溢写且存在历史断点记录，尝试从已有局部文件续传
+  const spillDir = opts.spillTo || rt.spillTo || null;
+  const spillName = opts.spillName || rt.spillName || '';
+  const partialOwner = opts.partialOwner || rt.partialOwner || '';
+  const partialKey = spillName ? buildPartialKey(partialOwner, spillName) : '';
+  let writable = null;
+  let spilled = false;
+
+  if (spillDir && spillName) {
+    const prevBytes = getPartialBytes(partialKey);
+    try {
+      const fh = await spillDir.getFileHandle(spillName, { create: true });
+      if (prevBytes > 0) {
+        const existing = await fh.getFile();
+        if (existing.size >= prevBytes) {
+          received = prevBytes;
+        }
+      }
+      writable = await fh.createWritable({ keepExistingData: received > 0 });
+      if (received > 0) await writable.seek(received);
+      spilled = true;
+    } catch {
+      writable = null;
+      spilled = false;
+      received = 0;
+    }
+  }
+
+  const chunks = [];
+  let noHoldMode = !!opts.noHold;
+  let lastProgressAt = 0;
+  let ewmaSpeed = 0;
+  let lastSampleAt = Date.now();
+  let lastSampleBytes = received;
+
+  const emitProgress = (force = false, phase = 'downloading') => {
+    if (!onProgress) return;
+    const now = Date.now();
+    if (!force && now - lastProgressAt < 250) return;
+    const dt = Math.max(1, now - lastSampleAt) / 1000;
+    const dBytes = Math.max(0, received - lastSampleBytes);
+    const instSpeed = dBytes / dt;
+    if (dBytes > 0) {
+      ewmaSpeed = ewmaSpeed > 0 ? ewmaSpeed * 0.7 + instSpeed * 0.3 : instSpeed;
+    }
+    lastSampleAt = now;
+    lastSampleBytes = received;
+    lastProgressAt = now;
+    const eta = totalBytes > received && ewmaSpeed > 0 ? Math.ceil((totalBytes - received) / ewmaSpeed) : 0;
+    try {
+      onProgress({ received, total: totalBytes, speed: ewmaSpeed, eta, phase });
+    } catch {}
+  };
+
+  let lastError = null;
+  let reset416Used = false;
+  let cdnFailoversUsed = 0;
+  let initialEtag = '';
+  let initialLastModified = '';
+  let establishedTotal = 0;
+  let integrityResets = 0;
+
+  const normalizeEtag = (val) => {
+    const s = String(val || '').trim();
+    if (!s || /^W\//i.test(s)) return '';
+    return s;
+  };
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    if (isCancelled()) {
+      if (writable) {
+        try { await writable.abort(); } catch {}
+        clearPartialBytes(partialKey);
+      }
+      return { ok: false, cancelled: true, size: received };
+    }
+
+    const activeUrl = urls[urlIndex % urls.length];
+    const attemptAbort = typeof AbortController === 'function' ? new AbortController() : null;
+    let stallTimer = null;
+    let timedOut = false;
+
+    const onParentAbort = () => {
+      try { attemptAbort?.abort(new Error('已取消')); } catch {}
+    };
+    if (signal) {
+      if (signal.aborted) {
+        if (writable) {
+          try { await writable.abort(); } catch {}
+          clearPartialBytes(partialKey);
+        }
+        return { ok: false, cancelled: true, size: received };
+      }
+      signal.addEventListener('abort', onParentAbort, { once: true });
+    }
+
+    const resetStall = () => {
+      if (stallTimer != null) clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => {
+        timedOut = true;
+        try { attemptAbort?.abort(new Error('下载超时（20秒无数据）')); } catch {}
+      }, stallMs);
+    };
+
+    try {
+      const headers = {};
+      if (received > 0) {
+        headers.Range = `bytes=${received}-`;
+        if (initialEtag) headers['If-Range'] = initialEtag;
+        else if (initialLastModified) headers['If-Range'] = initialLastModified;
+      }
+
+      resetStall();
+      const resp = await fetchFn(activeUrl, {
+        headers,
+        signal: attemptAbort?.signal,
+        referrerPolicy: 'no-referrer-when-downgrade',
+      });
+
+      // 416 Range Not Satisfiable：重置偏移从 0 重新拉取（不消耗 attempt 预算，最多 1 次）
+      if (resp.status === 416) {
+        if (stallTimer != null) clearTimeout(stallTimer);
+        received = 0;
+        chunks.length = 0;
+        initialEtag = '';
+        initialLastModified = '';
+        establishedTotal = 0;
+        if (writable) {
+          try { await writable.seek(0); await writable.truncate(0); } catch {}
+        }
+        clearPartialBytes(partialKey);
+        if (!reset416Used) {
+          reset416Used = true;
+          attempt--;
+        }
+        continue;
+      }
+
+      // 403 / 410：先切换备用 CDN，全部耗尽后再触发 URL 刷新回调一次（均确保至少发起一次真实拉取）
+      if (resp.status === 403 || resp.status === 410) {
+        if (stallTimer != null) clearTimeout(stallTimer);
+        if (urlIndex + 1 < urls.length && cdnFailoversUsed < urls.length + 2) {
+          urlIndex++;
+          cdnFailoversUsed++;
+          attempt--;
+          log(`CDN 返回 ${resp.status}，切换备用节点 (${urlIndex + 1}/${urls.length})`);
+          continue;
+        }
+        if (onRefreshUrl && !refreshedOnce) {
+          refreshedOnce = true;
+          log(`链接返回 ${resp.status}，尝试重新获取最新播放地址…`);
+          const fresh = await onRefreshUrl();
+          const freshUrls = collectCandidateUrls(fresh);
+          if (freshUrls.length > 0) {
+            urls = freshUrls;
+            urlIndex = 0;
+            attempt--;
+            continue;
+          }
+        }
+        throw new Error(`HTTP ${resp.status}`);
+      }
+
+      if (!resp.ok && resp.status !== 206) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+
+      const respEtag = normalizeEtag(resp.headers?.get?.('etag'));
+      const respLastMod = String(resp.headers?.get?.('last-modified') || '').trim();
+      const cr = resp.headers?.get?.('content-range');
+      let respTotal = 0;
+      if (cr) {
+        const m = cr.match(/\/(\d+)$/);
+        if (m) respTotal = Number(m[1]);
+      } else {
+        const cl = Number(resp.headers?.get?.('content-length') || 0);
+        if (cl > 0) respTotal = resp.status === 206 ? received + cl : cl;
+      }
+
+      // 跨 CDN Range 续传一致性守卫：ETag 或声明总长与先前分片不一致时，丢弃旧分片从 0 重拉，杜绝静默字节错拼
+      if (received > 0 && resp.status === 206) {
+        const etagMismatch = !!(initialEtag && respEtag && respEtag !== initialEtag);
+        const totalMismatch = !!(establishedTotal > 0 && respTotal > 0 && respTotal !== establishedTotal);
+        if (etagMismatch || totalMismatch) {
+          if (stallTimer != null) clearTimeout(stallTimer);
+          try { await resp.body?.cancel?.(); } catch {}
+          log(
+            `跨 CDN 续传校验不一致（${etagMismatch ? 'ETag 变更' : '文件总长变更'}），放弃半截缓存并从 0 重新拉取`
+          );
+          received = 0;
+          chunks.length = 0;
+          initialEtag = '';
+          initialLastModified = '';
+          establishedTotal = 0;
+          if (writable) {
+            try { await writable.seek(0); await writable.truncate(0); } catch {}
+          }
+          clearPartialBytes(partialKey);
+          if (integrityResets < 2) {
+            integrityResets++;
+            attempt--;
+            continue;
+          }
+          throw new Error('CDN 续传校验多次不一致，已中止防止损坏');
+        }
+      }
+
+      // 若请求了 Range 但服务端返回 200（不支持续传或 If-Range 未命中），复位缓冲从 0 接收
+      if (received > 0 && resp.status === 200) {
+        received = 0;
+        chunks.length = 0;
+        if (writable) {
+          try { await writable.seek(0); await writable.truncate(0); } catch {}
+        }
+        clearPartialBytes(partialKey);
+      }
+
+      if (respEtag && !initialEtag) initialEtag = respEtag;
+      if (respLastMod && !initialLastModified) initialLastModified = respLastMod;
+      if (respTotal > 0) {
+        totalBytes = respTotal;
+        if (!establishedTotal) establishedTotal = respTotal;
+      }
+
+      if (!resp.body || typeof resp.body.getReader !== 'function') {
+        const buf = new Uint8Array(await resp.arrayBuffer());
+        if (stallTimer != null) clearTimeout(stallTimer);
+        if (writable) {
+          await writable.write(buf);
+          await writable.close();
+          writable = null;
+          clearPartialBytes(partialKey);
+          received += buf.byteLength;
+          emitProgress(true, 'done');
+          return { ok: true, spilled: true, size: received, url: activeUrl };
+        }
+        if (chunks.length > 0) {
+          chunks.push(buf);
+          received += buf.byteLength;
+          const merged = new Uint8Array(received);
+          let off = 0;
+          for (const c of chunks) {
+            merged.set(c, off);
+            off += c.byteLength;
+          }
+          chunks.length = 0;
+          emitProgress(true, 'done');
+          return { ok: true, u8: merged, size: received, url: activeUrl };
+        }
+        received = buf.byteLength;
+        emitProgress(true, 'done');
+        return { ok: true, u8: buf, size: received, url: activeUrl };
+      }
+
+      const reader = resp.body.getReader();
+      try {
+        for (;;) {
+          if (isCancelled()) {
+            try { await reader.cancel(); } catch {}
+            throw new Error('已取消');
+          }
+          resetStall();
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!value || !value.byteLength) continue;
+          received += value.byteLength;
+
+          if (writable) {
+            await writable.write(value);
+          } else {
+            chunks.push(value);
+            if (!noHoldMode && opts.allowNoHold && shouldUseNoHold(received, totalBytes, rt)) {
+              noHoldMode = true;
+            }
+          }
+          emitProgress(false, 'downloading');
+        }
+      } finally {
+        if (stallTimer != null) clearTimeout(stallTimer);
+        try { reader.releaseLock?.(); } catch {}
+      }
+
+      // 校验是否截断（仅当服务端声明了有效总长时）
+      if (totalBytes > 0 && received < totalBytes) {
+        throw new Error(`流提前结束 (${received}/${totalBytes})`);
+      }
+
+      if (writable) {
+        await writable.close();
+        writable = null;
+        clearPartialBytes(partialKey);
+        emitProgress(true, 'done');
+        return { ok: true, spilled: true, size: received, url: activeUrl };
+      }
+
+      emitProgress(true, 'done');
+      if (noHoldMode) {
+        const blob = new Blob(chunks, { type: 'application/octet-stream' });
+        chunks.length = 0;
+        return { ok: true, blob, size: received, url: activeUrl };
+      }
+
+      // 拼装连续 Uint8Array（取消检查 + OOM/RangeError 安全回退 Blob(chunks)）
+      if (isCancelled()) return { ok: false, cancelled: true, size: received };
+      if (chunks.length === 1) {
+        return { ok: true, u8: chunks[0], size: received, url: activeUrl };
+      }
+      try {
+        if (opts.forceAllocOom) {
+          throw new RangeError('Array buffer allocation failed');
+        }
+        const out = new Uint8Array(received);
+        let off = 0;
+        for (const c of chunks) {
+          if (isCancelled()) return { ok: false, cancelled: true, size: received };
+          out.set(c, off);
+          off += c.byteLength;
+        }
+        chunks.length = 0;
+        return { ok: true, u8: out, size: received, url: activeUrl };
+      } catch (allocErr) {
+        if (allocErr instanceof RangeError || isOomErrorMessage(allocErr?.message || allocErr)) {
+          log('连续内存分配受限，自动降级为分片 Blob 保存以防 OOM');
+          const blob = new Blob(chunks, { type: 'application/octet-stream' });
+          chunks.length = 0;
+          return { ok: true, blob, noHold: true, size: received, url: activeUrl };
+        }
+        throw allocErr;
+      }
+    } catch (err) {
+      if (stallTimer != null) clearTimeout(stallTimer);
+      if (signal) signal.removeEventListener('abort', onParentAbort);
+
+      if (isCancelled() || (!timedOut && isAbortError(err, signal))) {
+        if (writable) {
+          try { await writable.abort(); } catch {}
+          clearPartialBytes(partialKey);
+        }
+        return { ok: false, cancelled: true, size: received };
+      }
+
+      lastError = timedOut ? new Error('下载超时（20秒无数据）') : err;
+
+      // 优先轮换到下一个备用 CDN 节点
+      if (urls.length > 1) {
+        urlIndex = (urlIndex + 1) % urls.length;
+        log(`拉取异常(${lastError.message})，切换备用 CDN (${urlIndex + 1}/${urls.length})，重试 ${attempt}/${maxAttempts}`);
+      } else {
+        log(`拉取异常(${lastError.message})，重试 ${attempt}/${maxAttempts}`);
+      }
+
+      // 写入当前已落盘断点以便重启后继续
+      if (spilled && partialKey && received > 0) {
+        savePartialBytes(partialKey, received);
+      }
+
+      if (attempt < maxAttempts) {
+        const backoffMs = Math.min(8000, 1000 * attempt + Math.floor(Math.random() * 500));
+        await cancellableSleep(backoffMs, { isCancelled, signal });
+      }
+    } finally {
+      if (signal) signal.removeEventListener('abort', onParentAbort);
+    }
+  }
+
+  // 所有重试耗尽：若有未关闭 writable，保留已有进度并记录断点
+  if (writable) {
+    try {
+      if (received > 0 && partialKey) {
+        await writable.close();
+        savePartialBytes(partialKey, received);
+      } else {
+        await writable.abort();
+      }
+    } catch {}
+  }
+
+  return {
+    ok: false,
+    cancelled: false,
+    size: received,
+    error: lastError?.message || '下载失败',
+  };
+}
+
+exports.fetchStreamWithResume = fetchStreamWithResume;
+});
+
+// --- module: download/single-runner.js ---
+__define("download/single-runner.js", (exports, __require, module) => {
+// 单集下载与音视频合并调度器
+// 支持：串行 A+V 防并发风控、单段 durl 快路径、纯 JS MP4 无损合流 -> 文件夹/OPFS/ReadableStream Blob
+// -> 自动分开保存 + 零 Cookie 记忆 -> 可选 WASM 回退、进度/网速/ETA 实时回报、History V2 记账
+
+const { inferExt, sanitizeFilename } = __require("shared/filename.js");
+const { log, logEvent } = __require("shared/logger.js");
+const { formatBytes, formatDuration, formatSpeed, isOomErrorMessage } = __require("shared/utils.js");
+const { isMergeEnabled } = __require("state/preferences.js");
+const { resetEpisodeRuntime, runtime, setMergeWhy } = __require("state/runtime-store.js");
+const { hasHeadroomFor, hasStorageHeadroomFor } = __require("media/memory-guard.js");
+const { muxMp4 } = __require("media/mp4-muxer.js");
+const { extractTrackForStreaming, streamMuxCo64Mp4 } = __require("media/streaming-muxer.js");
+const { mergeWithFfmpeg } = __require("media/ffmpeg-client.js");
+const { startNewBlobEpisode } = __require("media/blob-registry.js");
+const { hasOpfsSupport, writePartsToOpfs } = __require("persistence/opfs-temp.js");
+const { forgetNoMerge, isNoMergeRemembered, markNoMerge } = __require("persistence/nomerge-store.js");
+const { addHistoryRecord } = __require("persistence/history-store.js");
+const { fetchStreamWithResume } = __require("download/stream-fetcher.js");
+const { saveMediaFile, writePartsToDirectory } = __require("download/file-saver.js");
+
+function formatProgressText(label, prog) {
+  const pct = prog.total > 0 ? Math.min(100, Math.round((prog.received / prog.total) * 100)) : 0;
+  const pctStr = prog.total > 0 ? `${pct}%` : formatBytes(prog.received);
+  const speedStr = prog.speed > 0 ? ` · ${formatSpeed(prog.speed)}` : '';
+  const etaStr = prog.eta > 0 ? ` · 剩${formatDuration(prog.eta)}` : '';
+  return `${label} ${pctStr}${speedStr}${etaStr}`;
+}
+
+/**
+ * 将分片数组按需以文件夹直写 / OPFS / Blob 落盘（绝不破坏未确认落盘的 parts，取消立即抛出）
+ * @param {any[]} parts
+ * @param {number} vCut
+ * @param {string} filename
+ * @param {any} containerEl
+ * @param {Record<string, any>} [opts]
+ */
+async function persistMuxedParts(parts, vCut, filename, containerEl, opts = {}) {
+  const { onStatus, signal, rt = runtime } = opts;
+  // 1) 若已选择文件夹，直接分片流式写入本地磁盘（consumeParts=false 保证失败时 parts 完整可回退）
+  if (rt.dir) {
+    try {
+      return await writePartsToDirectory(rt.dir, filename, parts, {
+        vCut,
+        consumeParts: false,
+        onProgress: (i, n) => onStatus?.(`正在写入文件夹 (${i}/${n})…`),
+        signal,
+        rt,
+      });
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      // 文件夹写入失败且 parts 完好无损，安全继续尝试 OPFS / Blob 回退
+    }
+  }
+
+  // 2) 大文件优先走 OPFS 临时文件中转（consumeParts=false 保证失败可安全回退；引用计数与 Blob 600s TTL 严格对齐）
+  const estSize = parts.reduce((s, p) => s + (p?.byteLength || 0), 0);
+  if (hasOpfsSupport() && estSize > 64 * 1024 * 1024) {
+    let opfsRes = null;
+    try {
+      onStatus?.('正在写入本地临时缓存以节省内存…');
+      opfsRes = await writePartsToOpfs(parts, {
+        vCut,
+        consumeParts: false,
+        onProgress: (i, n) => onStatus?.(`正在封装缓存 (${i}/${n})…`),
+        signal,
+      });
+      if (opfsRes?.file) {
+        return await saveMediaFile(opfsRes.file, filename, containerEl, {
+          rt,
+          forceBlob: true,
+          onRevoke: () => opfsRes.release?.(100),
+        });
+      }
+    } catch (err) {
+      opfsRes?.release?.(0);
+      if (signal?.aborted) throw err;
+      log('OPFS 中转不可用，回退标准 Blob 封装：', err?.message || err);
+    }
+  }
+
+  if (signal?.aborted) throw new Error('已取消');
+
+  // 3) 标准 Blob 封装落盘
+  const remaining = parts.filter(Boolean);
+  if (remaining.length !== parts.length) {
+    throw new Error('合流分片不完整，已中止保存以防生成损坏文件');
+  }
+  const blob = new Blob(remaining, { type: 'video/mp4' });
+  parts.length = 0;
+  return await saveMediaFile(blob, filename, containerEl, { rt });
+}
+
+/** 分开保存视频与音频两条流（校验双轨完整，绝不静默丢轨返回 ok） */
+async function saveSplitStreams(videoData, audioData, baseName, containerEl, reason, opts = {}) {
+  const rt = opts.rt || runtime;
+  if (!videoData || !audioData) {
+    return { ok: false, error: `分开保存失败：缺少${!videoData ? '视频' : '音频'}数据` };
+  }
+  const safeBase = sanitizeFilename(baseName, 180);
+  setMergeWhy(reason, rt);
+  rt.mergeSaves = [];
+  opts.onStatus?.(`改为分开保存（${reason}）…`);
+
+  const vFile = `${safeBase}_视频.mp4`;
+  const vSaved = await saveMediaFile(videoData, vFile, containerEl, { rt });
+  rt.mergeSaves.push({ kind: 'video', filename: vFile, size: vSaved.size });
+
+  if (opts.splitGap !== 0 && rt.splitGap > 0) {
+    await new Promise((r) => setTimeout(r, opts.splitGap ?? rt.splitGap));
+  }
+
+  const aFile = `${safeBase}_音频.m4a`;
+  const aSaved = await saveMediaFile(audioData, aFile, containerEl, { rt });
+  rt.mergeSaves.push({ kind: 'audio', filename: aFile, size: aSaved.size });
+
+  return { ok: true, mode: 'split', reason, saves: rt.mergeSaves };
+}
+
+/**
+ * 下载单个媒体项（单流视频、音频或 durl 分段）
+ */
+async function downloadSingleStream(item, baseName, opts = {}) {
+  const rt = opts.rt || runtime;
+  const safeBase = sanitizeFilename(baseName, 185);
+  const ext = opts.ext || inferExt(item?.url || item?.base_url || item, '.mp4');
+  const filename = `${safeBase}${ext}`;
+  if (!opts.skipNewBlobGroup) startNewBlobEpisode(rt);
+
+  const res = await fetchStreamWithResume(
+    item,
+    (prog) => {
+      opts.onProgress?.(prog);
+      opts.onStatus?.(formatProgressText(opts.label || '下载中', prog));
+    },
+    {
+      rt,
+      signal: opts.signal,
+      isCancelled: opts.isCancelled,
+      fetchFn: opts.fetchFn,
+      onRefreshUrl: opts.onRefreshUrl,
+      spillTo: rt.dir,
+      spillName: rt.dir ? filename : '',
+      partialOwner: opts.partialOwner || '',
+      allowNoHold: true,
+    }
+  );
+
+  if (res.cancelled) return { ok: false, cancelled: true };
+  if (!res.ok) return { ok: false, error: res.error || '下载失败' };
+
+  if (!res.spilled) {
+    await saveMediaFile(res.blob || res.u8, filename, opts.containerEl, { rt });
+  }
+
+  if (opts.recordHistory !== false && opts.meta) {
+    addHistoryRecord({
+      ...opts.meta,
+      size: res.size,
+      mode: opts.historyMode || 'single',
+    });
+  }
+
+  return { ok: true, filename, size: res.size, mode: opts.historyMode || 'single' };
+}
+
+/**
+ * 串行拉取音视频并无损合并落盘（兼容 1 段 durl 快路径、>2 段报错、分开保存自动降级）
+ * items: [videoItem, audioItem] 或 [durlItem]
+ */
+async function mergeAndSaveEpisode(items, baseName, opts = {}) {
+  const rt = opts.rt || runtime;
+  const list = Array.isArray(items) ? items.filter(Boolean) : [];
+  resetEpisodeRuntime(rt);
+  startNewBlobEpisode(rt);
+
+  if (list.length === 0) {
+    return { ok: false, error: '没有可下载的音视频流' };
+  }
+  if (list.length > 2) {
+    return { ok: false, error: `暂不支持合并超过 2 段流（当前 ${list.length} 段），请逐段下载` };
+  }
+
+  // 单流快路径（如单段 durl / 仅音频 / 仅视频）：直接落盘并清空 mergeSaves（跳过重复建 Blob 分组）
+  if (list.length === 1) {
+    const r = await downloadSingleStream(list[0], baseName, {
+      ...opts,
+      skipNewBlobGroup: true,
+      historyMode: opts.historyMode || 'durl',
+    });
+    rt.mergeSaves = null;
+    return r;
+  }
+
+  const [videoItem, audioItem] = list;
+  const safeBase = sanitizeFilename(baseName, 185);
+  const outFilename = `${safeBase}.mp4`;
+  const mergeWanted = opts.mergeEnabled != null ? !!opts.mergeEnabled : isMergeEnabled();
+
+  // 判断是否预先记忆为“分开保存”（已授权目录句柄时支持 Tier-2 流式 64 位 co64 直写，解除 1200MB 内存硬顶）
+  const rememberedNoMerge = mergeWanted ? await isNoMergeRemembered(safeBase, rt) : false;
+  const totalEst = (Number(videoItem.size) || 0) + (Number(audioItem.size) || 0);
+  const canStreamMux = !!(rt.dir && opts.enableStreamingMux !== false && mergeWanted && !rememberedNoMerge);
+  let preSplitReason = !mergeWanted
+    ? '已关闭自动合并'
+    : rememberedNoMerge
+      ? '该集上次内存不足，自动改为分开保存'
+      : totalEst > rt.jsMergeMax && !canStreamMux
+        ? `文件过大(${formatBytes(totalEst)})，自动改为分开保存`
+        : !canStreamMux && !hasHeadroomFor(totalEst, 1.25, rt)
+          ? '页面可用内存偏紧，自动改为分开保存'
+          : '';
+  if (!preSplitReason && canStreamMux && totalEst > 0) {
+    const quotaOk = await hasStorageHeadroomFor(totalEst, 1.1);
+    if (!quotaOk) {
+      preSplitReason = '磁盘可用配额不足，自动改为分开保存';
+      logEvent('storage', 'quota_tight', { totalEst });
+    }
+  }
+
+  // 若已确定分开保存：优先直接流式落盘，避免无谓常驻大缓冲
+  if (preSplitReason) {
+    setMergeWhy(preSplitReason, rt);
+    opts.onStatus?.(`${preSplitReason}，开始下载视频…`);
+    const vFile = `${safeBase}_视频.mp4`;
+    const aFile = `${safeBase}_音频.m4a`;
+
+    const vRes = await fetchStreamWithResume(
+      videoItem,
+      (p) => {
+        opts.onProgress?.({ ...p, track: 'video' });
+        opts.onStatus?.(formatProgressText('下载视频', p));
+      },
+      {
+        rt,
+        signal: opts.signal,
+        isCancelled: opts.isCancelled,
+        fetchFn: opts.fetchFn,
+        onRefreshUrl: opts.onRefreshVideoUrl,
+        spillTo: rt.dir,
+        spillName: rt.dir ? vFile : '',
+        partialOwner: opts.partialOwner || '',
+        allowNoHold: true,
+      }
+    );
+    if (vRes.cancelled) return { ok: false, cancelled: true };
+    if (!vRes.ok) return { ok: false, error: `视频下载失败：${vRes.error}` };
+    if (!vRes.spilled) await saveMediaFile(vRes.blob || vRes.u8, vFile, opts.containerEl, { rt });
+
+    if (opts.splitGap !== 0 && rt.splitGap > 0) {
+      await new Promise((r) => setTimeout(r, opts.splitGap ?? rt.splitGap));
+    }
+
+    const aRes = await fetchStreamWithResume(
+      audioItem,
+      (p) => {
+        opts.onProgress?.({ ...p, track: 'audio' });
+        opts.onStatus?.(formatProgressText('下载音频', p));
+      },
+      {
+        rt,
+        signal: opts.signal,
+        isCancelled: opts.isCancelled,
+        fetchFn: opts.fetchFn,
+        onRefreshUrl: opts.onRefreshAudioUrl,
+        spillTo: rt.dir,
+        spillName: rt.dir ? aFile : '',
+        partialOwner: opts.partialOwner || '',
+        allowNoHold: true,
+      }
+    );
+    if (aRes.cancelled) return { ok: false, cancelled: true };
+    if (!aRes.ok) return { ok: false, error: `音频下载失败：${aRes.error}` };
+    if (!aRes.spilled) await saveMediaFile(aRes.blob || aRes.u8, aFile, opts.containerEl, { rt });
+
+    rt.mergeSaves = [
+      { kind: 'video', filename: vFile, size: vRes.size },
+      { kind: 'audio', filename: aFile, size: aRes.size },
+    ];
+    if (opts.recordHistory !== false && opts.meta) {
+      addHistoryRecord({ ...opts.meta, size: vRes.size + aRes.size, mode: 'split' });
+    }
+    return { ok: true, mode: 'split', reason: preSplitReason, size: vRes.size + aRes.size, saves: rt.mergeSaves };
+  }
+
+  // 合并路径：严格串行拉取视频 -> 音频（单连接，零并发风控）
+  opts.onStatus?.('正在下载视频流…');
+  let vRes = await fetchStreamWithResume(
+    videoItem,
+    (p) => {
+      opts.onProgress?.({ ...p, track: 'video' });
+      opts.onStatus?.(formatProgressText('下载视频', p));
+    },
+    {
+      rt,
+      signal: opts.signal,
+      isCancelled: opts.isCancelled,
+      fetchFn: opts.fetchFn,
+      onRefreshUrl: opts.onRefreshVideoUrl,
+    }
+  );
+  if (vRes.cancelled) return { ok: false, cancelled: true };
+  if (!vRes.ok) return { ok: false, error: `视频下载失败：${vRes.error}` };
+
+  opts.onStatus?.('正在下载音频流…');
+  let aRes = await fetchStreamWithResume(
+    audioItem,
+    (p) => {
+      opts.onProgress?.({ ...p, track: 'audio' });
+      opts.onStatus?.(formatProgressText('下载音频', p));
+    },
+    {
+      rt,
+      signal: opts.signal,
+      isCancelled: opts.isCancelled,
+      fetchFn: opts.fetchFn,
+      onRefreshUrl: opts.onRefreshAudioUrl,
+    }
+  );
+  if (aRes.cancelled) return { ok: false, cancelled: true };
+  if (!aRes.ok) return { ok: false, error: `音频下载失败：${aRes.error}` };
+
+  const totalSize = vRes.size + aRes.size;
+
+  // 若任一流因内存保护转为了 Blob，直接降级分开保存
+  if (!vRes.u8 || !aRes.u8) {
+    await markNoMerge(safeBase, rt);
+    const splitRes = await saveSplitStreams(vRes.blob || vRes.u8, aRes.blob || aRes.u8, safeBase, opts.containerEl, '页面内存紧张', opts);
+    if (opts.recordHistory !== false && opts.meta) {
+      addHistoryRecord({ ...opts.meta, size: totalSize, mode: 'split' });
+    }
+    return { ...splitRes, size: totalSize };
+  }
+
+  // 合并前预记账，若进程直接 OOM 崩页，重开后自动转为分开保存
+  if (totalSize > 150 * 1024 * 1024) {
+    await markNoMerge(safeBase, rt);
+  }
+
+  const muxMetadata = opts.meta
+    ? {
+        title: opts.meta.title || safeBase,
+        artist: opts.meta.up || '',
+        album: opts.meta.album || opts.meta.up || 'Bilibili',
+        comment: [opts.meta.bvid, opts.meta.qn, opts.meta.codec].filter(Boolean).join(' · '),
+        year: String(new Date().getFullYear()),
+      }
+    : null;
+
+  // 0) Tier-2 流式 64 位 co64 直写磁盘（当已授权文件夹且体积 > 512MB 或显式启用时，解除 1200MB 内存硬顶）
+  const useStreamingCo64 = !!(
+    rt.dir &&
+    opts.enableStreamingMux !== false &&
+    (opts.forceStreamingMux || totalSize > 512 * 1024 * 1024)
+  );
+  if (useStreamingCo64) {
+    try {
+      opts.onStatus?.('正在流式 64 位 co64 无损直写磁盘…');
+      const vTrack = extractTrackForStreaming(vRes.u8);
+      const aTrack = extractTrackForStreaming(aRes.u8);
+      const fh = await rt.dir.getFileHandle(outFilename, { create: true });
+      const writable = await fh.createWritable();
+      const sRes = await streamMuxCo64Mp4({
+        videoTrack: vTrack,
+        audioTrack: aTrack,
+        writable,
+        metadata: muxMetadata,
+        signal: opts.signal,
+        onProgress: (p) => opts.onStatus?.(`正在流式写入 (${p.percent}%)…`),
+      });
+      if (sRes.cancelled) return { ok: false, cancelled: true };
+      if (sRes.ok) {
+        vRes = null;
+        aRes = null;
+        await forgetNoMerge(safeBase, rt);
+        logEvent('mux', 'streaming_co64_ok', { filename: outFilename, size: sRes.totalBytes });
+        if (opts.recordHistory !== false && opts.meta) {
+          addHistoryRecord({ ...opts.meta, size: sRes.totalBytes, mode: 'merged' });
+        }
+        return { ok: true, mode: 'merged', streamingCo64: true, filename: outFilename, size: sRes.totalBytes };
+      }
+      logEvent('mux', 'streaming_co64_fallback', { why: sRes.why || 'unknown' });
+    } catch (err) {
+      if (opts.signal?.aborted) return { ok: false, cancelled: true };
+      logEvent('mux', 'streaming_co64_error', { message: err?.message || String(err) });
+      log('流式 co64 合流回退标准合流：', err?.message || err);
+    }
+  }
+
+  // 1) 首选纯 JS MP4 无损合流（零拷贝、无需 WASM、速度极快，并写入标准 udta/meta/ilst 元数据标签）
+  opts.onStatus?.('正在极速无损合并音视频…');
+  const muxRes = muxMp4(vRes.u8, aRes.u8, { wantParts: true, maxBytes: rt.jsMergeMax, metadata: muxMetadata });
+  if (muxRes.ok && muxRes.parts) {
+    try {
+      await persistMuxedParts(muxRes.parts, muxRes.vCut, outFilename, opts.containerEl, {
+        onStatus: opts.onStatus,
+        signal: opts.signal,
+        rt,
+      });
+      vRes = null;
+      aRes = null;
+      await forgetNoMerge(safeBase, rt);
+      if (opts.recordHistory !== false && opts.meta) {
+        addHistoryRecord({ ...opts.meta, size: muxRes.size, mode: 'merged' });
+      }
+      return { ok: true, mode: 'merged', filename: outFilename, size: muxRes.size };
+    } catch (err) {
+      if (opts.signal?.aborted) return { ok: false, cancelled: true };
+      log('合流落盘异常，降级分开保存：', err?.message || err);
+    }
+  }
+
+  // 2) 可选 WASM 回退（仅在显式启用 rt.useWasm 且体积 <= wasmSkip 时）
+  if (rt.useWasm && !rt.noWasm && totalSize <= rt.wasmSkip && vRes?.u8 && aRes?.u8) {
+    try {
+      opts.onStatus?.('正在使用 FFmpeg 引擎封装…');
+      const mergedU8 = await mergeWithFfmpeg(vRes.u8, aRes.u8, rt, opts.onStatus);
+      await saveMediaFile(mergedU8, outFilename, opts.containerEl, { rt });
+      await forgetNoMerge(safeBase, rt);
+      if (opts.recordHistory !== false && opts.meta) {
+        addHistoryRecord({ ...opts.meta, size: mergedU8.byteLength, mode: 'merged' });
+      }
+      return { ok: true, mode: 'merged', filename: outFilename, size: mergedU8.byteLength };
+    } catch (err) {
+      if (isOomErrorMessage(err?.message || err)) {
+        await markNoMerge(safeBase, rt);
+      }
+      log('FFmpeg 封装失败，自动降级分开保存：', err?.message || err);
+    }
+  }
+
+  // 3) 最终安全保底：分开保存，确保用户已下载的流量零浪费
+  const why = muxRes.why ? `纯前端合流不支持(${muxRes.why})` : '浏览器内存不足';
+  await markNoMerge(safeBase, rt);
+  const splitRes = await saveSplitStreams(vRes?.u8 || vRes?.blob, aRes?.u8 || aRes?.blob, safeBase, opts.containerEl, why, opts);
+  if (opts.recordHistory !== false && opts.meta) {
+    addHistoryRecord({ ...opts.meta, size: totalSize, mode: 'split' });
+  }
+  return { ...splitRes, size: totalSize };
+}
+
+exports.downloadSingleStream = downloadSingleStream;
+exports.mergeAndSaveEpisode = mergeAndSaveEpisode;
+});
+
+// --- module: download/collection.js ---
+__define("download/collection.js", (exports, __require, module) => {
+// 合集 / 多P / 番剧分集展开器与范围表达式解析器（遵循 S11 分P展开优先级）
+
+const { formatPartTitle } = __require("shared/filename.js");
+const { extractBangumiEpisodes } = __require("api/page-data.js");
+
+/**
+ * 展开当前页面的合集 / 多P / 番剧分集列表。
+ * 优先级（S11）：videoData.pages > ep.pages > availableVideoList.list；
+ * 缺省时标 chk: 1 由批量主循环按需调用 pagelist 补齐；全程按 bvid|cid 去重。
+ * @param {any} [state]
+ * @returns {any[] & { bucketKey?: string, sourceLabel?: string, isBangumi?: boolean, seasonId?: any }}
+ */
+function expandCollection(state = globalThis.window?.__INITIAL_STATE__) {
+  if (!state || typeof state !== 'object') return [];
+
+  // 番剧页面优先展开番剧分集
+  const bgEps = extractBangumiEpisodes(state);
+  if (bgEps.length > 0) return bgEps;
+
+  const vd = state.videoData;
+  const season = vd?.ugc_season;
+  /** @type {any[] & { bucketKey?: string, sourceLabel?: string, isBangumi?: boolean, seasonId?: any }} */
+  const out = [];
+  const seen = new Set();
+
+  const pushItem = (item) => {
+    const key = `${item.bvid || item.aid}|${item.cid || 0}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(item);
+  };
+
+  if (season && Array.isArray(season.sections)) {
+    const availMap = new Map();
+    if (Array.isArray(state.availableVideoList)) {
+      for (const av of state.availableVideoList) {
+        if (av?.bvid && Array.isArray(av.list) && av.list.length) {
+          availMap.set(av.bvid, av.list);
+        }
+      }
+    }
+
+    for (const sec of season.sections) {
+      if (!Array.isArray(sec?.episodes)) continue;
+      for (const ep of sec.episodes) {
+        if (!ep) continue;
+        const bvid = ep.bvid || '';
+        const aid = ep.aid || ep.arc?.aid || 0;
+        const title = ep.title || ep.arc?.title || '';
+        const pages =
+          vd && bvid && bvid === vd.bvid && Array.isArray(vd.pages) && vd.pages.length
+            ? vd.pages
+            : Array.isArray(ep.pages) && ep.pages.length
+              ? ep.pages
+              : availMap.get(bvid) || null;
+
+        if (pages && pages.length > 1) {
+          for (const p of pages) {
+            pushItem({
+              aid,
+              bvid,
+              cid: p.cid,
+              page: p.page || 1,
+              part: p.part || '',
+              title: formatPartTitle(title, p.page || 1, p.part || ''),
+            });
+          }
+        } else {
+          const singleCid = ep.cid || (pages && pages[0]?.cid) || 0;
+          pushItem({
+            aid,
+            bvid,
+            cid: singleCid,
+            page: 1,
+            part: '',
+            title,
+            chk: pages ? 0 : 1,
+          });
+        }
+      }
+    }
+    if (out.length > 0) {
+      out.bucketKey = String(season.id || (vd?.bvid ? `bv-${vd.bvid}` : 'collection'));
+      out.sourceLabel = `合集：${season.title || '当前合集'}`;
+      return out;
+    }
+  }
+
+  // 无合集时回退多P列表
+  if (vd && Array.isArray(vd.pages) && vd.pages.length > 1) {
+    for (const p of vd.pages) {
+      pushItem({
+        aid: vd.aid,
+        bvid: vd.bvid,
+        cid: p.cid,
+        page: p.page || 1,
+        part: p.part || '',
+        title: formatPartTitle(vd.title || '', p.page || 1, p.part || ''),
+      });
+    }
+    out.bucketKey = `mp-${vd.bvid || vd.aid}`;
+    out.sourceLabel = `多P视频（共 ${out.length} P）`;
+    return out;
+  }
+
+  return out;
+}
+
+/**
+ * 解析人类友好的集数范围表达式，如 "1-10, 15, 20-25"、"1..5"、"3，7-9"
+ * 返回 0-based 有效索引 Set
+ */
+function parseEpisodeRange(expr, totalCount) {
+  const max = Math.max(0, Number(totalCount) || 0);
+  const selected = new Set();
+  if (!expr || max === 0) return selected;
+
+  const tokens = String(expr)
+    .replace(/[，、；;]/g, ',')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  for (const token of tokens) {
+    const rangeMatch = token.match(/^(\d+)\s*(?:-|\.\.|~|到)\s*(\d+)$/);
+    if (rangeMatch) {
+      let a = parseInt(rangeMatch[1], 10);
+      let b = parseInt(rangeMatch[2], 10);
+      if (a > b) [a, b] = [b, a];
+      a = Math.max(1, a);
+      b = Math.min(max, b);
+      for (let i = a; i <= b; i++) selected.add(i - 1);
+      continue;
+    }
+    const singleMatch = token.match(/^(\d+)$/);
+    if (singleMatch) {
+      const n = parseInt(singleMatch[1], 10);
+      if (n >= 1 && n <= max) selected.add(n - 1);
+    }
+  }
+  return selected;
+}
+
+exports.expandCollection = expandCollection;
+exports.parseEpisodeRange = parseEpisodeRange;
+});
+
+// --- module: download/batch-runner.js ---
+__define("download/batch-runner.js", (exports, __require, module) => {
+// 批量下载核心调度引擎（合集 / 多P / 番剧 / UP主全部视频）
+// 关键修复：
+// - P0-1: 彻底根除 Dv -> bxD 的 batchState.running 死锁（统一状态机相位流转 + fromListing 交接）
+// - P0-2: 所有状态与进度更新支持回调及 Shadow DOM root，绝不写死 document.getElementById
+// - P0-4: 全链路 AbortSignal 中断（覆盖 U1 40页拉取、冷却等待、单集下载、间隔休眠）
+// - P1-6: 读写 bilibili_helper_batch_cool_<P> 并在启动时强制执行可取消冷却倒计时
+// - P1-7: 动态序号宽度 (>=1000集 4位)、无碰撞桶键 (bv-<bvid>)、多标签页互斥锁、暂停/恢复、自定义文件名模板
+
+const { ERROR_CODES, LIMITS, STORAGE_KEYS } = __require("shared/constants.js");
+const { applyFilenameTemplate, formatEpisodeIndex, formatPartTitle, sanitizeFilename } = __require("shared/filename.js");
+const { log } = __require("shared/logger.js");
+const { getLSJson, removeLS, setLSJson } = __require("shared/storage.js");
+const { cancellableSleep, formatDuration } = __require("shared/utils.js");
+const { batchState, beginBatchOperation, estimateRemainingSeconds, finishBatchOperation, pauseBatch, recordEpisodeDuration, requestBatchCancel, resumeBatch, waitIfPaused } = __require("state/batch-store.js");
+
+
+
+
+
+
+
+
+
+
+const { getBatchDelay, getBatchQn, getFilenameTemplate, getPrefAudio, getPrefCodec, isMergeEnabled } = __require("state/preferences.js");
+
+
+
+
+
+
+
+const { runtime } = __require("state/runtime-store.js");
+const { isCidDone, markCidDone, unmarkCidDone } = __require("persistence/batch-ledger.js");
+const { addHistoryRecord } = __require("persistence/history-store.js");
+const { advanceQueueCheckpoint, clearQueueCheckpoint, saveQueueCheckpoint } = __require("persistence/queue-checkpoint.js");
+
+
+
+
+const { acquireBatchLock } = __require("persistence/tab-lock.js");
+const { fetchBangumiPlayurl, fetchPlayurl } = __require("api/playurl.js");
+const { fetchCheesePlayurl } = __require("api/route-adapters.js");
+const { writeEpisodeSidecars } = __require("api/sidecar-packager.js");
+const { fetchVideoPages } = __require("api/pagelist.js");
+const { fetchUpVideoList } = __require("api/up-archive.js");
+const { readPlayerQuality } = __require("api/page-data.js");
+const { ensureSaveDirectory } = __require("download/file-saver.js");
+const { downloadSingleStream, mergeAndSaveEpisode } = __require("download/single-runner.js");
+const { expandCollection } = __require("download/collection.js");
+
+/** 构造永不碰撞的默认兜底桶键（修复 "unknown" 跨视频碰撞） */
+function resolveBucketKey(items, explicitKey = '', state = globalThis.window?.__INITIAL_STATE__) {
+  if (explicitKey) return String(explicitKey);
+  if (items?.bucketKey) return String(items.bucketKey);
+  if (items?.isBangumi && items?.seasonId) return `bg-${items.seasonId}`;
+  const first = items?.[0];
+  if (first?.seasonId) return `bg-${first.seasonId}`;
+  if (state?.videoData?.ugc_season?.id) return String(state.videoData.ugc_season.id);
+  if (first?.bvid) return `bv-${first.bvid}`;
+  if (state?.videoData?.bvid) return `bv-${state.videoData.bvid}`;
+  return `batch-${Date.now().toString(36)}`;
+}
+
+/** 暂停/恢复/取消便捷出口 */
+function cancelActiveBatch(bs = batchState) {
+  requestBatchCancel(bs);
+}
+
+function togglePauseBatch(bs = batchState) {
+  if (bs.paused) {
+    resumeBatch(bs);
+    return false;
+  }
+  pauseBatch(bs);
+  return true;
+}
+
+/** 错误分类器：将单集孤立不可用（如 INVALID_RESPONSE/VIP_ONLY）与全站风控/限流隔离，防误触发批量冷却 */
+function classifyBatchFailure(playInfo, fallbackMsg = '') {
+  const code = playInfo?.code;
+  const msg = String(playInfo?.message || fallbackMsg || '');
+  if (code === ERROR_CODES.VIP_ONLY || /大会员/.test(msg)) {
+    return { kind: 'vip', countsTowardRisk: false };
+  }
+  if (
+    playInfo?.riskSignal ||
+    code === ERROR_CODES.RISK_BLOCKED ||
+    code === ERROR_CODES.RATE_LIMITED ||
+    code === -352 ||
+    /412|-799|风控|频繁/.test(msg)
+  ) {
+    return { kind: 'risk', countsTowardRisk: true };
+  }
+  if (code === ERROR_CODES.INVALID_RESPONSE) {
+    return { kind: 'single_invalid', countsTowardRisk: false };
+  }
+  return { kind: 'network_or_other', countsTowardRisk: true };
+}
+
+/**
+ * 批量下载主引擎（原 bxD 重构）
+ * @param {Array} rawItems 队列条目列表
+ * @param {string} bucketKey 账本桶键
+ * @param {Record<string, any>} [opts] { bs, rt, qn, delaySec, sleepFn, onStatus, onProgress, onUiSync, onItemUpdate, fetchFn, state, fromListing, upName }
+ */
+async function runBatchQueue(rawItems, bucketKey, opts = {}) {
+  const bs = opts.bs || batchState;
+  const rt = opts.rt || runtime;
+  const state = opts.state || globalThis.window?.__INITIAL_STATE__;
+
+  // 修复 P0-1：若由 startUpBatch (原 Dv) 拉表阶段直接交接（fromListing=true），允许无缝衔接而非死锁拦截！
+  if (bs.running && !opts.fromListing) {
+    opts.onStatus?.('已有批量任务正在运行，请先等待完成或点击取消');
+    return { ok: false, busy: true };
+  }
+
+  const queue = Array.isArray(rawItems) ? rawItems.map((it) => ({ ...it })) : [];
+  if (queue.length === 0) {
+    if (opts.fromListing) finishBatchOperation(bs);
+    opts.onStatus?.('下载队列为空，无可下载项目');
+    return { ok: false, empty: true };
+  }
+
+  // 多标签页并发风控互斥锁
+  const lock = opts.skipTabLock ? { acquired: true, release: () => {} } : await acquireBatchLock();
+  if (!lock.acquired) {
+    if (opts.fromListing) finishBatchOperation(bs);
+    opts.onStatus?.('另一个 B 站标签页正在执行批量下载，为防触发风控已阻止并发启动');
+    return { ok: false, locked: true };
+  }
+
+  const ac = opts.fromListing && bs.abortController ? bs.abortController : beginBatchOperation('running', bs);
+  bs.phase = 'running';
+  bs.totalCount = queue.length;
+  bs.currentIndex = 0;
+  bs.okCount = 0;
+  bs.splitCount = 0;
+  bs.skipCount = 0;
+  bs.failCount = 0;
+  bs.vipFailCount = 0;
+  bs.otherFailCount = 0;
+  bs.failLog = [];
+  bs.failItems = [];
+  bs.recentDurations = [];
+  bs.startedAt = Date.now();
+  bs.riskState = 'normal';
+
+  const signal = ac?.signal || null;
+  const isCancelled = () => !!(bs.cancel || signal?.aborted);
+  const resolvedBucket = resolveBucketKey(rawItems, bucketKey, state);
+  const coolKey = `${STORAGE_KEYS.BATCH_COOL_PREFIX}${resolvedBucket}`;
+  bs.lastBucketKey = resolvedBucket;
+  bs.lastUpName = opts.upName || state?.videoData?.owner?.name || '';
+
+  const updateStatus = (text) => {
+    bs.lastStatus = text;
+    opts.onStatus?.(text, { ...bs });
+  };
+  opts.onUiSync?.({ ...bs });
+
+  try {
+    // 1) 修复 P1-6：启动前读取上次连续失败遗留的 5 分钟冷却时间戳并强制倒计时（可随时取消）
+    const coolTs = Number(getLSJson(coolKey, 0) || 0);
+    if (coolTs && Date.now() - coolTs < LIMITS.BATCH_COOL_MS && !opts.skipCooldown) {
+      bs.riskState = 'cooldown';
+      const remainMs = LIMITS.BATCH_COOL_MS - (Date.now() - coolTs);
+      updateStatus(`上次触发风控冷却中，还需等待 ${formatDuration(remainMs / 1000)}（可点击取消）…`);
+      await cancellableSleep(remainMs, {
+        isCancelled,
+        signal,
+        onTick: (rem) => updateStatus(`风控冷却倒计时：剩余 ${formatDuration(rem / 1000)}…`),
+      });
+      if (isCancelled()) {
+        updateStatus('已取消批量下载');
+        return { ok: false, cancelled: true, summary: { ...bs } };
+      }
+      removeLS(coolKey);
+      bs.riskState = 'normal';
+    }
+
+    // 2) 询问文件夹授权（仅浏览器支持 File System Access 且未询问过时）
+    if (!opts.skipDirPicker) {
+      await ensureSaveDirectory(rt);
+    }
+
+    const qnPref = opts.qn != null ? Number(opts.qn) : Number(getBatchQn() || 0);
+    const targetQn = qnPref > 0 ? qnPref : await (opts.readQualityFn || readPlayerQuality)();
+    const baseDelaySec = opts.delaySec != null ? Number(opts.delaySec) : getBatchDelay();
+    const prefCodec = opts.prefCodec || getPrefCodec();
+    const prefAudio = opts.prefAudio || getPrefAudio();
+    const template = opts.filenameTemplate || getFilenameTemplate();
+    const upName = opts.upName || state?.videoData?.owner?.name || '';
+    const mergeEnabled = opts.mergeEnabled != null ? !!opts.mergeEnabled : isMergeEnabled();
+    const audioOnly = !!opts.audioOnly;
+    const includeSidecar = !!opts.includeSidecar;
+    const startIndex = Math.max(0, Number(opts.startIndex) || 0);
+    const persistCheckpoint = opts.enableCheckpoint !== false;
+
+    if (persistCheckpoint) {
+      await saveQueueCheckpoint({
+        bucketKey: resolvedBucket,
+        sourceLabel: opts.sourceLabel || upName || resolvedBucket,
+        upName,
+        items: queue,
+        nextIndex: startIndex,
+        audioOnly,
+        includeSidecar,
+        qn: targetQn,
+      }).catch(() => {});
+    }
+    const waitInterEpisode = async (ms, tickCb) => {
+      if (typeof opts.sleepFn === 'function') {
+        await opts.sleepFn(ms);
+        return;
+      }
+      await cancellableSleep(ms, { isCancelled, signal, onTick: tickCb });
+    };
+
+    let consecutiveFail = 0;
+
+    const sleepAfterEpisode = async (index, slowed) => {
+      if (index + 1 >= queue.length || isCancelled()) return;
+      const jitter = typeof opts.sleepFn === 'function' ? 1 : 0.85 + Math.random() * 0.45;
+      const mult = slowed ? 3 : 1;
+      const sleepMs = Math.round(baseDelaySec * mult * 1000 * jitter);
+      if (sleepMs > 0) {
+        await waitInterEpisode(sleepMs, (rem) =>
+          updateStatus(
+            `${slowed ? '风控自适应降速（3×间隔）· ' : ''}已完成 ${bs.okCount}/${queue.length}，等待下一集 (${Math.ceil(rem / 1000)}s)…`
+          )
+        );
+      }
+    };
+
+    for (let i = startIndex; i < queue.length; i++) {
+      // 暂停门控
+      if (bs.paused && !isCancelled()) {
+        updateStatus(`已暂停（已完成 ${bs.okCount}，跳过 ${bs.skipCount}，失败 ${bs.failCount}）`);
+        opts.onUiSync?.({ ...bs });
+        await waitIfPaused(bs);
+        if (!isCancelled()) opts.onUiSync?.({ ...bs });
+      }
+      if (isCancelled()) break;
+
+      const ep = queue[i];
+      bs.currentIndex = i + 1;
+      bs.totalCount = queue.length;
+
+      // 冻结序号索引：防止多P splice 导致后续条目序号漂移（重试也沿用原序号）
+      if (ep.idx == null) ep.idx = i + 1;
+
+      const epStart = Date.now();
+      const totalForPad = Math.max(queue.length, ep.idx);
+      const indexStr = formatEpisodeIndex(ep.idx, totalForPad);
+
+      // 按需展开多P（chk: 1 或缺失 cid 且非番剧）
+      if ((!ep.cid || ep.chk) && ep.bvid && !ep.isBangumi) {
+        updateStatus(`[${i + 1}/${queue.length}] 正在解析分P：${ep.title || ep.bvid}…`);
+        let pageRes;
+        try {
+          pageRes = await fetchVideoPages(ep.bvid, { fetchFn: opts.fetchFn, signal });
+        } catch (err) {
+          if (isCancelled() || err?.name === 'AbortError') break;
+          pageRes = { ok: false, pages: [] };
+        }
+        if (isCancelled()) break;
+        const pages = Array.isArray(pageRes) ? pageRes : pageRes?.pages || [];
+        if (pages.length > 0) {
+          ep.cid = pages[0].cid;
+          ep.page = pages[0].page || 1;
+          ep.part = pages[0].part || '';
+          ep.chk = 0;
+          if (pages.length > 1) {
+            const baseTitle = ep.title || ep.bvid;
+            ep.title = formatPartTitle(baseTitle, pages[0].page || 1, pages[0].part || '');
+            // 子分P继承主条目 idx（以 _P2/_P3 区分），避免与后续已冻结的队列序号撞号
+            const extraEps = pages.slice(1).map((p) => ({
+              aid: ep.aid,
+              bvid: ep.bvid,
+              cid: p.cid,
+              idx: ep.idx,
+              page: p.page || 1,
+              part: p.part || '',
+              title: formatPartTitle(baseTitle, p.page || 1, p.part || ''),
+            }));
+            queue.splice(i + 1, 0, ...extraEps);
+            bs.totalCount = queue.length;
+          }
+        }
+      }
+
+      if (!ep.cid) {
+        bs.failCount++;
+        bs.otherFailCount++;
+        bs.failLog.push(`${indexStr} ${ep.title || ep.bvid}: 缺少 cid`);
+        bs.failItems.push(ep);
+        opts.onItemUpdate?.(ep, 'fail', '缺少 cid');
+        continue;
+      }
+
+      // 三桶合并查重：已下载则跳过
+      if (!opts.forceRedownload && isCidDone(resolvedBucket, ep.cid, state)) {
+        bs.skipCount++;
+        opts.onItemUpdate?.(ep, 'skip', '已下载');
+        updateStatus(`[${i + 1}/${queue.length}] 跳过已下载：${ep.title}`);
+        continue;
+      }
+
+      const etaSec = estimateRemainingSeconds(queue.length - i, baseDelaySec, bs);
+      updateStatus(`[${i + 1}/${queue.length}] 获取流：${ep.title}（预计剩 ${formatDuration(etaSec)}）`);
+      opts.onItemUpdate?.(ep, 'running', '获取播放地址…');
+
+      const fetchInfo = async () => {
+        if (ep.isCheese) {
+          return await fetchCheesePlayurl(ep.aid, ep.ep_id, ep.cid, targetQn, {
+            fetchFn: opts.fetchFn,
+            signal,
+            prefCodec,
+            prefAudio,
+            silent: true,
+            initialState: state,
+          });
+        }
+        if (ep.isBangumi) {
+          return await fetchBangumiPlayurl(ep.ep_id, ep.cid, targetQn, {
+            fetchFn: opts.fetchFn,
+            signal,
+            prefCodec,
+            prefAudio,
+            silent: true,
+            initialState: state,
+          });
+        }
+        return await fetchPlayurl(ep.aid, ep.bvid, ep.cid, targetQn, {
+          fetchFn: opts.fetchFn,
+          signal,
+          prefCodec,
+          prefAudio,
+          silent: true,
+          initialState: state,
+        });
+      };
+
+      let playInfo;
+      try {
+        playInfo = await fetchInfo();
+      } catch (err) {
+        if (isCancelled() || err?.name === 'AbortError') break;
+        playInfo = { code: ERROR_CODES.FAILED_TO_FETCH, message: err?.message || String(err) };
+      }
+      if (isCancelled()) break;
+
+      if (!playInfo || playInfo.code !== ERROR_CODES.OK || (!playInfo.dash && !playInfo.durl?.length)) {
+        const msg = playInfo?.message || `错误码 ${playInfo?.code}`;
+        const tax = classifyBatchFailure(playInfo, msg);
+        const isVip = tax.kind === 'vip';
+        bs.failCount++;
+        if (isVip) bs.vipFailCount++;
+        else bs.otherFailCount++;
+        bs.failLog.push(`${indexStr} ${ep.title}: ${msg}`);
+        bs.failItems.push(ep);
+        // 失败仅撤回当前入口桶记账
+        unmarkCidDone(resolvedBucket, ep.cid);
+        opts.onItemUpdate?.(ep, 'fail', msg);
+
+        if (tax.countsTowardRisk) {
+          consecutiveFail++;
+          if (consecutiveFail >= 3) {
+            bs.riskState = 'cooldown';
+            setLSJson(coolKey, Date.now());
+            updateStatus(`连续 ${consecutiveFail} 集获取失败，疑似触发风控，已暂停并写入 5 分钟冷却`);
+            break;
+          }
+          if (consecutiveFail >= 2) {
+            bs.riskState = 'slowdown';
+            opts.onUiSync?.({ ...bs });
+            updateStatus(`连续 ${consecutiveFail} 集获取失败，自动降速至 3× 间隔保护账号…`);
+          }
+        }
+        // Spec S6 修复：失败 1–2 次绝不跳过集间休眠（连续失败 >=2 时按 3× 间隔放慢）
+        await sleepAfterEpisode(i, consecutiveFail >= 2);
+        continue;
+      }
+
+      // 渲染安全文件名
+      const renderedName = applyFilenameTemplate(
+        template,
+        {
+          index: ep.idx,
+          indexStr,
+          total: totalForPad,
+          title: ep.title || ep.bvid || `ep_${ep.cid}`,
+          bvid: ep.bvid || '',
+          aid: ep.aid || '',
+          cid: ep.cid || '',
+          page: ep.page || 1,
+          part: ep.part || ep.title || '',
+          up: upName,
+          qn: playInfo.qualityDescription || String(targetQn),
+          codec: playInfo.dash?.video?.codecShort || '',
+        },
+        180
+      );
+
+      const meta = {
+        cid: ep.cid,
+        bvid: ep.bvid || '',
+        aid: ep.aid || 0,
+        title: ep.title || renderedName,
+        up: upName,
+        qn: playInfo.qualityDescription || String(targetQn),
+        codec: playInfo.dash?.video?.codecShort || '',
+        bucketKey: resolvedBucket,
+      };
+
+      let epRes;
+      if (audioOnly && playInfo.dash?.audio) {
+        const audioStream = playInfo.dash.audio;
+        const ext = audioStream.kind === 'flac' ? '.flac' : '.m4a';
+        epRes = await downloadSingleStream(audioStream, renderedName, {
+          rt,
+          ext,
+          signal,
+          isCancelled,
+          fetchFn: opts.fetchFn,
+          containerEl: opts.containerEl,
+          partialOwner: `${ep.bvid || ep.aid}|${ep.cid}|audio|${audioStream.id || 0}`,
+          meta: { ...meta, codec: audioStream.label || 'AUDIO' },
+          historyMode: 'audio',
+          onRefreshUrl: async () => (await fetchInfo())?.dash?.audio,
+          label: '纯音频',
+          onStatus: (s) => {
+            updateStatus(`[${i + 1}/${queue.length}] ${ep.title} · ${s}`);
+            opts.onItemUpdate?.(ep, 'running', s);
+          },
+          onProgress: (p) => opts.onProgress?.(ep, p, { ...bs }),
+        });
+      } else if (playInfo.dash && playInfo.dash.video && playInfo.dash.audio) {
+        const ownerKey = `${ep.bvid || ep.aid}|${ep.cid}|${playInfo.dash.video.id || targetQn}|${playInfo.dash.video.codecid || 0}`;
+        epRes = await mergeAndSaveEpisode([playInfo.dash.video, playInfo.dash.audio], renderedName, {
+          rt,
+          signal,
+          isCancelled,
+          fetchFn: opts.fetchFn,
+          mergeEnabled,
+          containerEl: opts.containerEl,
+          partialOwner: ownerKey,
+          meta,
+          onRefreshVideoUrl: async () => (await fetchInfo())?.dash?.video,
+          onRefreshAudioUrl: async () => (await fetchInfo())?.dash?.audio,
+          onStatus: (s) => {
+            updateStatus(`[${i + 1}/${queue.length}] ${ep.title} · ${s}`);
+            opts.onItemUpdate?.(ep, 'running', s);
+          },
+          onProgress: (p) => opts.onProgress?.(ep, p, { ...bs }),
+        });
+      } else if (Array.isArray(playInfo.durl) && playInfo.durl.length > 0) {
+        // durl 单段或多段全部支持，且多段严格逐段串行
+        let allSegOk = true;
+        let lastSegErr = '';
+        let cancelledSeg = false;
+        let totalSegSize = 0;
+        for (let sIdx = 0; sIdx < playInfo.durl.length; sIdx++) {
+          if (isCancelled()) {
+            cancelledSeg = true;
+            break;
+          }
+          const seg = playInfo.durl[sIdx];
+          const segName =
+            playInfo.durl.length > 1 ? sanitizeFilename(`${renderedName}_分段${sIdx + 1}`, 185) : renderedName;
+          const r = await downloadSingleStream(seg, segName, {
+            rt,
+            signal,
+            isCancelled,
+            fetchFn: opts.fetchFn,
+            containerEl: opts.containerEl,
+            partialOwner: `${ep.bvid || ep.aid}|${ep.cid}|${targetQn}|${sIdx}`,
+            recordHistory: false,
+            historyMode: 'durl',
+            meta,
+            onRefreshUrl: async () => (await fetchInfo())?.durl?.[sIdx],
+            label: playInfo.durl.length > 1 ? `分段${sIdx + 1}/${playInfo.durl.length}` : '下载中',
+            onStatus: (s) => {
+              updateStatus(`[${i + 1}/${queue.length}] ${ep.title} · ${s}`);
+              opts.onItemUpdate?.(ep, 'running', s);
+            },
+            onProgress: (p) => opts.onProgress?.(ep, p, { ...bs }),
+          });
+          if (r.cancelled) {
+            cancelledSeg = true;
+            break;
+          }
+          if (!r.ok) {
+            allSegOk = false;
+            lastSegErr = r.error || '分段下载失败';
+            break;
+          }
+          totalSegSize += r.size || 0;
+        }
+        if (!cancelledSeg && allSegOk) {
+          addHistoryRecord({ ...meta, size: totalSegSize, mode: 'durl' });
+        }
+        epRes = cancelledSeg
+          ? { ok: false, cancelled: true }
+          : allSegOk
+            ? { ok: true, mode: 'durl', size: totalSegSize }
+            : { ok: false, error: lastSegErr };
+      } else {
+        epRes = { ok: false, error: '无可用音视频流' };
+      }
+
+      // 用户主动取消：绝不计入失败，也不撤回已有成功账本
+      if (epRes?.cancelled || isCancelled()) {
+        opts.onItemUpdate?.(ep, 'cancelled', '已取消');
+        break;
+      }
+
+      if (epRes?.ok) {
+        consecutiveFail = 0;
+        if (bs.riskState === 'slowdown') {
+          bs.riskState = 'normal';
+          opts.onUiSync?.({ ...bs });
+        }
+        bs.okCount++;
+        if (epRes.mode === 'split') bs.splitCount++;
+        markCidDone(resolvedBucket, ep.cid);
+        recordEpisodeDuration(Date.now() - epStart, bs);
+        // FSA 门控下的伴生媒体打包（仅用户显式勾选且已授权目录时串行写入，杜绝浏览器弹窗风暴）
+        if (includeSidecar && rt.dir && !isCancelled()) {
+          updateStatus(`[${i + 1}/${queue.length}] ${ep.title} · 写入伴生媒体(NFO/封面/弹幕/字幕)…`);
+          await writeEpisodeSidecars(rt.dir, renderedName, ep, {
+            upName,
+            album: opts.sourceLabel || upName,
+            fetchFn: opts.fetchFn,
+            signal,
+          }).catch(() => {});
+        }
+        if (persistCheckpoint) {
+          await advanceQueueCheckpoint(i + 1).catch(() => {});
+        }
+        opts.onItemUpdate?.(ep, 'done', epRes.mode === 'split' ? '已分开保存' : audioOnly ? '已提取音频' : '已完成');
+      } else {
+        bs.failCount++;
+        bs.otherFailCount++;
+        const errText = epRes?.error || '下载失败';
+        bs.failLog.push(`${indexStr} ${ep.title}: ${errText}`);
+        bs.failItems.push(ep);
+        unmarkCidDone(resolvedBucket, ep.cid);
+        opts.onItemUpdate?.(ep, 'fail', errText);
+        consecutiveFail++;
+        if (consecutiveFail >= 3) {
+          bs.riskState = 'cooldown';
+          setLSJson(coolKey, Date.now());
+          updateStatus(`连续 ${consecutiveFail} 集下载失败，已暂停并进入 5 分钟冷却`);
+          break;
+        }
+        if (consecutiveFail >= 2) {
+          bs.riskState = 'slowdown';
+          opts.onUiSync?.({ ...bs });
+          updateStatus(`连续 ${consecutiveFail} 集下载失败，自动降速至 3× 间隔保护账号…`);
+        }
+      }
+
+      // 集间人类节拍间隔（含随机抖动，连续失败 >=2 时自动拉长至 3× 间隔，可被取消/暂停即时中断）
+      await sleepAfterEpisode(i, consecutiveFail >= 2);
+    }
+
+    const cancelled = isCancelled();
+    if (persistCheckpoint && (cancelled || bs.failCount === 0)) {
+      await clearQueueCheckpoint().catch(() => {});
+    }
+    const parts = [
+      cancelled ? '批量下载已取消' : '批量下载结束',
+      `成功 ${bs.okCount}`,
+      bs.splitCount ? `含分开保存 ${bs.splitCount}` : '',
+      bs.skipCount ? `跳过 ${bs.skipCount}` : '',
+      bs.failCount ? `失败 ${bs.failCount}` : '',
+    ].filter(Boolean);
+    const summaryText = parts.join(' · ');
+    updateStatus(summaryText);
+    log('[batch]', summaryText);
+    return {
+      ok: !cancelled && bs.failCount === 0,
+      cancelled,
+      summary: {
+        ok: bs.okCount,
+        split: bs.splitCount,
+        skip: bs.skipCount,
+        fail: bs.failCount,
+        vipFail: bs.vipFailCount,
+        otherFail: bs.otherFailCount,
+        failLog: [...bs.failLog],
+        failItems: [...bs.failItems],
+        bucketKey: resolvedBucket,
+      },
+    };
+  } finally {
+    finishBatchOperation(bs);
+    lock.release();
+    opts.onUiSync?.({ ...bs });
+  }
+}
+
+/** 合集 / 多P / 番剧批量入口（原 Dx） */
+async function startCollectionBatch(opts = {}) {
+  const state = opts.state || globalThis.window?.__INITIAL_STATE__;
+  const items = opts.items || expandCollection(state);
+  if (!items.length) {
+    opts.onStatus?.('当前页面未检测到合集、多P或番剧分集列表');
+    return { ok: false, empty: true };
+  }
+  const bucketKey = resolveBucketKey(items, opts.bucketKey, state);
+  return await runBatchQueue(items, bucketKey, opts);
+}
+
+/**
+ * UP 主全部视频批量入口（原 Dv）
+ * 彻底修复 P0-1：listing 阶段设置 phase='listing'，拉表完成后通过 fromListing: true 无缝交接给 runBatchQueue，
+ * 或在交互模式下交由队列选择器确认；若拉表为空/冷却/取消，finally 确保彻底复位 batchState.running！
+ */
+async function startUpBatch(opts = {}) {
+  const bs = opts.bs || batchState;
+  const state = opts.state || globalThis.window?.__INITIAL_STATE__;
+  if (bs.running) {
+    opts.onStatus?.('已有批量任务正在运行');
+    return { ok: false, busy: true };
+  }
+
+  const mid = opts.mid || state?.videoData?.owner?.mid;
+  const upName = opts.upName || state?.videoData?.owner?.name || 'UP主';
+  if (!mid) {
+    opts.onStatus?.('未获取到当前视频的 UP 主 UID');
+    return { ok: false, error: 'missing-mid' };
+  }
+
+  // Spec S6 / 多标签防风控：拉表阶段（最多 40 页）即持有跨标签互斥锁，并在直接交接下载时全程保锁
+  const lock = opts.skipTabLock ? { acquired: true, release: () => {} } : await acquireBatchLock();
+  if (!lock.acquired) {
+    opts.onStatus?.('另一个 B 站标签页正在执行批量拉表或下载，为防触发风控已阻止并发启动');
+    return { ok: false, locked: true };
+  }
+
+  const ac = beginBatchOperation('listing', bs);
+  const signal = ac?.signal || null;
+  const isCancelled = () => !!(bs.cancel || signal?.aborted);
+  opts.onUiSync?.({ ...bs });
+
+  let handoffToRun = false;
+  try {
+    opts.onStatus?.(`正在获取 ${upName} 的投稿列表（可随时点击取消）…`);
+    const list = await fetchUpVideoList(
+      mid,
+      (msg) => opts.onStatus?.(`获取列表：${msg.trim()}`),
+      opts.keyword || '',
+      {
+        fetchFn: opts.fetchFn,
+        sleepFn: opts.sleepFn,
+        delaySec: opts.delaySec,
+        isCancelled,
+        signal,
+      }
+    );
+
+    bs.lastUplist = {
+      mid,
+      upName,
+      keyword: opts.keyword || '',
+      got: list.length,
+      expected: list.expected || list.length,
+      missing: Math.max(0, (list.expected || list.length) - list.length),
+      partial: !!list.partial,
+      cached: !!list.cached,
+      cool: !!list.cool,
+      coolWait: list.coolWait || 0,
+      cacheTs: list.cacheTs || 0,
+    };
+    opts.onUpIntegrity?.(bs.lastUplist);
+
+    if (isCancelled()) {
+      opts.onStatus?.('已取消拉取 UP 主投稿列表');
+      return { ok: false, cancelled: true, uplist: bs.lastUplist };
+    }
+
+    if (list.cool && list.length === 0) {
+      opts.onStatus?.(`请求过于频繁，冷却中（剩 ${formatDuration(list.coolWait || 900)}），请稍后再试`);
+      return { ok: false, cool: true, uplist: bs.lastUplist };
+    }
+
+    if (list.length === 0) {
+      opts.onStatus?.(`未获取到 ${upName} 的视频列表`);
+      return { ok: false, empty: true, uplist: bs.lastUplist };
+    }
+
+    // Spec S10 缓存/部分列表二次确认：交互模式移交队列前或直接执行前需经用户确认，防止误下残缺清单
+    if (list.cached || list.partial) {
+      const confirmFn =
+        typeof opts.confirmFn === 'function'
+          ? opts.confirmFn
+          : typeof opts.onListReady !== 'function' && typeof globalThis.window?.confirm === 'function'
+            ? (m) => globalThis.window.confirm(m)
+            : null;
+      if (confirmFn) {
+        const missing = Math.max(0, (list.expected || list.length) - list.length);
+        const cacheAge = list.cacheTs ? new Date(list.cacheTs).toLocaleString() : '刚刚';
+        const kindLabel = list.cached ? '本地缓存' : '部分抓取';
+        const promptMsg = `当前列表为${kindLabel}（预期 ${list.expected || list.length} / 实际 ${list.length} / 缺 ${missing}，缓存时间：${cacheAge}）。是否继续下载该不完整列表？`;
+        if (!confirmFn(promptMsg)) {
+          opts.onStatus?.('已取消下载不完整列表，可稍候点击「重抓完整列表」');
+          return { ok: false, cancelled: true, uplist: bs.lastUplist };
+        }
+      }
+    }
+
+    // 若 UI 提供了队列选择器钩子，先移交用户勾选子集再启动下载
+    if (typeof opts.onListReady === 'function') {
+      bs.pendingQueue = {
+        items: list,
+        bucketKey: `up${mid}`,
+        sourceLabel: `${upName} 全部投稿（${list.length} 个）`,
+        upName,
+        uplist: bs.lastUplist,
+      };
+      finishBatchOperation(bs);
+      bs.phase = 'selecting';
+      opts.onUiSync?.({ ...bs });
+      opts.onListReady(bs.pendingQueue);
+      return { ok: true, selecting: true, count: list.length, uplist: bs.lastUplist };
+    }
+
+    // 直接无缝交接给 runBatchQueue（修复 P0-1：fromListing=true 绝不死锁，且复用当前跨标签锁）
+    handoffToRun = true;
+    return await runBatchQueue(list, `up${mid}`, {
+      ...opts,
+      upName,
+      fromListing: true,
+      skipTabLock: true,
+    });
+  } finally {
+    if (!handoffToRun && bs.running) {
+      finishBatchOperation(bs);
+      opts.onUiSync?.({ ...bs });
+    }
+    lock.release();
+  }
+}
+
+exports.resolveBucketKey = resolveBucketKey;
+exports.cancelActiveBatch = cancelActiveBatch;
+exports.togglePauseBatch = togglePauseBatch;
+exports.classifyBatchFailure = classifyBatchFailure;
+exports.runBatchQueue = runBatchQueue;
+exports.startCollectionBatch = startCollectionBatch;
+exports.startUpBatch = startUpBatch;
+});
+
+// --- module: ui/styles.css ---
+__define("ui/styles.css", (exports, __require, module) => {
+exports.default = "/* bilibili哔哩哔哩下载助手 v4.0.0 — Closed Shadow DOM WCAG 2.1 AA 设计系统（Light / Dark / Auto） */\n\n:host {\n  /* WCAG 2.1 AA (>= 4.5:1) 高对比主色与状态色体系 */\n  --bh-pink: #c81e5a;\n  --bh-pink-hover: #a6154a;\n  --bh-pink-text: #b81952;\n  --bh-pink-soft: #fdecf2;\n\n  --bh-blue: #006699;\n  --bh-blue-hover: #00527d;\n  --bh-blue-text: #005d8f;\n  --bh-blue-soft: #e6f4fb;\n\n  --bh-green: #146c37;\n  --bh-green-text: #146c37;\n  --bh-green-soft: #e7f6ec;\n\n  --bh-amber: #92400e;\n  --bh-amber-text: #92400e;\n  --bh-amber-soft: #fef3c7;\n\n  --bh-red: #b91c1c;\n  --bh-red-text: #b91c1c;\n  --bh-red-soft: #fde8e8;\n\n  --bh-focus-ring: #006699;\n\n  --bh-bg: #ffffff;\n  --bh-bg-subtle: #f5f7fa;\n  --bh-bg-elevated: #ffffff;\n  --bh-border: #d8dde6;\n  --bh-border-strong: #9aa3b2;\n  --bh-text: #18191c;\n  --bh-text-secondary: #4b515a;\n  --bh-text-muted: #59606a;\n  --bh-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);\n  --bh-radius: 12px;\n  --bh-radius-sm: 8px;\n  --bh-font: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif;\n\n  all: initial;\n  font-family: var(--bh-font);\n  font-size: 13px;\n  line-height: 1.45;\n  color: var(--bh-text);\n  position: fixed;\n  right: 20px;\n  bottom: 24px;\n  z-index: 2147483000;\n}\n\n:host([data-theme=\"dark\"]) {\n  --bh-pink: #c81e5a;\n  --bh-pink-hover: #de2b6a;\n  --bh-pink-text: #ff85b0;\n  --bh-pink-soft: #3a1d2a;\n\n  --bh-blue: #006699;\n  --bh-blue-hover: #007cb8;\n  --bh-blue-text: #66ccff;\n  --bh-blue-soft: #163042;\n\n  --bh-green: #15803d;\n  --bh-green-text: #6ee7a0;\n  --bh-green-soft: #153122;\n\n  --bh-amber: #b45309;\n  --bh-amber-text: #fcd34d;\n  --bh-amber-soft: #382811;\n\n  --bh-red: #b91c1c;\n  --bh-red-text: #fca5a5;\n  --bh-red-soft: #3b1c20;\n\n  --bh-focus-ring: #66ccff;\n\n  --bh-bg: #16181d;\n  --bh-bg-subtle: #1f2229;\n  --bh-bg-elevated: #282c35;\n  --bh-border: #383d4a;\n  --bh-border-strong: #545b6e;\n  --bh-text: #f3f4f6;\n  --bh-text-secondary: #c7cdd8;\n  --bh-text-muted: #9ea6b5;\n  --bh-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.34);\n}\n\n@media (prefers-color-scheme: dark) {\n  :host([data-theme=\"auto\"]) {\n    --bh-pink: #c81e5a;\n    --bh-pink-hover: #de2b6a;\n    --bh-pink-text: #ff85b0;\n    --bh-pink-soft: #3a1d2a;\n\n    --bh-blue: #006699;\n    --bh-blue-hover: #007cb8;\n    --bh-blue-text: #66ccff;\n    --bh-blue-soft: #163042;\n\n    --bh-green: #15803d;\n    --bh-green-text: #6ee7a0;\n    --bh-green-soft: #153122;\n\n    --bh-amber: #b45309;\n    --bh-amber-text: #fcd34d;\n    --bh-amber-soft: #382811;\n\n    --bh-red: #b91c1c;\n    --bh-red-text: #fca5a5;\n    --bh-red-soft: #3b1c20;\n\n    --bh-focus-ring: #66ccff;\n\n    --bh-bg: #16181d;\n    --bh-bg-subtle: #1f2229;\n    --bh-bg-elevated: #282c35;\n    --bh-border: #383d4a;\n    --bh-border-strong: #545b6e;\n    --bh-text: #f3f4f6;\n    --bh-text-secondary: #c7cdd8;\n    --bh-text-muted: #9ea6b5;\n    --bh-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.34);\n  }\n}\n\n*, *::before, *::after {\n  box-sizing: border-box;\n}\n\n/* 全局可见焦点环（WCAG 2.1 AA 2.4.7 键盘可达性） */\nbutton:focus-visible,\ninput:focus-visible,\nselect:focus-visible,\ntextarea:focus-visible,\na:focus-visible,\nsummary:focus-visible,\n[tabindex]:focus-visible {\n  outline: 2px solid var(--bh-focus-ring);\n  outline-offset: 2px;\n}\n\n/* 折叠悬浮胶囊（含实时批量进度提示） */\n.bh-fab {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 9px 14px;\n  border: 1px solid var(--bh-border-strong);\n  border-radius: 999px;\n  background: var(--bh-bg);\n  color: var(--bh-text);\n  font-family: var(--bh-font);\n  font-size: 13px;\n  font-weight: 600;\n  cursor: pointer;\n  box-shadow: var(--bh-shadow);\n  transition: transform 0.15s ease, border-color 0.15s ease;\n}\n\n.bh-fab:hover {\n  transform: translateY(-1px);\n  border-color: var(--bh-pink);\n}\n\n.bh-fab-dot {\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n  background: var(--bh-pink);\n  flex-shrink: 0;\n}\n\n.bh-fab-badge {\n  padding: 1px 7px;\n  border-radius: 999px;\n  background: var(--bh-pink-soft);\n  color: var(--bh-pink-text);\n  font-size: 11px;\n  font-weight: 700;\n}\n\n/* 主面板容器 */\n.bh-panel {\n  width: 396px;\n  max-width: calc(100vw - 24px);\n  max-height: 85vh;\n  display: flex;\n  flex-direction: column;\n  background: var(--bh-bg);\n  color: var(--bh-text);\n  border: 1px solid var(--bh-border);\n  border-radius: var(--bh-radius);\n  box-shadow: var(--bh-shadow);\n  overflow: hidden;\n}\n\n.bh-hidden {\n  display: none !important;\n}\n\n/* 顶部标题栏 */\n.bh-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 11px 14px;\n  background: var(--bh-bg-subtle);\n  border-bottom: 1px solid var(--bh-border);\n}\n\n.bh-brand {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.bh-logo {\n  width: 22px;\n  height: 22px;\n  border-radius: 6px;\n  background: var(--bh-pink);\n  color: #ffffff;\n  font-weight: 800;\n  font-size: 12px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n.bh-brand-title {\n  font-size: 13px;\n  font-weight: 700;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.bh-ver {\n  font-size: 10px;\n  font-weight: 700;\n  padding: 1px 6px;\n  border-radius: 4px;\n  background: var(--bh-blue-soft);\n  color: var(--bh-blue-text);\n}\n\n.bh-header-actions {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n}\n\n.bh-icon-btn {\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--bh-text-secondary);\n  width: 28px;\n  height: 28px;\n  border-radius: 6px;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 14px;\n}\n\n.bh-icon-btn:hover {\n  background: var(--bh-bg-elevated);\n  border-color: var(--bh-border);\n  color: var(--bh-text);\n}\n\n/* 3-Tab 导航栏 */\n.bh-tabs {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  padding: 4px;\n  gap: 4px;\n  background: var(--bh-bg-subtle);\n  border-bottom: 1px solid var(--bh-border);\n}\n\n.bh-tab {\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--bh-text-secondary);\n  padding: 6px 8px;\n  border-radius: 7px;\n  font-family: var(--bh-font);\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 0.12s ease, color 0.12s ease;\n}\n\n.bh-tab:hover {\n  color: var(--bh-text);\n}\n\n.bh-tab.active {\n  background: var(--bh-bg);\n  border-color: var(--bh-border);\n  color: var(--bh-pink-text);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);\n}\n\n/* 内容滚动区 */\n.bh-body {\n  padding: 12px 14px;\n  overflow-y: auto;\n  flex: 1 1 auto;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.bh-tabpanel {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.bh-card {\n  background: var(--bh-bg-subtle);\n  border: 1px solid var(--bh-border);\n  border-radius: var(--bh-radius-sm);\n  padding: 10px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.bh-section-title {\n  font-size: 11px;\n  font-weight: 700;\n  color: var(--bh-text-secondary);\n  letter-spacing: 0.02em;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n}\n\n.bh-video-title {\n  font-size: 13px;\n  font-weight: 600;\n  color: var(--bh-text);\n  display: -webkit-box;\n  -webkit-line-clamp: 2;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n  word-break: break-word;\n}\n\n.bh-meta-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  font-size: 11px;\n  color: var(--bh-text-secondary);\n}\n\n.bh-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 7px;\n  border-radius: 999px;\n  background: var(--bh-bg);\n  border: 1px solid var(--bh-border);\n  font-size: 11px;\n  color: var(--bh-text-secondary);\n}\n\n.bh-pill-pink {\n  background: var(--bh-pink-soft);\n  border-color: transparent;\n  color: var(--bh-pink-text);\n  font-weight: 700;\n}\n\n.bh-pill-blue {\n  background: var(--bh-blue-soft);\n  border-color: transparent;\n  color: var(--bh-blue-text);\n  font-weight: 700;\n}\n\n.bh-pill-ok {\n  background: var(--bh-green-soft);\n  border-color: transparent;\n  color: var(--bh-green-text);\n  font-weight: 600;\n}\n\n.bh-pill-warn {\n  background: var(--bh-amber-soft);\n  border-color: transparent;\n  color: var(--bh-amber-text);\n  font-weight: 600;\n}\n\n.bh-pill-err {\n  background: var(--bh-red-soft);\n  border-color: transparent;\n  color: var(--bh-red-text);\n  font-weight: 600;\n}\n\n/* 清晰度 / 编码 / 音轨选择器 */\n.bh-chip-group {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n\n.bh-chip {\n  border: 1px solid var(--bh-border);\n  background: var(--bh-bg);\n  color: var(--bh-text-secondary);\n  border-radius: 6px;\n  padding: 4px 8px;\n  font-family: var(--bh-font);\n  font-size: 11px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 0.12s ease;\n}\n\n.bh-chip:hover {\n  border-color: var(--bh-blue);\n  color: var(--bh-text);\n}\n\n.bh-chip.active {\n  background: var(--bh-pink-soft);\n  border-color: var(--bh-pink);\n  color: var(--bh-pink-text);\n  font-weight: 700;\n}\n\n/* 按钮体系 */\n.bh-btn-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  align-items: center;\n}\n\n.bh-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  padding: 7px 11px;\n  border-radius: 7px;\n  border: 1px solid var(--bh-border-strong);\n  background: var(--bh-bg);\n  color: var(--bh-text);\n  font-family: var(--bh-font);\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;\n}\n\n.bh-btn:hover:not(:disabled) {\n  border-color: var(--bh-blue);\n  background: var(--bh-bg-elevated);\n}\n\n.bh-btn:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n.bh-btn-primary {\n  background: var(--bh-pink);\n  border-color: var(--bh-pink);\n  color: #ffffff;\n  flex: 1 1 auto;\n}\n\n.bh-btn-primary:hover:not(:disabled) {\n  background: var(--bh-pink-hover);\n  border-color: var(--bh-pink-hover);\n}\n\n.bh-btn-secondary {\n  background: var(--bh-blue);\n  border-color: var(--bh-blue);\n  color: #ffffff;\n}\n\n.bh-btn-secondary:hover:not(:disabled) {\n  background: var(--bh-blue-hover);\n  border-color: var(--bh-blue-hover);\n}\n\n.bh-btn-danger {\n  background: var(--bh-red-soft);\n  border-color: var(--bh-red-text);\n  color: var(--bh-red-text);\n}\n\n.bh-btn-sm {\n  padding: 4px 8px;\n  font-size: 11px;\n}\n\n/* 进度条与状态提示 */\n.bh-progress-wrap {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.bh-progress-track {\n  width: 100%;\n  height: 6px;\n  border-radius: 999px;\n  background: var(--bh-border);\n  overflow: hidden;\n}\n\n.bh-progress-fill {\n  height: 100%;\n  width: 0%;\n  border-radius: 999px;\n  background: linear-gradient(90deg, var(--bh-pink), var(--bh-blue));\n  transition: width 0.2s ease;\n}\n\n.bh-status-text {\n  font-size: 12px;\n  color: var(--bh-text-secondary);\n  word-break: break-word;\n}\n\n.bh-alert {\n  padding: 8px 10px;\n  border-radius: 7px;\n  font-size: 12px;\n  background: var(--bh-amber-soft);\n  color: var(--bh-amber-text);\n  border: 1px solid var(--bh-amber-text);\n}\n\n.bh-alert-ok {\n  background: var(--bh-green-soft);\n  color: var(--bh-green-text);\n  border-color: var(--bh-green-text);\n}\n\n.bh-alert-err {\n  background: var(--bh-red-soft);\n  color: var(--bh-red-text);\n  border-color: var(--bh-red-text);\n}\n\n/* 表单输入与选择 */\n.bh-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.bh-field-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.bh-label {\n  font-size: 12px;\n  color: var(--bh-text-secondary);\n}\n\n.bh-check-label {\n  font-size: 12px;\n  color: var(--bh-text-secondary);\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  cursor: pointer;\n}\n\n.bh-input,\n.bh-select,\n.bh-textarea {\n  width: 100%;\n  padding: 6px 8px;\n  border: 1px solid var(--bh-border-strong);\n  border-radius: 6px;\n  background: var(--bh-bg);\n  color: var(--bh-text);\n  font-family: var(--bh-font);\n  font-size: 12px;\n}\n\n.bh-select-compact {\n  width: auto;\n  min-width: 132px;\n}\n\n/* 队列选择器 */\n.bh-queue-list {\n  max-height: 210px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  padding-right: 2px;\n}\n\n.bh-queue-item {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  padding: 5px 7px;\n  border-radius: 6px;\n  background: var(--bh-bg);\n  border: 1px solid var(--bh-border);\n  font-size: 12px;\n}\n\n.bh-queue-item.is-done {\n  opacity: 0.78;\n}\n\n.bh-queue-title {\n  flex: 1 1 auto;\n  min-width: 0;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.bh-queue-idx {\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 11px;\n  color: var(--bh-text-muted);\n  flex-shrink: 0;\n}\n\n/* CLI 导出代码块 */\n.bh-code {\n  width: 100%;\n  min-height: 82px;\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 11px;\n  background: var(--bh-bg);\n  color: var(--bh-text);\n  border: 1px solid var(--bh-border-strong);\n  border-radius: 6px;\n  padding: 7px;\n  resize: vertical;\n}\n\n/* 已保存 Blob 备份链接区 */\n.bh-saved-links {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.bh-saved-link {\n  display: block;\n  padding: 5px 8px;\n  border-radius: 6px;\n  background: var(--bh-green-soft);\n  color: var(--bh-green-text);\n  font-size: 11px;\n  font-weight: 600;\n  text-decoration: none;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.bh-saved-link:hover {\n  text-decoration: underline;\n}\n\n/* 历史记录列表 */\n.bh-history-list {\n  max-height: 200px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.bh-history-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 6px 8px;\n  border-radius: 6px;\n  background: var(--bh-bg);\n  border: 1px solid var(--bh-border);\n}\n\n.bh-history-info {\n  min-width: 0;\n  flex: 1 1 auto;\n}\n\n.bh-history-title {\n  font-size: 12px;\n  font-weight: 600;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  color: var(--bh-text);\n  text-decoration: none;\n  display: block;\n}\n\n.bh-history-sub {\n  font-size: 11px;\n  color: var(--bh-text-muted);\n}\n\n/* 底部折叠日志抽屉 */\n.bh-log-drawer {\n  border-top: 1px solid var(--bh-border);\n  background: var(--bh-bg-subtle);\n}\n\n.bh-log-toggle {\n  width: 100%;\n  border: none;\n  background: transparent;\n  color: var(--bh-text-secondary);\n  padding: 7px 14px;\n  font-family: var(--bh-font);\n  font-size: 11px;\n  font-weight: 600;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  cursor: pointer;\n}\n\n.bh-log-box {\n  max-height: 120px;\n  overflow-y: auto;\n  padding: 6px 12px 10px;\n  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;\n  font-size: 11px;\n  color: var(--bh-text-secondary);\n  white-space: pre-wrap;\n  word-break: break-all;\n  border-top: 1px solid var(--bh-border);\n  background: var(--bh-bg);\n}\n\n.bh-log-box p {\n  margin: 0 0 3px;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    transition: none !important;\n    animation: none !important;\n  }\n}\n";
+});
+
+// --- module: ui/dom.js ---
+__define("ui/dom.js", (exports, __require, module) => {
+// 零依赖声明式 DOM-Builder 与就地差分协调器（彻底清零全仓 innerHTML，100% 保持键盘焦点与滚动位置）
+
+const { esc } = __require("shared/utils.js");
+
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+const BOOL_PROPS = new Set(['disabled', 'checked', 'selected', 'readonly', 'readOnly', 'multiple', 'hidden', 'open']);
+
+/**
+ * 构造轻量虚拟节点描述对象
+ * @param {string} tag
+ * @param {Record<string, any> | null} [props]
+ * @param {...any} rawChildren
+ */
+function h(tag, props = null, ...rawChildren) {
+  /** @type {any[]} */
+  const children = [];
+  const push = (item) => {
+    if (item == null || item === false || item === true) return;
+    if (Array.isArray(item)) {
+      for (const sub of item) push(sub);
+    } else if (typeof item === 'object' && item.__vnode) {
+      children.push(item);
+    } else {
+      children.push({ __vtext: true, text: String(item) });
+    }
+  };
+  for (const c of rawChildren) push(c);
+
+  const p = props || {};
+  const key = p.key != null ? String(p.key) : p.id != null ? `#${p.id}` : null;
+  return { __vnode: true, tag: String(tag).toLowerCase(), props: p, key, children };
+}
+
+function getActiveElementInTree(node) {
+  try {
+    const root = node?.getRootNode?.();
+    if (root && root.activeElement) return root.activeElement;
+    return globalThis.document?.activeElement || null;
+  } catch {
+    return null;
+  }
+}
+
+function applyProps(el, nextProps, prevProps = {}) {
+  const activeEl = getActiveElementInTree(el);
+  const isFocused = activeEl === el;
+
+  // 移除不再存在的旧属性
+  for (const k of Object.keys(prevProps)) {
+    if (k === 'key' || k in nextProps) continue;
+    if (k === 'className' || k === 'class') {
+      el.removeAttribute('class');
+    } else if (k === 'style') {
+      el.removeAttribute('style');
+    } else if (k === 'value') {
+      if (!isFocused) el.value = '';
+    } else if (BOOL_PROPS.has(k)) {
+      const domProp = k === 'readonly' ? 'readOnly' : k;
+      el[domProp] = false;
+      el.removeAttribute(k.toLowerCase());
+    } else {
+      el.removeAttribute(k);
+    }
+  }
+
+  for (const [k, v] of Object.entries(nextProps)) {
+    if (k === 'key') continue;
+    if (v === prevProps[k] && k !== 'value' && k !== 'checked' && k !== 'selected') continue;
+
+    if (k === 'className' || k === 'class') {
+      const cls = String(v || '');
+      if (el.getAttribute('class') !== cls) el.setAttribute('class', cls);
+    } else if (k === 'style') {
+      if (typeof v === 'string') {
+        if (el.getAttribute('style') !== v) el.setAttribute('style', v);
+      } else if (v && typeof v === 'object') {
+        const css = Object.entries(v)
+          .filter(([, sv]) => sv != null && sv !== '')
+          .map(([sk, sv]) => `${sk.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}:${sv}`)
+          .join(';');
+        if (el.getAttribute('style') !== css) el.setAttribute('style', css);
+      } else {
+        el.removeAttribute('style');
+      }
+    } else if (k === 'value') {
+      const str = v == null ? '' : String(v);
+      // 保护正在输入中的控件焦点、选区与中文 IME 组合态
+      if (!isFocused && el.value !== str) {
+        el.value = str;
+      }
+      if (el.tagName === 'OPTION' && el.getAttribute('value') !== str) {
+        el.setAttribute('value', str);
+      }
+    } else if (BOOL_PROPS.has(k)) {
+      const truthy = !!v;
+      const domProp = k === 'readonly' ? 'readOnly' : k;
+      if (el[domProp] !== truthy) el[domProp] = truthy;
+      if (truthy) el.setAttribute(k.toLowerCase(), '');
+      else el.removeAttribute(k.toLowerCase());
+    } else if (v == null || v === false) {
+      el.removeAttribute(k);
+    } else {
+      const str = v === true ? '' : String(v);
+      if (el.getAttribute(k) !== str) el.setAttribute(k, str);
+    }
+  }
+}
+
+function createDomNode(vnode, doc) {
+  if (vnode.__vtext) {
+    return doc.createTextNode(vnode.text);
+  }
+  const el = doc.createElement(vnode.tag);
+  if (vnode.key != null) el.__bhKey = vnode.key;
+  el.__bhProps = vnode.props;
+  applyProps(el, vnode.props, {});
+  for (const child of vnode.children) {
+    el.appendChild(createDomNode(child, doc));
+  }
+  // <select> 在子节点挂载后同步选中值
+  if (vnode.tag === 'select' && vnode.props.value != null) {
+    el.value = String(vnode.props.value);
+  }
+  return el;
+}
+
+function patchSingleNode(domNode, vnode, doc) {
+  if (vnode.__vtext) {
+    if (domNode.nodeType === 3) {
+      if (domNode.nodeValue !== vnode.text) domNode.nodeValue = vnode.text;
+      return domNode;
+    }
+    return doc.createTextNode(vnode.text);
+  }
+
+  if (domNode.nodeType !== 1 || domNode.tagName.toLowerCase() !== vnode.tag) {
+    return createDomNode(vnode, doc);
+  }
+
+  const prevScrollTop = domNode.scrollTop || 0;
+  const prevScrollLeft = domNode.scrollLeft || 0;
+  const prevProps = domNode.__bhProps || {};
+  applyProps(domNode, vnode.props, prevProps);
+  domNode.__bhProps = vnode.props;
+  if (vnode.key != null) domNode.__bhKey = vnode.key;
+
+  patchChildren(domNode, vnode.children, doc);
+
+  if (vnode.tag === 'select' && vnode.props.value != null && getActiveElementInTree(domNode) !== domNode) {
+    const str = String(vnode.props.value);
+    if (domNode.value !== str) domNode.value = str;
+  }
+  if (prevScrollTop > 0 && domNode.scrollTop !== prevScrollTop) domNode.scrollTop = prevScrollTop;
+  if (prevScrollLeft > 0 && domNode.scrollLeft !== prevScrollLeft) domNode.scrollLeft = prevScrollLeft;
+  return domNode;
+}
+
+/**
+ * 将虚拟子节点数组就地差异协调到真实容器节点，保持未变更节点实例、焦点与滚动位 100% 不丢失。
+ * @param {Element | ShadowRoot} container
+ * @param {any[]} rawVnodes
+ * @param {Document} [doc]
+ */
+function patchChildren(container, rawVnodes, doc = container?.ownerDocument || globalThis.document) {
+  if (!container || !doc) return;
+  /** @type {any[]} */
+  const vnodes = [];
+  const flatten = (item) => {
+    if (item == null || item === false || item === true) return;
+    if (Array.isArray(item)) {
+      for (const s of item) flatten(s);
+    } else if (typeof item === 'object' && (item.__vnode || item.__vtext)) {
+      vnodes.push(item);
+    } else {
+      vnodes.push({ __vtext: true, text: String(item) });
+    }
+  };
+  flatten(rawVnodes);
+
+  const oldNodes = Array.from(container.childNodes);
+  /** @type {Map<string, Node>} */
+  const keyedOld = new Map();
+  for (const n of oldNodes) {
+    const k = /** @type {any} */ (n).__bhKey || (n.nodeType === 1 && /** @type {Element} */ (n).id ? `#${/** @type {Element} */ (n).id}` : null);
+    if (k) keyedOld.set(k, n);
+  }
+
+  const used = new Set();
+  /** @type {Node[]} */
+  const desired = [];
+
+  for (let i = 0; i < vnodes.length; i++) {
+    const v = vnodes[i];
+    let match = null;
+    if (v.key && keyedOld.has(v.key) && !used.has(keyedOld.get(v.key))) {
+      match = keyedOld.get(v.key);
+    } else if (i < oldNodes.length && !used.has(oldNodes[i])) {
+      const cand = oldNodes[i];
+      const candKey = /** @type {any} */ (cand).__bhKey;
+      const sameKind = v.__vtext
+        ? cand.nodeType === 3
+        : cand.nodeType === 1 && /** @type {Element} */ (cand).tagName.toLowerCase() === v.tag;
+      if (sameKind && (!candKey || candKey === v.key)) {
+        match = cand;
+      }
+    }
+
+    if (match) {
+      used.add(match);
+      const patched = patchSingleNode(match, v, doc);
+      desired.push(patched);
+    } else {
+      desired.push(createDomNode(v, doc));
+    }
+  }
+
+  // 移除多余旧节点
+  for (const old of oldNodes) {
+    if (!used.has(old) && old.parentNode === container) {
+      container.removeChild(old);
+    }
+  }
+
+  // 最小 DOM 移动对齐顺序（绝不无故移动已就位且可能含焦点的节点）
+  for (let i = 0; i < desired.length; i++) {
+    const target = desired[i];
+    const currentAtI = container.childNodes[i] || null;
+    if (currentAtI !== target) {
+      container.insertBefore(target, currentAtI);
+    }
+  }
+}
+
+/** 将虚拟节点树序列化为安全转义 HTML 字符串（仅供纯 Node 契约断言与离线仿真，绝不喂给 innerHTML） */
+function vnodeToHtml(input) {
+  if (input == null || input === false || input === true) return '';
+  if (Array.isArray(input)) return input.map(vnodeToHtml).join('');
+  if (typeof input !== 'object') return esc(input);
+  if (input.__vtext) return esc(input.text);
+  if (!input.__vnode) return '';
+
+  const attrs = [];
+  for (const [k, v] of Object.entries(input.props || {})) {
+    if (k === 'key' || v == null || v === false) continue;
+    const attrName = k === 'className' ? 'class' : k === 'readOnly' ? 'readonly' : k;
+    if (BOOL_PROPS.has(k)) {
+      if (v) attrs.push(attrName.toLowerCase());
+      continue;
+    }
+    if (k === 'style' && typeof v === 'object') {
+      const css = Object.entries(v)
+        .filter(([, sv]) => sv != null && sv !== '')
+        .map(([sk, sv]) => `${sk.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}:${sv}`)
+        .join(';');
+      if (css) attrs.push(`style="${esc(css)}"`);
+      continue;
+    }
+    attrs.push(`${attrName}="${esc(v === true ? '' : v)}"`);
+  }
+
+  const open = attrs.length ? `<${input.tag} ${attrs.join(' ')}>` : `<${input.tag}>`;
+  if (VOID_TAGS.has(input.tag)) return open;
+  const inner = (input.children || []).map(vnodeToHtml).join('');
+  return `${open}${inner}</${input.tag}>`;
+}
+
+exports.h = h;
+exports.patchChildren = patchChildren;
+exports.vnodeToHtml = vnodeToHtml;
+});
+
+// --- module: ui/templates.js ---
+__define("ui/templates.js", (exports, __require, module) => {
+// Shadow DOM 面板声明式 VNode 模板构造器（零 innerHTML、100% WCAG 2.1 AA ARIA 语义、六路由自适应）
+
+const { QUALITY_MAP } = __require("shared/constants.js");
+const { applyFilenameTemplate, FILENAME_PRESETS, formatEpisodeIndex } = __require("shared/filename.js");
+const { formatBytes } = __require("shared/utils.js");
+const { APP_VERSION } = __require("shared/version.js");
+const { h, vnodeToHtml } = __require("ui/dom.js");
+
+
+
+const ROUTE_LABELS = {
+  video: '普通投稿',
+  bangumi: '番剧 / 影视',
+  space: 'UP 主空间',
+  medialist: '收藏夹 / 播单',
+  toview: '稍后再看',
+  cheese: 'B 站课堂',
+  other: 'B 站页面',
+};
+
+function renderShellTree(prefs) {
+  const collapsed = prefs.panelShow === 'hide';
+  return [
+    h(
+      'button',
+      {
+        type: 'button',
+        className: `bh-fab ${collapsed ? '' : 'bh-hidden'}`.trim(),
+        id: 'bh-fab',
+        'aria-label': '展开哔哩哔哩下载助手',
+      },
+      h('span', { className: 'bh-fab-dot', 'aria-hidden': 'true' }),
+      h('span', null, '下载助手'),
+      h('span', { className: 'bh-fab-badge bh-hidden', id: 'bh-fab-badge' })
+    ),
+    h(
+      'section',
+      {
+        className: `bh-panel ${collapsed ? 'bh-hidden' : ''}`.trim(),
+        id: 'bh-panel',
+        role: 'region',
+        'aria-label': 'bilibili 哔哩哔哩下载助手',
+      },
+      h(
+        'header',
+        { className: 'bh-header' },
+        h(
+          'div',
+          { className: 'bh-brand' },
+          h('span', { className: 'bh-logo', 'aria-hidden': 'true' }, 'B'),
+          h('span', { className: 'bh-brand-title' }, 'B站下载助手'),
+          h('span', { className: 'bh-ver' }, `v${APP_VERSION}`)
+        ),
+        h(
+          'div',
+          { className: 'bh-header-actions' },
+          h('button', {
+            type: 'button',
+            className: 'bh-icon-btn',
+            id: 'bh-refresh-btn',
+            title: '重新解析当前页面',
+            'aria-label': '重新解析当前页面',
+          }, '↻'),
+          h('button', {
+            type: 'button',
+            className: 'bh-icon-btn',
+            id: 'bh-collapse-btn',
+            title: '收起面板 (Alt+Shift+B)',
+            'aria-label': '收起面板',
+          }, '—')
+        )
+      ),
+      h(
+        'nav',
+        { className: 'bh-tabs', role: 'tablist', 'aria-label': '下载助手功能切换' },
+        h('button', {
+          type: 'button',
+          className: 'bh-tab active',
+          id: 'bh-tab-btn-single',
+          role: 'tab',
+          'data-tab': 'single',
+          'aria-selected': 'true',
+          'aria-controls': 'bh-tab-single',
+          tabindex: '0',
+        }, '单集下载'),
+        h('button', {
+          type: 'button',
+          className: 'bh-tab',
+          id: 'bh-tab-btn-batch',
+          role: 'tab',
+          'data-tab': 'batch',
+          'aria-selected': 'false',
+          'aria-controls': 'bh-tab-batch',
+          tabindex: '-1',
+        }, '批量队列'),
+        h('button', {
+          type: 'button',
+          className: 'bh-tab',
+          id: 'bh-tab-btn-settings',
+          role: 'tab',
+          'data-tab': 'settings',
+          'aria-selected': 'false',
+          'aria-controls': 'bh-tab-settings',
+          tabindex: '-1',
+        }, '设置与历史')
+      ),
+      h(
+        'div',
+        { className: 'bh-body' },
+        h('div', { id: 'bh-tab-single', className: 'bh-tabpanel', role: 'tabpanel', 'aria-labelledby': 'bh-tab-btn-single' }),
+        h('div', { id: 'bh-tab-batch', className: 'bh-tabpanel bh-hidden', role: 'tabpanel', 'aria-labelledby': 'bh-tab-btn-batch' }),
+        h('div', { id: 'bh-tab-settings', className: 'bh-tabpanel bh-hidden', role: 'tabpanel', 'aria-labelledby': 'bh-tab-btn-settings' })
+      ),
+      h(
+        'footer',
+        { className: 'bh-log-drawer' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'bh-log-toggle',
+            id: 'bh-log-toggle',
+            'aria-expanded': 'false',
+            'aria-controls': 'bh-log-wrap',
+          },
+          h('span', null, '运行日志'),
+          h('span', { id: 'bh-log-arrow' }, '展开 ▾')
+        ),
+        h(
+          'div',
+          { id: 'bh-log-wrap', className: 'bh-hidden' },
+          h(
+            'div',
+            { className: 'bh-btn-row', style: 'padding: 6px 12px 4px;' },
+            h('button', { type: 'button', className: 'bh-btn bh-btn-sm', id: 'bh-log-copy' }, '复制日志'),
+            h('button', { type: 'button', className: 'bh-btn bh-btn-sm', id: 'bh-log-clear' }, '清空')
+          ),
+          h('div', { id: 'bh-log-box', className: 'bh-log-box', role: 'log', 'aria-live': 'polite' })
+        )
+      )
+    ),
+  ];
+}
+
+function renderSingleTabTree({
+  meta,
+  parsed,
+  selectedVideoIdx,
+  selectedAudioIdx,
+  singleState,
+  cliState,
+  subtitles,
+  savedLinks = [],
+  isNormalMode = false,
+  routeInfo = null,
+}) {
+  const rk = routeInfo?.kind || 'video';
+  if (rk === 'space' || rk === 'medialist' || rk === 'toview') {
+    return [
+      h(
+        'div',
+        { className: 'bh-card', key: 'route-list-hint' },
+        h('div', { className: 'bh-section-title' }, h('span', null, ROUTE_LABELS[rk] || '列表页面')),
+        h(
+          'div',
+          { className: 'bh-status-text' },
+          `当前位于${ROUTE_LABELS[rk]}，请前往「批量队列」按需拉取并选择视频下载。`
+        ),
+        h(
+          'div',
+          { className: 'bh-btn-row' },
+          h('button', { type: 'button', className: 'bh-btn bh-btn-primary', 'data-action': 'goto-batch' }, '打开批量队列')
+        )
+      ),
+    ];
+  }
+
+  if (!parsed) {
+    return [
+      h(
+        'div',
+        { className: 'bh-card', key: 'loading-card' },
+        h('div', { className: 'bh-status-text', 'aria-live': 'polite' }, '正在解析当前页面音视频流…')
+      ),
+    ];
+  }
+
+  if (parsed.code !== 0) {
+    return [
+      h(
+        'div',
+        { className: 'bh-card', key: 'err-card' },
+        h('div', { className: 'bh-video-title' }, meta?.title || '当前视频'),
+        h('div', { className: 'bh-alert bh-alert-err', role: 'alert' }, parsed.message || '未能获取到可下载的流地址'),
+        h(
+          'div',
+          { className: 'bh-btn-row' },
+          h('button', { type: 'button', className: 'bh-btn bh-btn-primary', 'data-action': 'reload-page-streams' }, '重试解析')
+        )
+      ),
+    ];
+  }
+
+  const videos = parsed.streams?.videos || [];
+  const audios = parsed.streams?.audios || [];
+  const durl = parsed.streams?.durl || parsed.durl || [];
+  const activeVideo = videos[selectedVideoIdx] || videos[0] || null;
+  const activeAudio = audios[selectedAudioIdx] || audios[0] || null;
+  const estTotal = (activeVideo?.size || 0) + (activeAudio?.size || 0);
+
+  const uniqueQns = [...new Set(videos.map((v) => v.id))].sort((a, b) => b - a);
+  const activeQn = activeVideo?.id || 0;
+  const codecsForQn = videos.map((v, idx) => ({ v, idx })).filter(({ v }) => v.id === activeQn);
+
+  const qnChips = uniqueQns.map((qn) => {
+    const firstIdx = videos.findIndex((v) => v.id === qn);
+    const label = parsed.streams?.qualityLabels?.[qn] || QUALITY_MAP[qn] || `${qn}P`;
+    return h(
+      'button',
+      {
+        key: `qn-${qn}`,
+        type: 'button',
+        className: `bh-chip ${qn === activeQn ? 'active' : ''}`.trim(),
+        'aria-pressed': String(qn === activeQn),
+        'data-action': 'pick-video',
+        'data-idx': firstIdx,
+      },
+      label
+    );
+  });
+
+  const codecChips = codecsForQn.map(({ v, idx }) =>
+    h(
+      'button',
+      {
+        key: `codec-${idx}`,
+        type: 'button',
+        className: `bh-chip ${idx === selectedVideoIdx ? 'active' : ''}`.trim(),
+        'aria-pressed': String(idx === selectedVideoIdx),
+        'data-action': 'pick-video',
+        'data-idx': idx,
+      },
+      `${v.codecShort}${v.fps ? ` ${v.fps}fps` : ''}`
+    )
+  );
+
+  const audioChips = audios.map((a, idx) =>
+    h(
+      'button',
+      {
+        key: `audio-${idx}`,
+        type: 'button',
+        className: `bh-chip ${idx === selectedAudioIdx ? 'active' : ''}`.trim(),
+        'aria-pressed': String(idx === selectedAudioIdx),
+        'data-action': 'pick-audio',
+        'data-idx': idx,
+      },
+      a.label
+    )
+  );
+
+  const actionButtons = [];
+  if (activeVideo && activeAudio) {
+    actionButtons.push(
+      h(
+        'button',
+        {
+          key: 'dl-merged',
+          type: 'button',
+          className: 'bh-btn bh-btn-primary',
+          'data-action': 'dl-merged',
+          disabled: !!singleState?.busy,
+        },
+        isNormalMode ? '分开直存音视频' : '合并下载 MP4'
+      ),
+      h(
+        'button',
+        {
+          key: 'dl-video',
+          type: 'button',
+          className: 'bh-btn',
+          'data-action': 'dl-video-only',
+          disabled: !!singleState?.busy,
+        },
+        '仅视频'
+      ),
+      h(
+        'button',
+        {
+          key: 'dl-audio',
+          type: 'button',
+          className: 'bh-btn',
+          'data-action': 'dl-audio-only',
+          disabled: !!singleState?.busy,
+        },
+        '仅音频'
+      )
+    );
+  } else if (activeVideo) {
+    actionButtons.push(
+      h(
+        'button',
+        {
+          key: 'dl-video-sole',
+          type: 'button',
+          className: 'bh-btn bh-btn-primary',
+          'data-action': 'dl-video-only',
+          disabled: !!singleState?.busy,
+        },
+        `下载视频 (${activeVideo.qualityLabel})`
+      )
+    );
+  } else if (durl.length > 0) {
+    durl.forEach((seg, idx) => {
+      actionButtons.push(
+        h(
+          'button',
+          {
+            key: `dl-durl-${idx}`,
+            type: 'button',
+            className: 'bh-btn bh-btn-primary',
+            'data-action': 'dl-durl',
+            'data-idx': idx,
+            disabled: !!singleState?.busy,
+          },
+          `下载视频${durl.length > 1 ? ` 分段${idx + 1}` : ''} (${formatBytes(seg.size)})`
+        )
+      );
+    });
+  } else {
+    actionButtons.push(h('div', { key: 'no-stream', className: 'bh-status-text' }, '暂无可下载流'));
+  }
+
+  if (singleState?.busy) {
+    actionButtons.push(
+      h(
+        'button',
+        { key: 'cancel-single', type: 'button', className: 'bh-btn bh-btn-danger', 'data-action': 'cancel-single' },
+        '取消'
+      )
+    );
+  }
+
+  const subtitleRow =
+    Array.isArray(subtitles) && subtitles.length > 0
+      ? h(
+          'div',
+          { key: 'sub-row', className: 'bh-field-row', style: 'margin-top:4px;' },
+          h(
+            'select',
+            { id: 'bh-sub-select', className: 'bh-select', style: 'flex:1;', 'aria-label': '选择字幕语言' },
+            subtitles.map((s, idx) => h('option', { key: `sub-${idx}`, value: idx }, `${s.label} (${s.lan})`))
+          ),
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'dl-sub', 'data-fmt': 'srt' }, 'SRT'),
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'dl-sub', 'data-fmt': 'vtt' }, 'VTT'),
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'dl-sub', 'data-fmt': 'txt' }, 'TXT')
+        )
+      : null;
+
+  const cliCard = cliState?.open
+    ? h(
+        'div',
+        { className: 'bh-card', key: 'cli-card' },
+        h(
+          'div',
+          { className: 'bh-section-title' },
+          h('span', null, `外部下载器命令 (${cliState.shell === 'powershell' ? 'PowerShell' : 'Bash'})`),
+          h(
+            'div',
+            { className: 'bh-btn-row' },
+            h(
+              'button',
+              { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'toggle-cli-shell' },
+              `切换 ${cliState.shell === 'powershell' ? 'Bash' : 'PowerShell'}`
+            ),
+            h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'close-cli' }, '关闭')
+          )
+        ),
+        h('label', { className: 'bh-label', for: 'bh-cli-aria2' }, 'aria2c + ffmpeg'),
+        h('textarea', { className: 'bh-code', readonly: true, id: 'bh-cli-aria2', value: cliState.cmds?.aria2 || '' }, cliState.cmds?.aria2 || ''),
+        h(
+          'div',
+          { className: 'bh-btn-row' },
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'copy-cli', 'data-target': 'bh-cli-ytdlp' }, '复制 yt-dlp'),
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'copy-cli', 'data-target': 'bh-cli-aria2' }, '复制 aria2c'),
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'copy-cli', 'data-target': 'bh-cli-ffmpeg' }, '复制 ffmpeg'),
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'copy-cli', 'data-target': 'bh-cli-curl' }, '复制 curl')
+        ),
+        h('textarea', { className: 'bh-code bh-hidden', readonly: true, id: 'bh-cli-ytdlp', 'aria-label': 'yt-dlp 命令', value: cliState.cmds?.ytdlp || '' }, cliState.cmds?.ytdlp || ''),
+        h('textarea', { className: 'bh-code bh-hidden', readonly: true, id: 'bh-cli-ffmpeg', 'aria-label': 'ffmpeg 命令', value: cliState.cmds?.ffmpeg || '' }, cliState.cmds?.ffmpeg || ''),
+        h('textarea', { className: 'bh-code bh-hidden', readonly: true, id: 'bh-cli-curl', 'aria-label': 'curl 命令', value: cliState.cmds?.curl || '' }, cliState.cmds?.curl || '')
+      )
+    : null;
+
+  return [
+    h(
+      'div',
+      { className: 'bh-card', key: 'single-main-card' },
+      h('div', { className: 'bh-video-title', title: meta?.title || '' }, meta?.title || '当前视频'),
+      h(
+        'div',
+        { className: 'bh-meta-row' },
+        meta?.bvid ? h('span', { className: 'bh-pill' }, meta.bvid) : null,
+        meta?.isCheese ? h('span', { className: 'bh-pill bh-pill-pink' }, '课堂') : null,
+        meta?.up ? h('span', { className: 'bh-pill' }, `UP: ${meta.up}`) : null,
+        isNormalMode ? h('span', { className: 'bh-pill bh-pill-warn' }, '普通模式（单流直存）') : null,
+        estTotal > 0 ? h('span', { className: 'bh-pill bh-pill-blue' }, `预计 ${formatBytes(estTotal)}`) : null,
+        activeVideo?.backups?.length
+          ? h('span', { className: 'bh-pill bh-pill-ok' }, `${activeVideo.backups.length + 1} 个 CDN 节点`)
+          : null
+      ),
+      videos.length
+        ? h(
+            'div',
+            { className: 'bh-field', key: 'qn-field' },
+            h('span', { className: 'bh-section-title' }, '清晰度'),
+            h('div', { className: 'bh-chip-group' }, qnChips)
+          )
+        : null,
+      videos.length
+        ? h(
+            'div',
+            { className: 'bh-field', key: 'codec-field' },
+            h('span', { className: 'bh-section-title' }, '视频编码'),
+            h('div', { className: 'bh-chip-group' }, codecChips)
+          )
+        : null,
+      audios.length
+        ? h(
+            'div',
+            { className: 'bh-field', key: 'audio-field' },
+            h('span', { className: 'bh-section-title' }, '音轨'),
+            h('div', { className: 'bh-chip-group' }, audioChips)
+          )
+        : null,
+      h('div', { className: 'bh-btn-row', style: 'margin-top:4px;' }, actionButtons),
+      h(
+        'div',
+        {
+          id: 'bh-single-progress',
+          className: `bh-progress-wrap ${singleState?.status ? '' : 'bh-hidden'}`.trim(),
+          'aria-live': 'polite',
+        },
+        h(
+          'div',
+          { className: 'bh-progress-track' },
+          h('div', { className: 'bh-progress-fill', style: `width:${Math.min(100, Math.max(0, singleState?.pct || 0))}%` })
+        ),
+        h('div', { className: 'bh-status-text' }, singleState?.status || '')
+      ),
+      h(
+        'div',
+        { id: 'bh-saved-links', className: 'bh-saved-links' },
+        savedLinks.map((lk, idx) =>
+          h(
+            'a',
+            { key: `saved-${idx}-${lk.url}`, className: 'bh-saved-link', href: lk.url, download: lk.filename },
+            `📥 ${lk.filename}${lk.size ? ` (${formatBytes(lk.size)})` : ''}`
+          )
+        )
+      )
+    ),
+    h(
+      'div',
+      { className: 'bh-card', key: 'extras-card' },
+      h('div', { className: 'bh-section-title' }, h('span', null, '媒体辅助（按需触发）')),
+      h(
+        'div',
+        { className: 'bh-btn-row' },
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'dl-cover' }, '高清封面'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'dl-danmaku-ass' }, '弹幕 ASS'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'dl-danmaku-xml' }, '弹幕 XML'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'load-subs' }, 'CC 字幕'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'open-cli' }, '外部命令')
+      ),
+      subtitleRow,
+      h('div', { id: 'bh-extras-status', className: 'bh-status-text', 'aria-live': 'polite' })
+    ),
+    cliCard,
+  ];
+}
+
+function renderQueueListRowsTree(queueUI) {
+  const filtered = queueUI.filteredIndices || [];
+  const pageSize = 100;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const page = Math.min(totalPages, Math.max(1, queueUI.page || 1));
+  const slice = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  if (slice.length === 0) {
+    return [h('div', { key: 'q-empty', className: 'bh-status-text' }, '无匹配视频')];
+  }
+
+  return slice.map((origIdx) => {
+    const ep = queueUI.items[origIdx];
+    const checked = queueUI.selected.has(origIdx);
+    const done = queueUI.doneSet.has(ep.cid);
+    const idxStr = formatEpisodeIndex(origIdx + 1, queueUI.items.length);
+    return h(
+      'label',
+      { key: `q-row-${origIdx}-${ep.cid || ep.bvid || origIdx}`, className: `bh-queue-item ${done ? 'is-done' : ''}`.trim() },
+      h('input', { type: 'checkbox', 'data-action': 'q-toggle', 'data-idx': origIdx, checked }),
+      h('span', { className: 'bh-queue-idx' }, idxStr),
+      h('span', { className: 'bh-queue-title', title: ep.title || ep.bvid || '' }, ep.title || ep.bvid || ''),
+      ep.isVip ? h('span', { className: 'bh-pill bh-pill-pink' }, '会员') : null,
+      ep.isPreview ? h('span', { className: 'bh-pill bh-pill-warn' }, '预告') : null,
+      done ? h('span', { className: 'bh-pill bh-pill-ok' }, '已下') : null
+    );
+  });
+}
+
+function renderHistoryListRowsTree(historyItems) {
+  if (!historyItems || historyItems.length === 0) {
+    return [h('div', { key: 'hist-empty', className: 'bh-status-text' }, '暂无下载历史记录')];
+  }
+  return historyItems.map((it) => {
+    const safeHref = /^https:\/\/(www\.)?bilibili\.com\//i.test(String(it.url || '')) ? it.url : '#';
+    const linkProps =
+      safeHref === '#'
+        ? { className: 'bh-history-title', href: '#', title: it.title || '' }
+        : { className: 'bh-history-title', href: safeHref, target: '_blank', rel: 'noopener noreferrer', title: it.title || '' };
+    const subParts = [it.bvid || '', it.qn ? `· ${it.qn}` : '', it.size ? `· ${formatBytes(it.size)}` : ''].filter(Boolean).join(' ');
+    return h(
+      'div',
+      { key: `hist-${it.id}`, className: 'bh-history-item' },
+      h(
+        'div',
+        { className: 'bh-history-info' },
+        h('a', linkProps, it.title || ''),
+        h('div', { className: 'bh-history-sub' }, subParts)
+      ),
+      h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'hist-del', 'data-id': it.id }, '删除')
+    );
+  });
+}
+
+function renderBatchTabTree({
+  batch,
+  collectionCount,
+  collectionLabel,
+  hasUp,
+  upName,
+  doneCount,
+  upKeyword,
+  queueUI,
+  routeInfo = null,
+  checkpoint = null,
+}) {
+  const riskBadge =
+    batch.riskState === 'cooldown'
+      ? h('span', { className: 'bh-pill bh-pill-err' }, '风控冷却中')
+      : batch.riskState === 'slowdown'
+        ? h('span', { className: 'bh-pill bh-pill-warn' }, '自适应放慢')
+        : h('span', { className: 'bh-pill bh-pill-ok' }, '安全节拍');
+
+  const pct =
+    batch.totalCount > 0 ? Math.min(100, Math.round(((batch.okCount + batch.skipCount + batch.failCount) / batch.totalCount) * 100)) : 0;
+
+  const integrity = batch.lastUplist;
+  let integrityNode = h('div', { id: 'up-integrity', className: 'bh-hidden', key: 'up-integrity' });
+  if (integrity) {
+    const expected = Number(integrity.expected || integrity.got || 0);
+    const got = Number(integrity.got || 0);
+    const missing = Math.max(0, expected - got);
+    const statusLabel = integrity.cool
+      ? `冷却中（剩 ${Math.max(1, Math.ceil((integrity.coolWait || 0) / 60))} 分钟）`
+      : integrity.cached
+        ? '本地缓存'
+        : integrity.partial || missing > 0
+          ? '部分列表'
+          : '完整';
+    const cacheTimeStr = integrity.cacheTs ? new Date(integrity.cacheTs).toLocaleTimeString([], { hour12: false }) : '实时';
+    const isComplete = !integrity.cool && !integrity.cached && !integrity.partial && missing === 0;
+    const alertClass = integrity.cool ? 'bh-alert bh-alert-err' : isComplete ? 'bh-alert bh-alert-ok' : 'bh-alert';
+    const stateStr = isComplete ? 'complete' : integrity.cool ? 'cool' : integrity.cached ? 'cached' : 'partial';
+
+    integrityNode = h(
+      'div',
+      { id: 'up-integrity', key: 'up-integrity', className: alertClass, 'data-integrity-state': stateStr, 'aria-live': 'polite' },
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('span', null, `列表完整性：预期 ${expected} / 实际 ${got} / 缺 ${missing} · ${statusLabel}（${cacheTimeStr}）`),
+        !isComplete
+          ? h(
+              'button',
+              {
+                type: 'button',
+                className: 'bh-btn bh-btn-sm',
+                'data-action': 'batch-refetch-up',
+                disabled: !!batch.running,
+              },
+              '重抓完整列表'
+            )
+          : null
+      )
+    );
+  }
+
+  // IndexedDB 断点续传恢复条
+  const checkpointBanner =
+    checkpoint && !batch.running && Array.isArray(checkpoint.items) && checkpoint.nextIndex < checkpoint.items.length
+      ? h(
+          'div',
+          { className: 'bh-alert', id: 'bh-checkpoint-banner', key: 'ckpt-banner', 'aria-live': 'polite' },
+          h(
+            'div',
+            { className: 'bh-field' },
+            h(
+              'span',
+              null,
+              `发现未完成队列：${checkpoint.sourceLabel || checkpoint.bucketKey || '批量任务'}（剩余 ${checkpoint.items.length - checkpoint.nextIndex}/${checkpoint.items.length} 集）`
+            ),
+            h(
+              'div',
+              { className: 'bh-btn-row' },
+              h('button', { type: 'button', className: 'bh-btn bh-btn-sm bh-btn-primary', 'data-action': 'batch-resume-checkpoint' }, '恢复继续下载'),
+              h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'batch-discard-checkpoint' }, '丢弃进度')
+            )
+          )
+        )
+      : null;
+
+  // 路由专属入口按钮（支持收藏夹 / 稍后再看 / 课堂 / UP 空间）
+  const rk = routeInfo?.kind || 'video';
+  const routeActionRow =
+    rk === 'medialist'
+      ? h(
+          'div',
+          { className: 'bh-btn-row', key: 'route-fav' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'bh-btn bh-btn-primary',
+              'data-action': 'batch-fetch-fav',
+              disabled: !!batch.running,
+            },
+            routeInfo?.mediaId ? `获取当前收藏夹 (ID: ${routeInfo.mediaId})` : '获取当前收藏夹列表'
+          )
+        )
+      : rk === 'toview'
+        ? h(
+            'div',
+            { className: 'bh-btn-row', key: 'route-toview' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'bh-btn bh-btn-primary',
+                'data-action': 'batch-fetch-toview',
+                disabled: !!batch.running,
+              },
+              '获取「稍后再看」队列'
+            )
+          )
+        : rk === 'cheese'
+          ? h(
+              'div',
+              { className: 'bh-btn-row', key: 'route-cheese' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'bh-btn bh-btn-primary',
+                  'data-action': 'batch-fetch-cheese',
+                  disabled: !!batch.running,
+                },
+                '获取当前课堂全部章节'
+              )
+            )
+          : null;
+
+  let selectorNode = null;
+  if (queueUI?.active && queueUI.items.length > 0) {
+    const filtered = queueUI.filteredIndices || [];
+    const pageSize = 100;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const page = Math.min(totalPages, Math.max(1, queueUI.page || 1));
+
+    selectorNode = h(
+      'div',
+      { className: 'bh-card', key: 'queue-selector' },
+      h(
+        'div',
+        { className: 'bh-section-title' },
+        h('span', null, queueUI.sourceLabel),
+        h('span', { className: 'bh-pill bh-pill-pink' }, `已选 ${queueUI.selected.size}/${queueUI.items.length}`)
+      ),
+      h(
+        'div',
+        { className: 'bh-btn-row' },
+        h('input', {
+          type: 'text',
+          className: 'bh-input',
+          style: 'flex:1;',
+          id: 'bh-q-range',
+          'aria-label': '按序号范围选择分集',
+          placeholder: '范围如 1-10, 15, 20-25',
+          value: queueUI.rangeExpr || '',
+        }),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'q-apply-range' }, '应用范围')
+      ),
+      h(
+        'div',
+        { className: 'bh-btn-row' },
+        h('input', {
+          type: 'text',
+          className: 'bh-input',
+          style: 'flex:1;',
+          id: 'bh-q-search',
+          'aria-label': '按关键词筛选队列标题',
+          placeholder: '关键词筛选标题…',
+          value: queueUI.search || '',
+        })
+      ),
+      h(
+        'div',
+        { className: 'bh-btn-row' },
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'q-all' }, '全选'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'q-none' }, '全不选'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'q-invert' }, '反选'),
+        h(
+          'label',
+          { className: 'bh-check-label' },
+          h('input', { type: 'checkbox', 'data-action': 'q-filter-done', checked: !!queueUI.hideDone }),
+          '隐藏已下'
+        ),
+        queueUI.isBangumi
+          ? h(
+              'label',
+              { className: 'bh-check-label' },
+              h('input', { type: 'checkbox', 'data-action': 'q-filter-pv', checked: !!queueUI.hidePv }),
+              '过滤预告/PV'
+            )
+          : null
+      ),
+      h(
+        'div',
+        { className: 'bh-btn-row' },
+        h(
+          'label',
+          { className: 'bh-check-label' },
+          h('input', { type: 'checkbox', 'data-action': 'q-opt-audio', checked: !!queueUI.audioOnly }),
+          '仅提取音频'
+        ),
+        h(
+          'label',
+          { className: 'bh-check-label' },
+          h('input', { type: 'checkbox', 'data-action': 'q-opt-sidecar', checked: !!queueUI.includeSidecar }),
+          '附带伴生媒体包 (.nfo/封面/弹幕/字幕，需文件夹)'
+        )
+      ),
+      h('div', { className: 'bh-queue-list', id: 'bh-queue-list' }, renderQueueListRowsTree(queueUI)),
+      totalPages > 1
+        ? h(
+            'div',
+            { className: 'bh-field-row' },
+            h(
+              'button',
+              { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'q-page', 'data-dir': '-1', disabled: page <= 1 },
+              '上一页'
+            ),
+            h('span', { className: 'bh-label' }, `第 ${page}/${totalPages} 页（筛选命中 ${filtered.length} 条）`),
+            h(
+              'button',
+              { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'q-page', 'data-dir': '1', disabled: page >= totalPages },
+              '下一页'
+            )
+          )
+        : null,
+      h(
+        'div',
+        { className: 'bh-btn-row' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'bh-btn bh-btn-primary',
+            'data-action': 'q-start',
+            disabled: queueUI.selected.size === 0 || !!batch.running,
+          },
+          `开始下载所选 (${queueUI.selected.size})`
+        ),
+        h('button', { type: 'button', className: 'bh-btn', 'data-action': 'q-close' }, '关闭队列')
+      )
+    );
+  }
+
+  return [
+    checkpointBanner,
+    h(
+      'div',
+      { className: 'bh-card', key: 'batch-entry-card' },
+      h('div', { className: 'bh-section-title' }, h('span', null, `批量任务入口 · ${ROUTE_LABELS[rk] || 'B 站'}`), riskBadge),
+      routeActionRow,
+      rk === 'video' || rk === 'bangumi' || collectionCount > 0
+        ? h(
+            'div',
+            { className: 'bh-btn-row' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'bh-btn bh-btn-primary',
+                'data-action': 'batch-open-collection',
+                disabled: !!batch.running || collectionCount === 0,
+              },
+              collectionCount > 0 ? `${collectionLabel || '合集/多P'} (${collectionCount})` : '未检测到合集/多P/番剧'
+            )
+          )
+        : null,
+      hasUp || rk === 'space'
+        ? h(
+            'div',
+            { className: 'bh-btn-row' },
+            h('input', {
+              type: 'text',
+              className: 'bh-input',
+              style: 'flex:1;',
+              id: 'bh-up-keyword',
+              'aria-label': '筛选 UP 投稿关键词',
+              placeholder: '可选：筛选 UP 投稿关键词',
+              value: upKeyword || '',
+              disabled: !!batch.running,
+            }),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'bh-btn bh-btn-secondary',
+                'data-action': 'batch-fetch-up',
+                disabled: !!batch.running,
+              },
+              `获取 ${upName || (routeInfo?.mid ? `UP(${routeInfo.mid})` : 'UP')} 全部视频`
+            )
+          )
+        : null,
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('span', { className: 'bh-label' }, `本页已记账：${doneCount} 集`),
+        h(
+          'button',
+          { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'batch-clear-done', disabled: !!batch.running },
+          '清空本页记录'
+        )
+      ),
+      integrityNode
+    ),
+    selectorNode,
+    h(
+      'div',
+      { className: 'bh-card', key: 'batch-exec-card' },
+      h(
+        'div',
+        { className: 'bh-section-title' },
+        h('span', null, '执行状态'),
+        h('span', null, batch.running ? `${batch.currentIndex}/${batch.totalCount}` : batch.phase === 'idle' ? '空闲' : batch.phase)
+      ),
+      h(
+        'div',
+        { className: 'bh-progress-wrap' },
+        h('div', { className: 'bh-progress-track' }, h('div', { className: 'bh-progress-fill', style: `width:${pct}%` })),
+        h('div', { id: 'batch-status', className: 'bh-status-text', 'aria-live': 'polite' }, batch.lastStatus || '等待启动批量任务')
+      ),
+      h(
+        'div',
+        { className: 'bh-btn-row' },
+        batch.running && batch.phase !== 'listing'
+          ? h('button', { type: 'button', className: 'bh-btn', 'data-action': 'batch-pause' }, batch.paused ? '继续' : '暂停')
+          : null,
+        batch.running
+          ? h('button', { type: 'button', className: 'bh-btn bh-btn-danger', 'data-action': 'batch-cancel' }, '取消任务')
+          : null,
+        !batch.running && batch.failItems.length > 0
+          ? h(
+              'button',
+              { type: 'button', className: 'bh-btn bh-btn-secondary', 'data-action': 'batch-retry-failed' },
+              `重试失败项 (${batch.failItems.length})`
+            )
+          : null
+      ),
+      batch.failLog.length > 0
+        ? h(
+            'details',
+            { key: 'fail-details' },
+            h('summary', { className: 'bh-label', style: 'cursor:pointer;' }, `失败明细 (${batch.failLog.length})`),
+            h(
+              'div',
+              { className: 'bh-log-box', style: 'margin-top:4px;' },
+              batch.failLog.map((l, idx) => h('p', { key: `fl-${idx}` }, l))
+            )
+          )
+        : null
+    ),
+  ];
+}
+
+function renderSettingsTabTree({ prefs, historyItems, historyQuery, sampleCtx }) {
+  const preview = applyFilenameTemplate(
+    prefs.filenameTemplate,
+    sampleCtx || {
+      index: 1,
+      total: 24,
+      title: '示例视频标题：4K 演示',
+      bvid: 'BV1xx411c7mD',
+      up: '示例UP主',
+      qn: '1080P 高清',
+      codec: 'AVC',
+      page: 1,
+      part: '第1集',
+    }
+  );
+
+  const qnOptions = [
+    h('option', { key: 'qn-auto', value: '', selected: !prefs.batchQn }, '跟随播放器'),
+    ...Object.entries(QUALITY_MAP)
+      .sort((a, b) => Number(b[0]) - Number(a[0]))
+      .map(([qn, label]) =>
+        h('option', { key: `qn-${qn}`, value: qn, selected: String(prefs.batchQn) === qn }, label)
+      ),
+  ];
+
+  return [
+    h(
+      'div',
+      { className: 'bh-card', key: 'prefs-card' },
+      h('div', { className: 'bh-section-title' }, h('span', null, '下载与界面偏好')),
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('label', { className: 'bh-label', for: 'bh-pref-downloadMode' }, '下载引擎模式'),
+        h(
+          'select',
+          { id: 'bh-pref-downloadMode', className: 'bh-select bh-select-compact', 'data-pref': 'downloadMode', value: prefs.downloadMode },
+          h('option', { value: 'advanced', selected: prefs.downloadMode === 'advanced' }, '高级模式（无损合并/断点续传）'),
+          h('option', { value: 'normal', selected: prefs.downloadMode === 'normal' }, '普通模式（单流直链）')
+        )
+      ),
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('label', { className: 'bh-label', for: 'bh-pref-mergeMode' }, '音视频自动合并'),
+        h(
+          'select',
+          { id: 'bh-pref-mergeMode', className: 'bh-select bh-select-compact', 'data-pref': 'mergeMode', value: prefs.mergeMode },
+          h('option', { value: 'on', selected: prefs.mergeMode === 'on' }, '开启（推荐）'),
+          h('option', { value: 'off', selected: prefs.mergeMode === 'off' }, '关闭（始终分开保存）')
+        )
+      ),
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('label', { className: 'bh-label', for: 'bh-pref-theme' }, '界面主题'),
+        h(
+          'select',
+          { id: 'bh-pref-theme', className: 'bh-select bh-select-compact', 'data-pref': 'theme', value: prefs.theme },
+          h('option', { value: 'auto', selected: prefs.theme === 'auto' }, '跟随系统'),
+          h('option', { value: 'light', selected: prefs.theme === 'light' }, '浅色'),
+          h('option', { value: 'dark', selected: prefs.theme === 'dark' }, '深色')
+        )
+      ),
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('label', { className: 'bh-label', for: 'bh-pref-batchQn' }, '批量默认清晰度'),
+        h(
+          'select',
+          { id: 'bh-pref-batchQn', className: 'bh-select bh-select-compact', 'data-pref': 'batchQn', value: String(prefs.batchQn || '') },
+          qnOptions
+        )
+      ),
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('label', { className: 'bh-label', for: 'bh-pref-batchDelay' }, '批量防风控间隔'),
+        h(
+          'select',
+          { id: 'bh-pref-batchDelay', className: 'bh-select bh-select-compact', 'data-pref': 'batchDelay', value: String(prefs.batchDelay) },
+          h('option', { value: '1', selected: prefs.batchDelay === 1 }, '1 秒（极速）'),
+          h('option', { value: '3', selected: prefs.batchDelay === 3 }, '3 秒（推荐）'),
+          h('option', { value: '6', selected: prefs.batchDelay === 6 }, '6 秒（稳健）'),
+          h('option', { value: '12', selected: prefs.batchDelay === 12 }, '12 秒（保守）'),
+          h('option', { value: '18', selected: prefs.batchDelay === 18 }, '18 秒（超长列表）')
+        )
+      ),
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('label', { className: 'bh-label', for: 'bh-pref-prefCodec' }, '默认视频编码'),
+        h(
+          'select',
+          { id: 'bh-pref-prefCodec', className: 'bh-select bh-select-compact', 'data-pref': 'prefCodec', value: prefs.prefCodec },
+          h('option', { value: 'auto', selected: prefs.prefCodec === 'auto' }, '自动（优先 AVC 兼容）'),
+          h('option', { value: 'avc', selected: prefs.prefCodec === 'avc' }, 'H.264 / AVC'),
+          h('option', { value: 'hevc', selected: prefs.prefCodec === 'hevc' }, 'H.265 / HEVC'),
+          h('option', { value: 'av1', selected: prefs.prefCodec === 'av1' }, 'AV1')
+        )
+      ),
+      h(
+        'div',
+        { className: 'bh-field-row' },
+        h('label', { className: 'bh-label', for: 'bh-pref-prefAudio' }, '默认音轨偏好'),
+        h(
+          'select',
+          { id: 'bh-pref-prefAudio', className: 'bh-select bh-select-compact', 'data-pref': 'prefAudio', value: prefs.prefAudio },
+          h('option', { value: 'best', selected: prefs.prefAudio === 'best' }, '最高码率 AAC（通用）'),
+          h('option', { value: 'flac', selected: prefs.prefAudio === 'flac' }, 'Hi-Res 无损 FLAC'),
+          h('option', { value: 'dolby', selected: prefs.prefAudio === 'dolby' }, '杜比全景声')
+        )
+      )
+    ),
+    h(
+      'div',
+      { className: 'bh-card', key: 'tpl-card' },
+      h('div', { className: 'bh-section-title' }, h('span', null, '自定义命名模板')),
+      h(
+        'div',
+        { className: 'bh-chip-group' },
+        FILENAME_PRESETS.map((p) =>
+          h(
+            'button',
+            {
+              key: `tpl-${p.template}`,
+              type: 'button',
+              className: `bh-chip ${prefs.filenameTemplate === p.template ? 'active' : ''}`.trim(),
+              'data-action': 'apply-tpl',
+              'data-tpl': p.template,
+            },
+            p.label
+          )
+        )
+      ),
+      h('input', {
+        type: 'text',
+        className: 'bh-input',
+        id: 'bh-tpl-input',
+        'aria-label': '自定义文件名模板',
+        value: prefs.filenameTemplate,
+        placeholder: '{index}_{title}',
+      }),
+      h('div', { className: 'bh-status-text' }, '预览：', h('code', { id: 'bh-tpl-preview' }, `${preview}.mp4`))
+    ),
+    h(
+      'div',
+      { className: 'bh-card', key: 'hist-card' },
+      h(
+        'div',
+        { className: 'bh-section-title' },
+        h('span', null, `下载历史 (${(historyItems || []).length})`),
+        h(
+          'div',
+          { className: 'bh-btn-row' },
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'hist-export' }, '导出 JSON'),
+          h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'hist-import' }, '导入')
+        )
+      ),
+      h('input', { type: 'file', id: 'bh-hist-file', accept: 'application/json', className: 'bh-hidden', 'aria-label': '导入历史 JSON 文件' }),
+      h('input', {
+        type: 'text',
+        className: 'bh-input',
+        id: 'bh-hist-search',
+        'aria-label': '搜索下载历史',
+        placeholder: '搜索标题 / BV 号 / UP 主…',
+        value: historyQuery || '',
+      }),
+      h('div', { className: 'bh-history-list', id: 'bh-history-list' }, renderHistoryListRowsTree(historyItems)),
+      h(
+        'div',
+        { className: 'bh-btn-row' },
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'export-diagnostic' }, '导出脱敏诊断包'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'maint-clear-up' }, '清理 UP 列表缓存'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm', 'data-action': 'maint-clear-nomerge' }, '重置分开保存记忆'),
+        h('button', { type: 'button', className: 'bh-btn bh-btn-sm bh-btn-danger', 'data-action': 'hist-clear-all' }, '清空历史')
+      )
+    ),
+  ];
+}
+
+// 兼容导出：纯字符串 HTML 序列化（仅供离线测试/契约断言使用，运行时 100% 走 patchChildren，零 innerHTML）
+const renderShellHtml = (prefs) => vnodeToHtml(renderShellTree(prefs));
+const renderSingleTabHtml = (args) => vnodeToHtml(renderSingleTabTree(args));
+const renderQueueListRowsHtml = (queueUI) => vnodeToHtml(renderQueueListRowsTree(queueUI));
+const renderHistoryListRowsHtml = (historyItems) => vnodeToHtml(renderHistoryListRowsTree(historyItems));
+const renderBatchTabHtml = (args) => vnodeToHtml(renderBatchTabTree(args));
+const renderSettingsTabHtml = (args) => vnodeToHtml(renderSettingsTabTree(args));
+
+exports.APP_VERSION = APP_VERSION;
+exports.renderShellTree = renderShellTree;
+exports.renderSingleTabTree = renderSingleTabTree;
+exports.renderQueueListRowsTree = renderQueueListRowsTree;
+exports.renderHistoryListRowsTree = renderHistoryListRowsTree;
+exports.renderBatchTabTree = renderBatchTabTree;
+exports.renderSettingsTabTree = renderSettingsTabTree;
+exports.renderShellHtml = renderShellHtml;
+exports.renderSingleTabHtml = renderSingleTabHtml;
+exports.renderQueueListRowsHtml = renderQueueListRowsHtml;
+exports.renderHistoryListRowsHtml = renderHistoryListRowsHtml;
+exports.renderBatchTabHtml = renderBatchTabHtml;
+exports.renderSettingsTabHtml = renderSettingsTabHtml;
+});
+
+// --- module: ui/panel.js ---
+__define("ui/panel.js", (exports, __require, module) => {
+// Closed Shadow DOM 主面板控制器（零 innerHTML、WCAG 2.1 AA Roving Tabindex、面板作用域 Escape、六路由与 IDB 检查点恢复）
+
+const stylesCss = __require("ui/styles.css").default;
+const { HOST_ID } = __require("shared/constants.js");
+const { applyFilenameTemplate, sanitizeFilename } = __require("shared/filename.js");
+const { clearLogs, exportDiagnosticBundle, getLogsText, log, setLogRoot } = __require("shared/logger.js");
+const { IS_TEST_BUILD } = __require("shared/version.js");
+const { getPrefAudio, getPrefCodec, isAdvancedMode, isMergeEnabled, readAllPrefs, writePrefs } = __require("state/preferences.js");
+const { fetchBangumiPlayurl, fetchPlayurl } = __require("api/playurl.js");
+const { batchState } = __require("state/batch-store.js");
+const { getPanelRoot, runtime } = __require("state/runtime-store.js");
+const { clearBucketKeys, countDoneCids, getRelatedBucketKeys, isCidDone } = __require("persistence/batch-ledger.js");
+const { clearHistory, deleteHistoryItem, exportHistoryJson, importHistoryJson, searchHistory } = __require("persistence/history-store.js");
+
+
+
+
+
+
+const { clearAllNoMerge } = __require("persistence/nomerge-store.js");
+const { clearAllPartials } = __require("persistence/partial-store.js");
+const { clearQueueCheckpoint, loadQueueCheckpoint } = __require("persistence/queue-checkpoint.js");
+const { extractCoverUrls } = __require("api/page-data.js");
+const { clearUpListCaches } = __require("api/up-archive.js");
+const { detectBilibiliRoute, fetchCheesePlayurl, fetchCheeseSeason, fetchFavList, fetchWatchLaterList } = __require("api/route-adapters.js");
+
+
+
+
+
+
+const { buildExternalCommands, convertBccToSrt, convertBccToTxt, convertBccToVtt, convertDanmakuXmlToAss, downloadCoverImage, fetchDanmakuXml, fetchSubtitleBody, fetchSubtitleList, triggerTextDownload } = __require("api/media-extras.js");
+
+
+
+
+
+
+
+
+
+
+
+const { downloadSingleStream, mergeAndSaveEpisode } = __require("download/single-runner.js");
+const { expandCollection, parseEpisodeRange } = __require("download/collection.js");
+const { cancelActiveBatch, resolveBucketKey, runBatchQueue, startUpBatch, togglePauseBatch } = __require("download/batch-runner.js");
+
+
+
+
+
+
+const { patchChildren } = __require("ui/dom.js");
+const { renderBatchTabTree, renderHistoryListRowsTree, renderQueueListRowsTree, renderSettingsTabTree, renderShellTree, renderSingleTabTree } = __require("ui/templates.js");
+
+
+
+
+
+
+
+
+const TAB_ORDER = ['single', 'batch', 'settings'];
+
+let activeTab = 'single';
+let logExpanded = false;
+let upKeyword = '';
+let historyQuery = '';
+let loadedSubtitles = null;
+let cliState = { open: false, shell: 'bash', cmds: null };
+let singleState = { busy: false, pct: 0, status: '' };
+let reloadHandler = null;
+let shortcutsBound = false;
+/** @type {any} */
+let currentRouteInfo = null;
+/** @type {any} */
+let pendingCheckpoint = null;
+
+const queueUI = {
+  active: false,
+  items: [],
+  bucketKey: '',
+  sourceLabel: '',
+  upName: '',
+  uplist: null,
+  isBangumi: false,
+  audioOnly: false,
+  includeSidecar: false,
+  selected: new Set(),
+  doneSet: new Set(),
+  filteredIndices: [],
+  search: '',
+  rangeExpr: '',
+  hideDone: false,
+  hidePv: false,
+  page: 1,
+};
+
+function isEditableTarget(el) {
+  if (!el) return false;
+  const tag = (el.tagName || '').toLowerCase();
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || !!el.isContentEditable;
+}
+
+function getHostElement() {
+  if (typeof document === 'undefined') return null;
+  return document.getElementById(HOST_ID);
+}
+
+function getEffectiveRoute() {
+  return currentRouteInfo || detectBilibiliRoute();
+}
+
+/** 异步刷新未完成的 IndexedDB 批量队列检查点 */
+async function refreshPendingCheckpoint() {
+  try {
+    pendingCheckpoint = await loadQueueCheckpoint();
+  } catch {
+    pendingCheckpoint = null;
+  }
+  renderBatchTab();
+  return pendingCheckpoint;
+}
+
+/** 幂等注册自定义宿主元素并挂载 Closed Shadow DOM 面板（零 innerHTML） */
+function ensurePanelMounted() {
+  if (typeof document === 'undefined') return null;
+  let host = getHostElement();
+  if (!host) {
+    if (typeof customElements !== 'undefined' && customElements && typeof customElements.get === 'function' && !customElements.get(HOST_ID)) {
+      try {
+        customElements.define(HOST_ID, class BilibiliHelperHost extends HTMLElement {});
+      } catch {}
+    }
+    host = document.createElement(HOST_ID);
+    host.id = HOST_ID;
+    const shadow = host.attachShadow({ mode: 'closed' });
+    const styleEl = document.createElement('style');
+    styleEl.textContent = stylesCss;
+    shadow.appendChild(styleEl);
+
+    const mount = document.createElement('div');
+    mount.id = 'bh-root';
+    patchChildren(mount, renderShellTree(readAllPrefs()), document);
+    shadow.appendChild(mount);
+
+    (document.body || document.documentElement).appendChild(host);
+    runtime.shadowRoot = shadow;
+    setLogRoot(shadow);
+    // 仅在测试构建（BH_TEST_BUILD=1）于 Isolated World 暴露只读探针供 Playwright / axe-core 校验，生产包零暴露
+    if (IS_TEST_BUILD) {
+      /** @type {any} */ (globalThis).__BH_TEST_PANEL_ROOT__ = shadow;
+    }
+    applyThemeToHost();
+    bindShellEvents(shadow);
+    bindGlobalShortcuts();
+  } else if (runtime.shadowRoot) {
+    setLogRoot(runtime.shadowRoot);
+    applyThemeToHost();
+  }
+  return runtime.shadowRoot;
+}
+
+function applyThemeToHost() {
+  const host = getHostElement();
+  if (!host) return;
+  const theme = readAllPrefs().theme || 'auto';
+  host.setAttribute('data-theme', theme);
+}
+
+function setReloadHandler(fn) {
+  reloadHandler = typeof fn === 'function' ? fn : null;
+}
+
+function togglePanelVisibility(forceShow) {
+  const prefs = readAllPrefs();
+  const nextShow = typeof forceShow === 'boolean' ? forceShow : prefs.panelShow === 'hide';
+  writePrefs({ panelShow: nextShow ? 'show' : 'hide' });
+  syncPanelVisibility();
+  return nextShow;
+}
+
+function syncPanelVisibility() {
+  const root = getPanelRoot();
+  if (!root) return;
+  const hidden = readAllPrefs().panelShow === 'hide';
+  root.getElementById?.('bh-panel')?.classList.toggle('bh-hidden', hidden);
+  root.getElementById?.('bh-fab')?.classList.toggle('bh-hidden', !hidden);
+  syncFabBadge();
+}
+
+function syncFabBadge() {
+  const root = getPanelRoot();
+  const badge = root?.getElementById?.('bh-fab-badge');
+  if (!badge) return;
+  if (batchState.running) {
+    badge.textContent =
+      batchState.phase === 'listing'
+        ? '拉表中'
+        : `${batchState.currentIndex}/${batchState.totalCount}`;
+    badge.classList.remove('bh-hidden');
+  } else if (singleState.busy) {
+    badge.textContent = `${Math.round(singleState.pct || 0)}%`;
+    badge.classList.remove('bh-hidden');
+  } else {
+    badge.classList.add('bh-hidden');
+  }
+}
+
+function switchTab(tab, { focusButton = false } = {}) {
+  if (!TAB_ORDER.includes(tab)) return;
+  activeTab = tab;
+  const root = getPanelRoot();
+  if (!root) return;
+  for (const btn of root.querySelectorAll('.bh-tab')) {
+    const htmlBtn = /** @type {HTMLElement} */ (btn);
+    const isAct = htmlBtn.dataset.tab === tab;
+    htmlBtn.classList.toggle('active', isAct);
+    htmlBtn.setAttribute('aria-selected', String(isAct));
+    htmlBtn.setAttribute('tabindex', isAct ? '0' : '-1');
+    if (isAct && focusButton) {
+      try { htmlBtn.focus(); } catch {}
+    }
+  }
+  root.getElementById?.('bh-tab-single')?.classList.toggle('bh-hidden', tab !== 'single');
+  root.getElementById?.('bh-tab-batch')?.classList.toggle('bh-hidden', tab !== 'batch');
+  root.getElementById?.('bh-tab-settings')?.classList.toggle('bh-hidden', tab !== 'settings');
+  renderActiveTab();
+}
+
+function setCurrentRouteContext(route) {
+  currentRouteInfo = route || detectBilibiliRoute();
+  ensurePanelMounted();
+  if (currentRouteInfo.kind === 'space' || currentRouteInfo.kind === 'medialist' || currentRouteInfo.kind === 'toview') {
+    switchTab('batch');
+  } else {
+    renderAllTabs();
+  }
+}
+
+function setCurrentVideoContext(meta, parsed) {
+  const prevUp = runtime.currentVideoMeta?.up || '';
+  runtime.currentVideoMeta = meta;
+  runtime.currentParsed = parsed;
+  if (meta?.up && meta.up !== prevUp) upKeyword = '';
+  loadedSubtitles = null;
+  cliState = { open: false, shell: cliState.shell, cmds: null };
+
+  const videos = parsed?.streams?.videos || [];
+  const audios = parsed?.streams?.audios || [];
+  const vIdx = parsed?.dash?.video ? videos.findIndex((v) => v.url === parsed.dash.video.url) : 0;
+  const aIdx = parsed?.dash?.audio ? audios.findIndex((a) => a.url === parsed.dash.audio.url) : 0;
+  runtime.selectedVideoIdx = vIdx >= 0 ? vIdx : 0;
+  runtime.selectedAudioIdx = aIdx >= 0 ? aIdx : 0;
+
+  ensurePanelMounted();
+  renderAllTabs();
+}
+
+function renderAllTabs() {
+  renderSingleTab();
+  renderBatchTab();
+  renderSettingsTab();
+  syncPanelVisibility();
+}
+
+function renderActiveTab() {
+  if (activeTab === 'single') renderSingleTab();
+  else if (activeTab === 'batch') renderBatchTab();
+  else renderSettingsTab();
+}
+
+function collectActiveSavedLinks() {
+  const links = [];
+  for (const url of runtime.blobUrls) {
+    links.push({
+      url,
+      filename: runtime.epNames[url] || 'video.mp4',
+      size: runtime.epSizes[url] || 0,
+    });
+  }
+  return links.slice(-8).reverse();
+}
+
+function renderSingleTab() {
+  const root = getPanelRoot();
+  const container = root?.getElementById?.('bh-tab-single');
+  if (!container) return;
+  patchChildren(
+    container,
+    renderSingleTabTree({
+      meta: runtime.currentVideoMeta,
+      parsed: runtime.currentParsed,
+      selectedVideoIdx: runtime.selectedVideoIdx,
+      selectedAudioIdx: runtime.selectedAudioIdx,
+      singleState,
+      cliState,
+      subtitles: loadedSubtitles,
+      savedLinks: collectActiveSavedLinks(),
+      isNormalMode: !isAdvancedMode(),
+      routeInfo: getEffectiveRoute(),
+    })
+  );
+}
+
+function recomputeQueueFilter() {
+  const kw = queueUI.search.trim().toLowerCase();
+  const list = [];
+  for (let i = 0; i < queueUI.items.length; i++) {
+    const ep = queueUI.items[i];
+    if (queueUI.hideDone && ep.cid && queueUI.doneSet.has(ep.cid)) continue;
+    if (queueUI.hidePv && ep.isPreview) continue;
+    if (kw && !`${ep.title || ''} ${ep.bvid || ''}`.toLowerCase().includes(kw)) continue;
+    list.push(i);
+  }
+  queueUI.filteredIndices = list;
+}
+
+function openQueueSelector({ items, bucketKey, sourceLabel, upName = '', uplist = null }) {
+  queueUI.active = true;
+  queueUI.items = items || [];
+  queueUI.bucketKey = bucketKey || '';
+  queueUI.sourceLabel = sourceLabel || `下载队列 (${queueUI.items.length})`;
+  queueUI.upName = upName || runtime.currentPageState?.videoData?.owner?.name || '';
+  queueUI.uplist = uplist || null;
+  queueUI.isBangumi = !!items?.isBangumi || !!queueUI.items[0]?.isBangumi;
+  queueUI.search = '';
+  queueUI.rangeExpr = '';
+  queueUI.page = 1;
+  queueUI.doneSet = new Set();
+  queueUI.selected = new Set();
+
+  const state = runtime.currentPageState || /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__;
+  queueUI.items.forEach((ep, idx) => {
+    const done = ep.cid ? isCidDone(bucketKey, ep.cid, state) : false;
+    if (done) queueUI.doneSet.add(ep.cid);
+    if (!done && !ep.isPreview) queueUI.selected.add(idx);
+  });
+  if (queueUI.selected.size === 0) {
+    queueUI.items.forEach((_, idx) => queueUI.selected.add(idx));
+  }
+  recomputeQueueFilter();
+  switchTab('batch');
+}
+
+function renderBatchTab() {
+  const root = getPanelRoot();
+  const container = root?.getElementById?.('bh-tab-batch');
+  if (!container) return;
+  const state = runtime.currentPageState || /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__;
+  const routeInfo = getEffectiveRoute();
+  const col = expandCollection(state);
+  const vd = state?.videoData;
+  const primaryBucket = resolveBucketKey(col, routeInfo.kind === 'space' && routeInfo.mid ? `up${routeInfo.mid}` : '', state);
+  const doneCount = countDoneCids(primaryBucket, state);
+
+  patchChildren(
+    container,
+    renderBatchTabTree({
+      batch: batchState,
+      collectionCount: col.length,
+      collectionLabel: col.isBangumi ? '选择番剧分集' : col.sourceLabel || '选择合集/多P',
+      hasUp: !!vd?.owner?.mid || (routeInfo.kind === 'space' && !!routeInfo.mid),
+      upName: vd?.owner?.name || (routeInfo.kind === 'space' ? document.title.replace(/的个人空间.*$/, '').trim() : ''),
+      doneCount,
+      upKeyword,
+      queueUI,
+      routeInfo,
+      checkpoint: pendingCheckpoint,
+    })
+  );
+  syncFabBadge();
+}
+
+function renderSettingsTab() {
+  const root = getPanelRoot();
+  const container = root?.getElementById?.('bh-tab-settings');
+  if (!container) return;
+  const prefs = readAllPrefs();
+  const historyItems = searchHistory({ query: historyQuery, limit: 80 });
+  const meta = runtime.currentVideoMeta;
+  patchChildren(
+    container,
+    renderSettingsTabTree({
+      prefs,
+      historyItems,
+      historyQuery,
+      sampleCtx: meta
+        ? {
+            index: 1,
+            total: 12,
+            title: meta.title || '示例视频',
+            bvid: meta.bvid || 'BV1xx411c7mD',
+            up: meta.up || 'UP主',
+            qn: runtime.currentParsed?.qualityDescription || '1080P',
+            codec: runtime.currentParsed?.dash?.video?.codecShort || 'AVC',
+            page: meta.page || 1,
+            part: meta.part || meta.title || '',
+          }
+        : null,
+    })
+  );
+}
+
+function updateBatchStatusFast(text) {
+  const root = getPanelRoot();
+  const el = root?.getElementById?.('batch-status');
+  if (el) el.textContent = text;
+  syncFabBadge();
+}
+
+function updateSingleProgressFast(status, pct) {
+  singleState.status = status;
+  if (typeof pct === 'number') singleState.pct = pct;
+  const root = getPanelRoot();
+  const wrap = root?.getElementById?.('bh-single-progress');
+  if (wrap) {
+    wrap.classList.remove('bh-hidden');
+    const fill = /** @type {HTMLElement | null} */ (wrap.querySelector('.bh-progress-fill'));
+    const txt = wrap.querySelector('.bh-status-text');
+    if (fill) fill.style.width = `${Math.min(100, Math.max(0, singleState.pct))}%`;
+    if (txt) txt.textContent = status;
+  }
+  syncFabBadge();
+}
+
+async function handleSingleDownload(kind, durlIdx = 0) {
+  if (singleState.busy || batchState.running) return;
+  const parsed = runtime.currentParsed;
+  const meta = runtime.currentVideoMeta || {};
+  if (!parsed || parsed.code !== 0) return;
+
+  const videos = parsed.streams?.videos || [];
+  const audios = parsed.streams?.audios || [];
+  const durl = parsed.streams?.durl || parsed.durl || [];
+  const v = videos[runtime.selectedVideoIdx] || videos[0];
+  const a = audios[runtime.selectedAudioIdx] || audios[0];
+
+  const title = sanitizeFilename(meta.title || document.title || 'bilibili_video', 180);
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  runtime.singleAbort = ac;
+  runtime.singleDownloading = true;
+  singleState = { busy: true, pct: 0, status: '准备下载…' };
+  renderSingleTab();
+
+  const containerEl = getPanelRoot()?.getElementById?.('bh-saved-links');
+  const mergeWanted = isAdvancedMode() && isMergeEnabled();
+  const partialKeyOwner = `${meta.bvid || meta.aid || 'v'}|${meta.cid || 0}|${v?.id || 0}|${v?.codecid || 0}`;
+  const commonMeta = {
+    cid: meta.cid || 0,
+    bvid: meta.bvid || '',
+    aid: meta.aid || 0,
+    title: meta.title || title,
+    up: meta.up || '',
+    qn: v?.qualityLabel || parsed.qualityDescription || '',
+    codec: v?.codecShort || '',
+  };
+
+  const refreshSinglePlayInfo = async () => {
+    const qn = v?.id || 120;
+    const reqOpts = {
+      signal: ac?.signal,
+      prefCodec: v?.codecKey || getPrefCodec(),
+      prefAudio: a?.kind === 'flac' || a?.kind === 'dolby' ? a.kind : getPrefAudio(),
+      silent: true,
+      initialState: runtime.currentPageState || /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__,
+    };
+    if (meta.isCheese) {
+      return await fetchCheesePlayurl(meta.aid, meta.ep_id, meta.cid, qn, reqOpts);
+    }
+    if (meta.isBangumi) {
+      return await fetchBangumiPlayurl(meta.ep_id, meta.cid, qn, reqOpts);
+    }
+    return await fetchPlayurl(meta.aid, meta.bvid, meta.cid, qn, reqOpts);
+  };
+
+  try {
+    let res;
+    if (kind === 'merged' && v && a) {
+      res = await mergeAndSaveEpisode([v, a], title, {
+        signal: ac?.signal,
+        containerEl,
+        mergeEnabled: mergeWanted,
+        partialOwner: partialKeyOwner,
+        meta: commonMeta,
+        onRefreshVideoUrl: async () => (await refreshSinglePlayInfo())?.dash?.video,
+        onRefreshAudioUrl: async () => (await refreshSinglePlayInfo())?.dash?.audio,
+        onStatus: (s) => updateSingleProgressFast(s, singleState.pct),
+        onProgress: (p) => {
+          const pct = p.total > 0 ? Math.round((p.received / p.total) * 100) : singleState.pct;
+          updateSingleProgressFast(singleState.status, pct);
+        },
+      });
+    } else if (kind === 'video' && v) {
+      res = await downloadSingleStream(v, `${title}_视频`, {
+        ext: '.mp4',
+        signal: ac?.signal,
+        containerEl,
+        partialOwner: partialKeyOwner,
+        meta: commonMeta,
+        onRefreshUrl: async () => (await refreshSinglePlayInfo())?.dash?.video,
+        onStatus: (s) => updateSingleProgressFast(s, singleState.pct),
+        onProgress: (p) => updateSingleProgressFast(singleState.status, p.total > 0 ? Math.round((p.received / p.total) * 100) : 0),
+      });
+    } else if (kind === 'audio' && a) {
+      res = await downloadSingleStream(a, `${title}_音频`, {
+        ext: a.kind === 'flac' ? '.flac' : '.m4a',
+        signal: ac?.signal,
+        containerEl,
+        partialOwner: `${meta.bvid || meta.aid || 'v'}|${meta.cid || 0}|a|${a.id || 0}`,
+        meta: commonMeta,
+        onRefreshUrl: async () => (await refreshSinglePlayInfo())?.dash?.audio,
+        onStatus: (s) => updateSingleProgressFast(s, singleState.pct),
+        onProgress: (p) => updateSingleProgressFast(singleState.status, p.total > 0 ? Math.round((p.received / p.total) * 100) : 0),
+      });
+    } else if (kind === 'durl' && durl[durlIdx]) {
+      res = await downloadSingleStream(durl[durlIdx], title, {
+        signal: ac?.signal,
+        containerEl,
+        partialOwner: `${meta.bvid || meta.aid || 'v'}|${meta.cid || 0}|durl|${durlIdx}`,
+        meta: commonMeta,
+        historyMode: 'durl',
+        onRefreshUrl: async () => (await refreshSinglePlayInfo())?.durl?.[durlIdx],
+        onStatus: (s) => updateSingleProgressFast(s, singleState.pct),
+        onProgress: (p) => updateSingleProgressFast(singleState.status, p.total > 0 ? Math.round((p.received / p.total) * 100) : 0),
+      });
+    }
+
+    if (res?.cancelled) {
+      singleState = { busy: false, pct: 0, status: '已取消下载' };
+    } else if (res?.ok) {
+      singleState = {
+        busy: false,
+        pct: 100,
+        status: res.mode === 'split' ? `已分开保存（${res.reason || '完成'}）` : '下载完成！',
+      };
+    } else {
+      singleState = { busy: false, pct: 0, status: `失败：${res?.error || '未知错误'}` };
+    }
+  } catch (err) {
+    singleState = { busy: false, pct: 0, status: `异常：${err?.message || err}` };
+  } finally {
+    runtime.singleDownloading = false;
+    runtime.singleAbort = null;
+    renderSingleTab();
+    syncFabBadge();
+  }
+}
+
+function setExtrasStatus(msg) {
+  const el = getPanelRoot()?.getElementById?.('bh-extras-status');
+  if (el) el.textContent = msg;
+}
+
+async function handleExtrasAction(action, target) {
+  const meta = runtime.currentVideoMeta || {};
+  const title = sanitizeFilename(meta.title || document.title || 'video', 160);
+  try {
+    if (action === 'dl-cover') {
+      const covers = extractCoverUrls(runtime.currentPageState || /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__, meta.page || 1);
+      if (!covers.length) {
+        setExtrasStatus('未检测到当前页面封面地址');
+        return;
+      }
+      setExtrasStatus('正在拉取高清封面…');
+      const r = await downloadCoverImage(covers[0].url, title);
+      setExtrasStatus(r.fallbackOpened ? '已在新标签页打开高清封面' : `封面已保存：${r.filename}`);
+    } else if (action === 'dl-danmaku-ass' || action === 'dl-danmaku-xml') {
+      if (!meta.cid) {
+        setExtrasStatus('缺少 cid，无法获取弹幕');
+        return;
+      }
+      setExtrasStatus('正在拉取弹幕 XML…');
+      const xml = await fetchDanmakuXml(meta.cid);
+      if (action === 'dl-danmaku-xml') {
+        triggerTextDownload(xml, `${title}.xml`, 'application/xml;charset=utf-8');
+        setExtrasStatus('弹幕 XML 已保存');
+      } else {
+        const ass = convertDanmakuXmlToAss(xml, { title });
+        triggerTextDownload(ass, `${title}.ass`, 'text/plain;charset=utf-8');
+        setExtrasStatus('弹幕 ASS 已转换并保存');
+      }
+    } else if (action === 'load-subs') {
+      setExtrasStatus('正在查询 CC 字幕列表…');
+      loadedSubtitles = await fetchSubtitleList(meta.bvid, meta.cid);
+      renderSingleTab();
+      setExtrasStatus(loadedSubtitles.length ? `发现 ${loadedSubtitles.length} 条 CC 字幕` : '该视频暂无 CC 字幕（或需登录）');
+    } else if (action === 'dl-sub') {
+      const root = getPanelRoot();
+      const selEl = /** @type {HTMLSelectElement | null} */ (root?.getElementById?.('bh-sub-select'));
+      const selIdx = Number(selEl?.value || 0);
+      const sub = loadedSubtitles?.[selIdx];
+      if (!sub) return;
+      const fmt = target.dataset.fmt || 'srt';
+      setExtrasStatus(`正在下载字幕 (${sub.label})…`);
+      const body = await fetchSubtitleBody(sub.url);
+      const content = fmt === 'vtt' ? convertBccToVtt(body) : fmt === 'txt' ? convertBccToTxt(body) : convertBccToSrt(body);
+      triggerTextDownload(content, `${title}_${sanitizeFilename(sub.lan, 20)}.${fmt}`);
+      setExtrasStatus(`字幕已保存 (.${fmt})`);
+    } else if (action === 'open-cli' || action === 'toggle-cli-shell') {
+      const parsed = runtime.currentParsed;
+      const v = parsed?.streams?.videos?.[runtime.selectedVideoIdx] || parsed?.dash?.video;
+      const a = parsed?.streams?.audios?.[runtime.selectedAudioIdx] || parsed?.dash?.audio;
+      const d = parsed?.streams?.durl?.[0] || parsed?.durl?.[0];
+      const nextShell = action === 'toggle-cli-shell' ? (cliState.shell === 'bash' ? 'powershell' : 'bash') : cliState.shell;
+      cliState = {
+        open: true,
+        shell: nextShell,
+        cmds: buildExternalCommands({
+          title,
+          videoUrl: v?.url || '',
+          audioUrl: a?.url || '',
+          durlUrl: d?.url || '',
+          pageUrl: globalThis.window?.location?.href || '',
+          bvid: meta.bvid || '',
+          shell: nextShell,
+        }),
+      };
+      renderSingleTab();
+    } else if (action === 'close-cli') {
+      cliState.open = false;
+      renderSingleTab();
+    } else if (action === 'copy-cli') {
+      const targetId = target.dataset.target;
+      const el = /** @type {HTMLTextAreaElement | null} */ (getPanelRoot()?.getElementById?.(targetId));
+      const val = el?.value || '';
+      if (val && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(val);
+        setExtrasStatus('外部下载命令已复制到剪贴板');
+      }
+    }
+  } catch (err) {
+    setExtrasStatus(`操作失败：${err?.message || err}`);
+  }
+}
+
+function bindShellEvents(shadow) {
+  // WAI-ARIA Roving Tabindex 键盘导航（ArrowLeft / ArrowRight / Home / End）
+  shadow.addEventListener('keydown', (ev) => {
+    const target = /** @type {HTMLElement | null} */ (ev.target);
+    if (!target || !target.classList?.contains('bh-tab')) return;
+    const curIdx = TAB_ORDER.indexOf(target.dataset?.tab || '');
+    if (curIdx < 0) return;
+    let nextIdx = -1;
+    if (ev.key === 'ArrowRight') nextIdx = (curIdx + 1) % TAB_ORDER.length;
+    else if (ev.key === 'ArrowLeft') nextIdx = (curIdx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    else if (ev.key === 'Home') nextIdx = 0;
+    else if (ev.key === 'End') nextIdx = TAB_ORDER.length - 1;
+    if (nextIdx >= 0) {
+      ev.preventDefault();
+      switchTab(TAB_ORDER[nextIdx], { focusButton: true });
+    }
+  });
+
+  shadow.addEventListener('click', async (ev) => {
+    const rawTarget = /** @type {HTMLElement | null} */ (ev.target);
+    const target = /** @type {HTMLElement | null} */ (rawTarget?.closest?.('button, [data-action]'));
+    if (!target) return;
+
+    if (target.id === 'bh-fab') {
+      togglePanelVisibility(true);
+      return;
+    }
+    if (target.id === 'bh-collapse-btn') {
+      togglePanelVisibility(false);
+      return;
+    }
+    if (target.id === 'bh-refresh-btn') {
+      reloadHandler?.();
+      return;
+    }
+    if (target.id === 'bh-log-toggle') {
+      logExpanded = !logExpanded;
+      shadow.getElementById('bh-log-wrap')?.classList.toggle('bh-hidden', !logExpanded);
+      const arrow = shadow.getElementById('bh-log-arrow');
+      if (arrow) arrow.textContent = logExpanded ? '收起 ▴' : '展开 ▾';
+      target.setAttribute('aria-expanded', String(logExpanded));
+      return;
+    }
+    if (target.id === 'bh-log-clear') {
+      clearLogs();
+      return;
+    }
+    if (target.id === 'bh-log-copy') {
+      const text = getLogsText();
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text).catch(() => {});
+      }
+      return;
+    }
+    if (target.classList.contains('bh-tab') && target.dataset.tab) {
+      switchTab(target.dataset.tab);
+      return;
+    }
+
+    const action = target.dataset.action;
+    if (!action) return;
+
+    switch (action) {
+      case 'goto-batch':
+        switchTab('batch');
+        break;
+      case 'reload-page-streams':
+        reloadHandler?.();
+        break;
+      case 'pick-video':
+        runtime.selectedVideoIdx = Number(target.dataset.idx || 0);
+        if (cliState.open) {
+          await handleExtrasAction('open-cli', target);
+          break;
+        }
+        renderSingleTab();
+        break;
+      case 'pick-audio':
+        runtime.selectedAudioIdx = Number(target.dataset.idx || 0);
+        if (cliState.open) {
+          await handleExtrasAction('open-cli', target);
+          break;
+        }
+        renderSingleTab();
+        break;
+      case 'dl-merged':
+        await handleSingleDownload('merged');
+        break;
+      case 'dl-video-only':
+        await handleSingleDownload('video');
+        break;
+      case 'dl-audio-only':
+        await handleSingleDownload('audio');
+        break;
+      case 'dl-durl':
+        await handleSingleDownload('durl', Number(target.dataset.idx || 0));
+        break;
+      case 'cancel-single':
+        try { runtime.singleAbort?.abort(new Error('已取消')); } catch {}
+        break;
+      case 'dl-cover':
+      case 'dl-danmaku-ass':
+      case 'dl-danmaku-xml':
+      case 'load-subs':
+      case 'dl-sub':
+      case 'open-cli':
+      case 'toggle-cli-shell':
+      case 'close-cli':
+      case 'copy-cli':
+        await handleExtrasAction(action, target);
+        break;
+
+      // 批量标签页动作
+      case 'batch-open-collection': {
+        const state = runtime.currentPageState || /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__;
+        const col = expandCollection(state);
+        if (!col.length) return;
+        openQueueSelector({
+          items: col,
+          bucketKey: resolveBucketKey(col, '', state),
+          sourceLabel: col.isBangumi ? `番剧分集 (${col.length} 集)` : col.sourceLabel || `合集/多P (${col.length} 集)`,
+        });
+        break;
+      }
+      case 'batch-fetch-up':
+      case 'batch-refetch-up': {
+        const routeInfo = getEffectiveRoute();
+        const refetchMeta = action === 'batch-refetch-up' ? batchState.lastUplist : null;
+        await startUpBatch({
+          mid: refetchMeta?.mid || (routeInfo.kind === 'space' ? routeInfo.mid : undefined),
+          upName: refetchMeta?.upName || (routeInfo.kind === 'space' ? document.title.replace(/的个人空间.*$/, '').trim() : undefined),
+          keyword: refetchMeta?.keyword ?? upKeyword,
+          state: runtime.currentPageState || /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__,
+          onStatus: updateBatchStatusFast,
+          onUiSync: () => renderBatchTab(),
+          onUpIntegrity: () => renderBatchTab(),
+          onListReady: (pending) => openQueueSelector(pending),
+        });
+        break;
+      }
+      case 'batch-fetch-fav': {
+        const routeInfo = getEffectiveRoute();
+        updateBatchStatusFast('正在读取收藏夹列表…');
+        const list = await fetchFavList(routeInfo.mediaId, updateBatchStatusFast);
+        if (!list.length) {
+          updateBatchStatusFast(list.notice || '该收藏夹暂无可用视频');
+          break;
+        }
+        openQueueSelector({
+          items: list,
+          bucketKey: list.bucketKey || `fav-${routeInfo.mediaId || 0}`,
+          sourceLabel: list.sourceLabel || `收藏夹 (${list.length} 个)`,
+        });
+        break;
+      }
+      case 'batch-fetch-toview': {
+        const list = await fetchWatchLaterList(updateBatchStatusFast);
+        if (!list.length) {
+          updateBatchStatusFast(list.notice || '稍后再看列表为空');
+          break;
+        }
+        openQueueSelector({
+          items: list,
+          bucketKey: list.bucketKey || 'toview',
+          sourceLabel: list.sourceLabel || `稍后再看 (${list.length} 个)`,
+        });
+        break;
+      }
+      case 'batch-fetch-cheese': {
+        const routeInfo = getEffectiveRoute();
+        const list = await fetchCheeseSeason(routeInfo, updateBatchStatusFast);
+        if (!list.length) {
+          updateBatchStatusFast(list.notice || '未读取到课堂章节');
+          break;
+        }
+        openQueueSelector({
+          items: list,
+          bucketKey: list.bucketKey || `ch-${routeInfo.seasonId || routeInfo.epId || 0}`,
+          sourceLabel: list.sourceLabel || `课堂 (${list.length} 节)`,
+        });
+        break;
+      }
+      case 'batch-resume-checkpoint': {
+        const ckpt = pendingCheckpoint || (await loadQueueCheckpoint());
+        if (!ckpt || !Array.isArray(ckpt.items) || ckpt.nextIndex >= ckpt.items.length) {
+          pendingCheckpoint = null;
+          renderBatchTab();
+          break;
+        }
+        pendingCheckpoint = null;
+        renderBatchTab();
+        await runBatchQueue(ckpt.items, ckpt.bucketKey || '', {
+          startIndex: ckpt.nextIndex,
+          sourceLabel: ckpt.sourceLabel,
+          upName: ckpt.upName,
+          audioOnly: !!ckpt.audioOnly,
+          includeSidecar: !!ckpt.includeSidecar,
+          onStatus: updateBatchStatusFast,
+          onUiSync: () => renderBatchTab(),
+        });
+        await refreshPendingCheckpoint();
+        break;
+      }
+      case 'batch-discard-checkpoint': {
+        await clearQueueCheckpoint();
+        pendingCheckpoint = null;
+        renderBatchTab();
+        break;
+      }
+      case 'batch-clear-done': {
+        const state = runtime.currentPageState || /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__;
+        const col = expandCollection(state);
+        const keys = getRelatedBucketKeys(resolveBucketKey(col, '', state), state);
+        clearBucketKeys(keys);
+        renderBatchTab();
+        break;
+      }
+      case 'batch-pause':
+        togglePauseBatch();
+        renderBatchTab();
+        break;
+      case 'batch-cancel':
+        cancelActiveBatch();
+        renderBatchTab();
+        break;
+      case 'batch-retry-failed': {
+        if (!batchState.failItems.length) return;
+        const retryList = batchState.failItems.map((it) => ({ ...it }));
+        const bucket = resolveBucketKey(retryList, batchState.lastBucketKey || queueUI.bucketKey);
+        await runBatchQueue(retryList, bucket, {
+          onStatus: updateBatchStatusFast,
+          onUiSync: () => renderBatchTab(),
+          upName: batchState.lastUpName || queueUI.upName,
+          audioOnly: queueUI.audioOnly,
+          includeSidecar: queueUI.includeSidecar,
+        });
+        await refreshPendingCheckpoint();
+        break;
+      }
+
+      // 队列选择器动作
+      case 'q-apply-range': {
+        const inputEl = /** @type {HTMLInputElement | null} */ (shadow.getElementById('bh-q-range'));
+        const expr = inputEl?.value || '';
+        queueUI.rangeExpr = expr;
+        queueUI.selected = parseEpisodeRange(expr, queueUI.items.length);
+        renderBatchTab();
+        break;
+      }
+      case 'q-all':
+        queueUI.filteredIndices.forEach((i) => queueUI.selected.add(i));
+        renderBatchTab();
+        break;
+      case 'q-none':
+        queueUI.filteredIndices.forEach((i) => queueUI.selected.delete(i));
+        renderBatchTab();
+        break;
+      case 'q-invert':
+        queueUI.filteredIndices.forEach((i) => {
+          if (queueUI.selected.has(i)) queueUI.selected.delete(i);
+          else queueUI.selected.add(i);
+        });
+        renderBatchTab();
+        break;
+      case 'q-page': {
+        const dir = Number(target.dataset.dir || 0);
+        queueUI.page = Math.max(1, queueUI.page + dir);
+        renderBatchTab();
+        break;
+      }
+      case 'q-close':
+        queueUI.active = false;
+        if (!batchState.running && batchState.phase === 'selecting') {
+          batchState.phase = 'idle';
+          batchState.pendingQueue = null;
+        }
+        renderBatchTab();
+        break;
+      case 'q-start': {
+        if (queueUI.uplist && (queueUI.uplist.cached || queueUI.uplist.partial) && typeof window?.confirm === 'function') {
+          const ul = queueUI.uplist;
+          const missing = Math.max(0, (ul.expected || ul.got || 0) - (ul.got || 0));
+          const tsStr = ul.cacheTs ? new Date(ul.cacheTs).toLocaleString() : '刚刚';
+          const ok = window.confirm(
+            `当前列表为${ul.cached ? '本地缓存' : '部分抓取'}（预期 ${ul.expected || ul.got} / 实际 ${ul.got} / 缺 ${missing}，时间：${tsStr}）。确认继续下载所选 ${queueUI.selected.size} 集？`
+          );
+          if (!ok) {
+            updateBatchStatusFast('已取消下载不完整列表，可点击「重抓完整列表」重试');
+            break;
+          }
+        }
+        const chosen = [...queueUI.selected]
+          .sort((a, b) => a - b)
+          .map((idx) => ({ ...queueUI.items[idx], idx: idx + 1 }));
+        if (!chosen.length) return;
+        const bucket = queueUI.bucketKey;
+        const upName = queueUI.upName;
+        const sourceLabel = queueUI.sourceLabel;
+        const audioOnly = !!queueUI.audioOnly;
+        const includeSidecar = !!queueUI.includeSidecar;
+        queueUI.active = false;
+        renderBatchTab();
+        await runBatchQueue(chosen, bucket, {
+          upName,
+          sourceLabel,
+          audioOnly,
+          includeSidecar,
+          onStatus: updateBatchStatusFast,
+          onUiSync: () => renderBatchTab(),
+        });
+        await refreshPendingCheckpoint();
+        break;
+      }
+
+      // 设置与历史动作
+      case 'apply-tpl': {
+        const tpl = target.dataset.tpl || '{index}_{title}';
+        writePrefs({ filenameTemplate: tpl });
+        renderSettingsTab();
+        break;
+      }
+      case 'hist-del':
+        deleteHistoryItem(target.dataset.id || '');
+        renderSettingsTab();
+        break;
+      case 'hist-export':
+        triggerTextDownload(exportHistoryJson(), `bilibili-helper-history-${Date.now()}.json`, 'application/json;charset=utf-8');
+        break;
+      case 'hist-import':
+        shadow.getElementById('bh-hist-file')?.click();
+        break;
+      case 'hist-clear-all':
+        clearHistory();
+        renderSettingsTab();
+        break;
+      case 'export-diagnostic': {
+        const bundle = exportDiagnosticBundle({
+          route: getEffectiveRoute().kind,
+          batchPhase: batchState.phase,
+          riskState: batchState.riskState,
+        });
+        triggerTextDownload(bundle, 'bh-diagnostic.json', 'application/json;charset=utf-8');
+        log('已导出脱敏诊断包 (bh-diagnostic.json)');
+        break;
+      }
+      case 'maint-clear-up': {
+        const n = clearUpListCaches();
+        log(`已清理 ${n} 份 UP 主列表缓存/冷却记录`);
+        break;
+      }
+      case 'maint-clear-nomerge':
+        await clearAllNoMerge();
+        clearAllPartials();
+        log('已重置大文件分开保存记忆与断点续传缓存');
+        break;
+      default:
+        break;
+    }
+  });
+
+  // 表单 change / input 委派
+  shadow.addEventListener('change', async (ev) => {
+    const el = /** @type {HTMLInputElement | HTMLSelectElement | null} */ (ev.target);
+    if (!el) return;
+
+    if (el.dataset?.pref) {
+      const key = el.dataset.pref;
+      const val = key === 'batchDelay' ? Number(el.value) : el.value;
+      writePrefs({ [key]: val });
+      if (key === 'theme') applyThemeToHost();
+      if (key === 'downloadMode' || key === 'mergeMode') renderSingleTab();
+      return;
+    }
+
+    if (el.dataset?.action === 'q-toggle') {
+      const idx = Number(el.dataset.idx);
+      if (/** @type {HTMLInputElement} */ (el).checked) queueUI.selected.add(idx);
+      else queueUI.selected.delete(idx);
+      renderBatchTab();
+      return;
+    }
+    if (el.dataset?.action === 'q-filter-done') {
+      queueUI.hideDone = !!/** @type {HTMLInputElement} */ (el).checked;
+      queueUI.page = 1;
+      recomputeQueueFilter();
+      renderBatchTab();
+      return;
+    }
+    if (el.dataset?.action === 'q-filter-pv') {
+      queueUI.hidePv = !!/** @type {HTMLInputElement} */ (el).checked;
+      queueUI.page = 1;
+      recomputeQueueFilter();
+      renderBatchTab();
+      return;
+    }
+    if (el.dataset?.action === 'q-opt-audio') {
+      queueUI.audioOnly = !!/** @type {HTMLInputElement} */ (el).checked;
+      return;
+    }
+    if (el.dataset?.action === 'q-opt-sidecar') {
+      queueUI.includeSidecar = !!/** @type {HTMLInputElement} */ (el).checked;
+      return;
+    }
+    if (el.id === 'bh-hist-file' && /** @type {HTMLInputElement} */ (el).files?.[0]) {
+      try {
+        const text = await /** @type {HTMLInputElement} */ (el).files[0].text();
+        const res = importHistoryJson(text, { mode: 'merge' });
+        log(`历史导入完成：新增/合并 ${res.imported} 条，共 ${res.total} 条`);
+        renderSettingsTab();
+      } catch (err) {
+        log('历史导入失败：', err?.message || err);
+      }
+      el.value = '';
+    }
+  });
+
+  shadow.addEventListener('input', (ev) => {
+    const el = /** @type {HTMLInputElement | null} */ (ev.target);
+    if (!el) return;
+    if (el.id === 'bh-up-keyword') {
+      upKeyword = el.value;
+    } else if (el.id === 'bh-q-range') {
+      queueUI.rangeExpr = el.value;
+    } else if (el.id === 'bh-q-search') {
+      queueUI.search = el.value;
+      queueUI.page = 1;
+      recomputeQueueFilter();
+      const listEl = shadow.getElementById('bh-queue-list');
+      if (listEl) patchChildren(listEl, renderQueueListRowsTree(queueUI));
+    } else if (el.id === 'bh-hist-search') {
+      historyQuery = el.value;
+      const listEl = shadow.getElementById('bh-history-list');
+      if (listEl) patchChildren(listEl, renderHistoryListRowsTree(searchHistory({ query: historyQuery, limit: 80 })));
+    } else if (el.id === 'bh-tpl-input') {
+      writePrefs({ filenameTemplate: el.value });
+      const prevEl = shadow.getElementById('bh-tpl-preview');
+      if (prevEl) {
+        const meta = runtime.currentVideoMeta;
+        prevEl.textContent =
+          applyFilenameTemplate(el.value, {
+            index: 1,
+            total: 12,
+            title: meta?.title || '示例视频标题',
+            bvid: meta?.bvid || 'BV1xx411c7mD',
+            up: meta?.up || 'UP主',
+            qn: runtime.currentParsed?.qualityDescription || '1080P',
+            codec: runtime.currentParsed?.dash?.video?.codecShort || 'AVC',
+          }) + '.mp4';
+      }
+    }
+  });
+}
+
+function isEventInsidePanel(ev) {
+  const host = getHostElement();
+  const shadow = runtime.shadowRoot;
+  if (shadow?.activeElement) return true;
+  if (host && typeof ev.composedPath === 'function') {
+    const path = ev.composedPath();
+    if (path.includes(host) || (shadow && path.includes(shadow))) return true;
+  }
+  return false;
+}
+
+function bindGlobalShortcuts() {
+  if (shortcutsBound || typeof document === 'undefined') return;
+  shortcutsBound = true;
+  document.addEventListener('keydown', (ev) => {
+    const actualTarget = (typeof ev.composedPath === 'function' && ev.composedPath()[0]) || ev.target;
+    if (isEditableTarget(actualTarget)) return;
+    if (ev.altKey && ev.shiftKey && (ev.key === 'B' || ev.key === 'b')) {
+      ev.preventDefault();
+      togglePanelVisibility();
+    } else if (ev.key === 'Escape' && readAllPrefs().panelShow !== 'hide' && isEventInsidePanel(ev)) {
+      // 仅当焦点位于下载助手面板内时才收起，绝不劫持 B 站宿主评论弹窗或播放器全屏退出键
+      ev.preventDefault();
+      togglePanelVisibility(false);
+    }
+  });
+}
+
+/** 仅测试用复位面板模块状态 */
+function _resetPanelForTests() {
+  activeTab = 'single';
+  logExpanded = false;
+  upKeyword = '';
+  historyQuery = '';
+  loadedSubtitles = null;
+  cliState = { open: false, shell: 'bash', cmds: null };
+  singleState = { busy: false, pct: 0, status: '' };
+  currentRouteInfo = null;
+  pendingCheckpoint = null;
+  shortcutsBound = false;
+  queueUI.active = false;
+  queueUI.items = [];
+  queueUI.selected.clear();
+  queueUI.doneSet.clear();
+  queueUI.filteredIndices = [];
+  queueUI.audioOnly = false;
+  queueUI.includeSidecar = false;
+  runtime.shadowRoot = null;
+  setLogRoot(null);
+}
+
+exports.refreshPendingCheckpoint = refreshPendingCheckpoint;
+exports.ensurePanelMounted = ensurePanelMounted;
+exports.applyThemeToHost = applyThemeToHost;
+exports.setReloadHandler = setReloadHandler;
+exports.togglePanelVisibility = togglePanelVisibility;
+exports.syncPanelVisibility = syncPanelVisibility;
+exports.switchTab = switchTab;
+exports.setCurrentRouteContext = setCurrentRouteContext;
+exports.setCurrentVideoContext = setCurrentVideoContext;
+exports.renderAllTabs = renderAllTabs;
+exports.renderSingleTab = renderSingleTab;
+exports.renderBatchTab = renderBatchTab;
+exports.renderSettingsTab = renderSettingsTab;
+exports._resetPanelForTests = _resetPanelForTests;
+});
+
+// --- module: ui/observer.js ---
+__define("ui/observer.js", (exports, __require, module) => {
+// 事件驱动六大路由观测引擎（零 1000ms setInterval 轮询、Isolated World 安全状态同步）
+// 覆盖：video / bangumi / space / medialist / toview / cheese
+
+const { ERROR_CODES } = __require("shared/constants.js");
+const { log } = __require("shared/logger.js");
+const { isBilibiliHost } = __require("shared/utils.js");
+const { getPrefAudio, getPrefCodec } = __require("state/preferences.js");
+const { runtime } = __require("state/runtime-store.js");
+const { fetchBangumiPlayurl, fetchPlayurl, parsePlayurlResponse } = __require("api/playurl.js");
+const { fetchPageInitialState, readPlayerQuality, waitForSelector } = __require("api/page-data.js");
+const { detectBilibiliRoute, fetchCheesePlayurl, fetchCheeseSeason } = __require("api/route-adapters.js");
+const { requestMainPageState, setBridgeHandlers } = __require("bridge/page-bridge.js");
+const { ensurePanelMounted, refreshPendingCheckpoint, setCurrentRouteContext, setCurrentVideoContext, setReloadHandler } = __require("ui/panel.js");
+
+
+
+
+
+
+
+function getPageIndex(pages) {
+  const list = Array.isArray(pages) ? pages : [];
+  if (list.length === 0) return -1;
+  try {
+    const p = parseInt(new URLSearchParams(window.location.search).get('p') || '1', 10);
+    if (!Number.isFinite(p) || p < 1) return 0;
+    return Math.min(list.length - 1, p - 1);
+  } catch {
+    return 0;
+  }
+}
+
+async function resolvePageInitialState(mode, signal) {
+  // 优先向 MAIN 世界极简只读适配层请求实时内存快照（零额外网络请求）
+  const snap = await requestMainPageState(600).catch(() => null);
+  if (mode === 'next2025') {
+    const nextState = snap?.nextData?.props?.pageProps?.dehydratedState || snap?.hydrateData || snap?.initialState;
+    if (nextState && (nextState.epInfo || nextState.mediaInfo || nextState.queries)) {
+      return { code: ERROR_CODES.OK, data: nextState };
+    }
+  } else if (snap?.initialState?.videoData) {
+    return { code: ERROR_CODES.OK, data: snap.initialState };
+  }
+  return fetchPageInitialState(mode, { signal });
+}
+
+async function loadNormalVideoPage(seq, signal) {
+  const initRes = await resolvePageInitialState('', signal);
+  if (seq !== runtime.navSeq || signal?.aborted) return;
+
+  const state = initRes?.code === ERROR_CODES.OK ? initRes.data : /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__;
+  const vd = state?.videoData;
+  if (!vd) {
+    setCurrentVideoContext(
+      { title: document.title || '当前视频' },
+      { code: ERROR_CODES.INVALID_RESPONSE, message: initRes?.message || '未读取到视频信息，请刷新页面重试' }
+    );
+    return;
+  }
+
+  runtime.currentPageState = state;
+  const pages = Array.isArray(vd.pages) ? vd.pages : [];
+  const pIdx = getPageIndex(pages);
+  const pageObj = pIdx >= 0 ? pages[pIdx] : null;
+  const cid = pageObj?.cid || vd.cid || 0;
+  const pageNum = pageObj?.page || 1;
+  const partTitle = pages.length > 1 && pageObj?.part ? `${vd.title}_P${pageNum}_${pageObj.part}` : vd.title;
+
+  const meta = {
+    aid: vd.aid || 0,
+    bvid: vd.bvid || '',
+    cid,
+    page: pageNum,
+    part: pageObj?.part || '',
+    title: partTitle || document.title || 'bilibili_video',
+    up: vd.owner?.name || '',
+  };
+
+  setCurrentVideoContext(meta, null);
+  const qn = await readPlayerQuality();
+  if (seq !== runtime.navSeq || signal?.aborted) return;
+
+  const parsed = await fetchPlayurl(meta.aid, meta.bvid, meta.cid, qn, {
+    signal,
+    prefCodec: getPrefCodec(),
+    prefAudio: getPrefAudio(),
+    initialState: state,
+  });
+  if (seq !== runtime.navSeq || signal?.aborted) return;
+
+  setCurrentVideoContext(meta, parsed);
+}
+
+async function loadBangumiPage(seq, signal) {
+  const initRes = await resolvePageInitialState('next2025', signal);
+  if (seq !== runtime.navSeq || signal?.aborted) return;
+
+  const state = initRes?.data || /** @type {any} */ (globalThis.window)?.__INITIAL_STATE__ || {};
+  runtime.currentPageState = state;
+  const epInfo = state.epInfo || state.result?.supplement?.ogv_episode_info || {};
+  const mediaInfo = state.mediaInfo || state.seasonInfo?.mediaInfo || {};
+  const title =
+    state.h1Title ||
+    [mediaInfo.title, epInfo.titleFormat || epInfo.title, epInfo.long_title || epInfo.longTitle]
+      .filter(Boolean)
+      .join(' ') ||
+    document.title;
+
+  const meta = {
+    isBangumi: true,
+    ep_id: epInfo.id || epInfo.ep_id || 0,
+    aid: epInfo.aid || 0,
+    bvid: epInfo.bvid || '',
+    cid: epInfo.cid || 0,
+    title,
+    up: mediaInfo.title || '番剧',
+  };
+
+  setCurrentVideoContext(meta, null);
+  const qn = await readPlayerQuality();
+  if (seq !== runtime.navSeq || signal?.aborted) return;
+
+  if (runtime.bangumiVideoInfo && (!meta.cid || runtime.bangumiVideoInfo.cid === meta.cid)) {
+    const parsed = parsePlayurlResponse(null, runtime.bangumiVideoInfo, qn, {
+      prefCodec: getPrefCodec(),
+      prefAudio: getPrefAudio(),
+      initialState: state,
+    });
+    setCurrentVideoContext(meta, parsed);
+    return;
+  }
+
+  if (meta.ep_id || meta.cid) {
+    const parsed = await fetchBangumiPlayurl(meta.ep_id, meta.cid, qn, {
+      signal,
+      prefCodec: getPrefCodec(),
+      prefAudio: getPrefAudio(),
+      initialState: state,
+    });
+    if (seq !== runtime.navSeq || signal?.aborted) return;
+    setCurrentVideoContext(meta, parsed);
+    return;
+  }
+
+  setCurrentVideoContext(meta, {
+    code: ERROR_CODES.INVALID_RESPONSE,
+    message: '等待番剧播放器加载完成，请稍候点击右上角刷新按钮重试',
+  });
+}
+
+async function loadCheesePage(seq, signal, route) {
+  const eps = await fetchCheeseSeason(route, null, { signal });
+  if (seq !== runtime.navSeq || signal?.aborted) return;
+
+  const activeEp =
+    (route.epId ? eps.find((e) => e.ep_id === route.epId) : null) || eps[0] || null;
+  if (!activeEp) {
+    setCurrentVideoContext(
+      { isCheese: true, title: document.title || 'B 站课堂' },
+      { code: ERROR_CODES.INVALID_RESPONSE, message: eps.notice || '未能读取课堂课程章节，请确认访问权限后重试' }
+    );
+    return;
+  }
+
+  const meta = {
+    isCheese: true,
+    ep_id: activeEp.ep_id,
+    aid: activeEp.aid,
+    bvid: '',
+    cid: activeEp.cid,
+    title: activeEp.title || document.title || '课堂视频',
+    up: activeEp.up || '课堂',
+  };
+  setCurrentVideoContext(meta, null);
+  const qn = await readPlayerQuality();
+  if (seq !== runtime.navSeq || signal?.aborted) return;
+
+  const parsed = await fetchCheesePlayurl(meta.aid, meta.ep_id, meta.cid, qn, {
+    signal,
+    prefCodec: getPrefCodec(),
+    prefAudio: getPrefAudio(),
+  });
+  if (seq !== runtime.navSeq || signal?.aborted) return;
+  setCurrentVideoContext(meta, parsed);
+}
+
+/** 取消上一轮未完成的解析并重新解析当前页面（覆盖全部 6 大内容路由） */
+async function reloadCurrentPage() {
+  if (!isBilibiliHost()) return;
+  const route = detectBilibiliRoute();
+  if (route.kind === 'other') return;
+
+  ensurePanelMounted();
+  setCurrentRouteContext(route);
+  refreshPendingCheckpoint().catch(() => {});
+
+  if (runtime.navAbort) {
+    try { runtime.navAbort.abort(); } catch {}
+  }
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  runtime.navAbort = ac;
+  const seq = ++runtime.navSeq;
+
+  try {
+    if (route.kind === 'bangumi') {
+      await loadBangumiPage(seq, ac?.signal);
+    } else if (route.kind === 'video') {
+      await loadNormalVideoPage(seq, ac?.signal);
+    } else if (route.kind === 'cheese') {
+      await loadCheesePage(seq, ac?.signal, route);
+    } else {
+      // space / medialist / toview 列表页：零主动抓取，待用户在批量队列按需触发
+      runtime.currentVideoMeta = { title: document.title || route.kind };
+      runtime.currentParsed = null;
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError' || seq !== runtime.navSeq) return;
+    log('页面解析异常：', err?.message || err);
+    setCurrentVideoContext(runtime.currentVideoMeta || { title: document.title }, {
+      code: ERROR_CODES.INVALID_RESPONSE,
+      message: `解析异常：${err?.message || err}`,
+    });
+  }
+}
+
+let lastObservedQn = 0;
+
+async function bindQualityObserver() {
+  if (runtime.pageObserver) {
+    try { runtime.pageObserver.disconnect(); } catch {}
+    runtime.pageObserver = null;
+  }
+
+  const target = await waitForSelector(
+    '.bpx-player-ctrl-quality-menu, .squirtle-quality-select-list',
+    30,
+    400
+  );
+  if (!target || typeof MutationObserver !== 'function') return;
+
+  lastObservedQn = await readPlayerQuality().catch(() => 0);
+
+  let debounceTimer = null;
+  const obs = new MutationObserver(() => {
+    if (debounceTimer != null) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
+      if (runtime.singleDownloading) return;
+      const curQn = await readPlayerQuality().catch(() => 0);
+      if (curQn > 0 && curQn !== lastObservedQn) {
+        lastObservedQn = curQn;
+        reloadCurrentPage();
+      }
+    }, 350);
+  });
+  obs.observe(target, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  runtime.pageObserver = obs;
+}
+
+let routeEventsBound = false;
+let lastHref = '';
+
+/** 启动事件驱动 SPA 路由与播放器状态监听（零 1000ms setInterval 轮询） */
+function startPageObserver() {
+  if (!isBilibiliHost()) return;
+
+  setReloadHandler(() => reloadCurrentPage());
+  lastHref = window.location.href;
+
+  const handleRouteTransition = () => {
+    const cur = window.location.href;
+    if (cur === lastHref) return;
+    lastHref = cur;
+    runtime.bangumiVideoInfo = null;
+    lastObservedQn = 0;
+    const route = detectBilibiliRoute();
+    if (route.kind !== 'other') {
+      reloadCurrentPage();
+      if (route.kind === 'video' || route.kind === 'bangumi' || route.kind === 'cheese') {
+        bindQualityObserver();
+      }
+    }
+  };
+
+  setBridgeHandlers({
+    onRouteChange: handleRouteTransition,
+    onPlayurlCapture: (payload) => {
+      runtime.bangumiVideoInfo = payload;
+      const route = detectBilibiliRoute();
+      if (route.kind === 'bangumi') reloadCurrentPage();
+    },
+  });
+
+  if (!routeEventsBound) {
+    routeEventsBound = true;
+    window.addEventListener('popstate', handleRouteTransition);
+    window.addEventListener('hashchange', handleRouteTransition);
+    const nav = /** @type {any} */ (window).navigation;
+    if (nav && typeof nav.addEventListener === 'function') {
+      try { nav.addEventListener('navigatesuccess', handleRouteTransition); } catch {}
+    }
+  }
+
+  const initRoute = detectBilibiliRoute();
+  if (initRoute.kind !== 'other') {
+    reloadCurrentPage();
+    if (initRoute.kind === 'video' || initRoute.kind === 'bangumi' || initRoute.kind === 'cheese') {
+      bindQualityObserver();
+    }
+  }
+}
+
+exports.reloadCurrentPage = reloadCurrentPage;
+exports.startPageObserver = startPageObserver;
+});
+
+// --- module: entries/lifecycle.js ---
+__define("entries/lifecycle.js", (exports, __require, module) => {
+// 页面卸载与资源回收生命周期控制器（独立模块，零 DOM CSS 依赖，便于纯 Node 单测）
+
+const { batchState } = __require("state/batch-store.js");
+const { runtime } = __require("state/runtime-store.js");
+const { revokeAllBlobsSync } = __require("media/blob-registry.js");
+const { revokeFfmpegCoreUrls, terminateFfmpeg } = __require("media/ffmpeg-client.js");
+const { releaseAllOpfsLeases } = __require("persistence/opfs-temp.js");
+const { cancelActiveBatch } = __require("download/batch-runner.js");
+
+function handlePageHide(ev, rt = runtime, bs = batchState) {
+  // 统一中止全部进行中的单集下载、路由解析与批量任务，杜绝僵尸网络请求与锁残留
+  if (rt.singleAbort) {
+    try { rt.singleAbort.abort(new Error('页面卸载已中止')); } catch {}
+    rt.singleAbort = null;
+  }
+  if (rt.navAbort) {
+    try { rt.navAbort.abort(new Error('页面卸载已中止')); } catch {}
+    rt.navAbort = null;
+  }
+  if (bs.running) {
+    cancelActiveBatch(bs);
+  }
+  revokeAllBlobsSync(rt);
+  terminateFfmpeg(rt);
+  if (!ev?.persisted) {
+    revokeFfmpegCoreUrls(rt);
+    releaseAllOpfsLeases();
+  }
+  if (rt.pageObserver) {
+    try { rt.pageObserver.disconnect(); } catch {}
+    rt.pageObserver = null;
+  }
+  if (rt.urlPollTimer != null) {
+    clearInterval(rt.urlPollTimer);
+    rt.urlPollTimer = null;
+  }
+}
+
+exports.handlePageHide = handlePageHide;
+});
+
+// --- module: entries/content-script.js ---
+__define("entries/content-script.js", (exports, __require, module) => {
+// MV3 Isolated World 零信任主入口（构建产物：bilibili-helper-content-script.js）
+// 97%+ 业务逻辑直接运行在 MV3 Isolated World：直享 chrome.storage.local，零 DOM nonce，Closed Shadow DOM
+
+const { HOST_ID } = __require("shared/constants.js");
+const { setStorageQuotaWarningHook, sweepLegacyCookies } = __require("shared/storage.js");
+const { isBilibiliHost } = __require("shared/utils.js");
+const { log, logEvent } = __require("shared/logger.js");
+const { batchState } = __require("state/batch-store.js");
+const { runtime } = __require("state/runtime-store.js");
+const { sweepStaleOpfsFiles } = __require("persistence/opfs-temp.js");
+const { hydrateHistoryFromIdb } = __require("persistence/history-store.js");
+const { runStorageMigrations } = __require("persistence/storage-migration.js");
+const { initPageBridge } = __require("bridge/page-bridge.js");
+const { cancelActiveBatch, togglePauseBatch } = __require("download/batch-runner.js");
+const { applyThemeToHost, refreshPendingCheckpoint, renderAllTabs, syncPanelVisibility, togglePanelVisibility } = __require("ui/panel.js");
+
+
+
+
+
+
+const { startPageObserver } = __require("ui/observer.js");
+const { handlePageHide } = __require("entries/lifecycle.js");
+
+
+
+const FULLSCREEN_STYLE_ID = 'bilibili-helper-fullscreen-css';
+
+/** 注入原生全屏与 B 站网页全屏自动隐藏面板样式 */
+function injectFullscreenStyle(doc = globalThis.document) {
+  if (!doc || doc.getElementById(FULLSCREEN_STYLE_ID)) return false;
+  const style = doc.createElement('style');
+  style.id = FULLSCREEN_STYLE_ID;
+  style.textContent = [
+    `:fullscreen #${HOST_ID},`,
+    `:-webkit-full-screen #${HOST_ID},`,
+    `html:has(:fullscreen) #${HOST_ID},`,
+    `body:has(.bpx-state-webscreen) #${HOST_ID},`,
+    `body:has(.mode-webscreen) #${HOST_ID},`,
+    `body:has([data-screen="web"]) #${HOST_ID},`,
+    `.bpx-state-webscreen #${HOST_ID},`,
+    `.mode-webscreen #${HOST_ID},`,
+    `[data-screen="web"] #${HOST_ID},`,
+    `body.player-mode-webfullscreen #${HOST_ID} { display: none !important; }`,
+  ].join('\n');
+  (doc.head || doc.documentElement)?.appendChild(style);
+  return true;
+}
+
+/** 规范化 /s/video/ 短链重定向至标准 /video/ */
+function maybeRedirectShortVideoPath(loc = globalThis.location) {
+  try {
+    if (loc && typeof loc.pathname === 'string' && loc.pathname.startsWith('/s/video/')) {
+      const target = String(loc.href || '').replace('/s/video/', '/video/');
+      if (target && target !== loc.href && typeof loc.replace === 'function') {
+        loc.replace(target);
+        return true;
+      }
+    }
+  } catch {}
+  return false;
+}
+
+function boot() {
+  if (!isBilibiliHost()) return false;
+  if (maybeRedirectShortVideoPath()) return false;
+
+  const mig = runStorageMigrations();
+  if (mig.ok && mig.migrated) {
+    log(`已完成本地存储 Schema 升级 (v${mig.from} -> v${mig.to})`);
+    logEvent('migration', 'upgraded', { from: mig.from, to: mig.to });
+  } else if (!mig.ok && mig.error !== 'storage-unavailable') {
+    log(`本地存储迁移异常并已${mig.rolledBack ? '自动回滚' : '中止'}：${mig.error || 'unknown'}`);
+    logEvent('migration', 'rollback', { from: mig.from, failedAt: mig.failedAt, rolledBack: mig.rolledBack });
+  }
+
+  setStorageQuotaWarningHook(({ key, recovered, evicted, fallback }) => {
+    log(
+      recovered
+        ? `本地存储配额紧张，已自动淘汰 ${evicted} 项缓存并完成保存 (${key})`
+        : `本地存储配额已满，已将 ${key} 降级备份至 IndexedDB (${fallback})`
+    );
+  });
+
+  const swept = sweepLegacyCookies();
+  if (swept > 0) {
+    log(`已自动清理 ${swept} 条旧版遗留 Cookie，保护账号登录态`);
+  }
+
+  sweepStaleOpfsFiles().catch(() => {});
+  hydrateHistoryFromIdb().then(() => renderAllTabs()).catch(() => {});
+
+  // 在 document_start 立即建立与 <=3.5KB MAIN 适配层的私有 MessagePort 信道
+  initPageBridge({
+    onPrefsSync: () => {
+      applyThemeToHost();
+      syncPanelVisibility();
+      renderAllTabs();
+    },
+    onTogglePanel: () => togglePanelVisibility(),
+    onBatchPause: () => {
+      const paused = togglePauseBatch();
+      renderAllTabs();
+      return paused;
+    },
+    onBatchCancel: () => {
+      cancelActiveBatch();
+      renderAllTabs();
+    },
+  });
+
+  window.addEventListener('pagehide', (ev) => handlePageHide(ev, runtime, batchState));
+  window.addEventListener('pageshow', (ev) => {
+    if (ev.persisted) {
+      startPageObserver();
+    }
+  });
+
+  const mountWhenReady = () => {
+    injectFullscreenStyle();
+    startPageObserver();
+    refreshPendingCheckpoint().catch(() => {});
+  };
+
+  if (typeof document !== 'undefined' && document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountWhenReady, { once: true });
+  } else {
+    mountWhenReady();
+  }
+  return true;
+}
+
+if (typeof globalThis.window !== 'undefined' && typeof globalThis.document !== 'undefined') {
+  boot();
+}
+
+exports.handlePageHide = handlePageHide;
+exports.injectFullscreenStyle = injectFullscreenStyle;
+exports.maybeRedirectShortVideoPath = maybeRedirectShortVideoPath;
+exports.boot = boot;
+});
+
+__require("entries/content-script.js");
+})();
+//# sourceMappingURL=bilibili-helper-content-script.js.map
