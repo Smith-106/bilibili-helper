@@ -4,7 +4,7 @@ import { ERROR_CODES, FETCH_CRED_OPTS } from '../shared/constants.js';
 import { getLSJson } from '../shared/storage.js';
 import { normalizeHttpsUrl } from '../shared/utils.js';
 
-export function waitForSelector(selector, maxAttempts = 100, intervalMs = 300) {
+export function waitForSelector(selector, maxAttempts = 100, intervalMs = 300, opts = {}) {
   return new Promise((resolve) => {
     if (typeof document === 'undefined') {
       resolve(null);
@@ -24,7 +24,7 @@ export function waitForSelector(selector, maxAttempts = 100, intervalMs = 300) {
         resolve(el || null);
       }
     }, intervalMs);
-    /** @type {any} */ (timer)?.unref?.();
+    if (opts?.unref) /** @type {any} */ (timer)?.unref?.();
   });
 }
 

@@ -4888,7 +4888,7 @@ const { ERROR_CODES, FETCH_CRED_OPTS } = __require("shared/constants.js");
 const { getLSJson } = __require("shared/storage.js");
 const { normalizeHttpsUrl } = __require("shared/utils.js");
 
-function waitForSelector(selector, maxAttempts = 100, intervalMs = 300) {
+function waitForSelector(selector, maxAttempts = 100, intervalMs = 300, opts = {}) {
   return new Promise((resolve) => {
     if (typeof document === 'undefined') {
       resolve(null);
@@ -4908,7 +4908,7 @@ function waitForSelector(selector, maxAttempts = 100, intervalMs = 300) {
         resolve(el || null);
       }
     }, intervalMs);
-    /** @type {any} */ (timer)?.unref?.();
+    if (opts?.unref) /** @type {any} */ (timer)?.unref?.();
   });
 }
 
@@ -11894,7 +11894,8 @@ async function bindQualityObserver() {
   const target = await waitForSelector(
     '.bpx-player-ctrl-quality-menu, .squirtle-quality-select-list',
     30,
-    400
+    400,
+    { unref: true }
   );
   if (!target || typeof MutationObserver !== 'function') return;
 

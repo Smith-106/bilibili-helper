@@ -1,19 +1,34 @@
-// Node 20+/24 ESM .css 同步加载钩子（供 node --import ./tests/helpers/css-loader.mjs --test 直接测 src/ui/panel.js 等模块）
+// Node 20+/22+/24 ESM .css 加载钩子（优先同步 registerHooks，Node 20 自动回退异步 register）
 
 import fs from 'node:fs';
-import { registerHooks } from 'node:module';
+import * as nodeModule from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-registerHooks({
-  load(url, context, nextLoad) {
-    if (url.endsWith('.css')) {
-      const cssText = fs.readFileSync(fileURLToPath(url), 'utf8');
-      return {
-        format: 'module',
-        shortCircuit: true,
-        source: `export default ${JSON.stringify(cssText)};`,
-      };
-    }
-    return nextLoad(url, context);
-  },
-});
+if (typeof nodeModule.registerHooks === 'function') {
+  nodeModule.registerHooks({
+    load(url, context, nextLoad) {
+      if (url.endsWith('.css')) {
+        const cssText = fs.readFileSync(fileURLToPath(url), 'utf8');
+        return {
+          format: 'module',
+          shortCircuit: true,
+          source: `export default ${JSON.stringify(cssText)};`,
+        };
+      }
+      return nextLoad(url, context);
+    },
+  });
+} else if (typeof nodeModule.register === 'function') {
+  const hookSource = [
+    "import fs from 'node:fs';",
+    "import { fileURLToPath } from 'node:url';",
+    'export async function load(url, context, nextLoad) {',
+    "  if (url.endsWith('.css')) {",
+    "    const cssText = fs.readFileSync(fileURLToPath(url), 'utf8');",
+    '    return { format: "module", shortCircuit: true, source: `export default ${JSON.stringify(cssText)};` };',
+    '  }',
+    '  return nextLoad(url, context);',
+    '}',
+  ].join('\n');
+  nodeModule.register(`data:text/javascript,${encodeURIComponent(hookSource)}`);
+}

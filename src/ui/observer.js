@@ -234,7 +234,8 @@ async function bindQualityObserver() {
   const target = await waitForSelector(
     '.bpx-player-ctrl-quality-menu, .squirtle-quality-select-list',
     30,
-    400
+    400,
+    { unref: true }
   );
   if (!target || typeof MutationObserver !== 'function') return;
 
